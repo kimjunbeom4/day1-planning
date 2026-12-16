@@ -23,6 +23,7 @@ h1{font-size:34px;line-height:1.2;margin:0 0 8px;letter-spacing:-.5px}
 .note{margin:20px 0 0;padding:12px 16px;border-radius:10px;background:var(--note);color:var(--noteink);font-size:14px}
 h2{font-size:18px;margin:40px 0 12px}
 .main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.main>.card:last-child:nth-child(odd){grid-column:1/-1}
 .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;color:inherit;text-decoration:none}
 a.card:hover{border-color:var(--axis)}
 a.card:focus-visible,.list a:focus-visible,.jump a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -92,6 +93,12 @@ footer a{color:inherit}
       <h3>대표 그룹 페르소나</h3>
       <p>대표 그룹마다 한 명씩, 여행 상황과 가장 불편한 순간, 앱을 쓰는 순간을 근거 숫자와 함께 정리했어요.</p>
       <span class="go">페르소나 열기 →</span>
+    </a>
+    <a class="card" href="기능후보.html">
+      <p class="kind">기획 정리</p>
+      <h3>기능 후보 10개</h3>
+      <p>인사이트와 페르소나를 근거로 고른 기능 후보와, 먼저 만들 기능을 정리했어요.</p>
+      <span class="go">기능 후보 열기 →</span>
     </a>
     <a class="card" href="설문지.html">
       <p class="kind">조사 도구</p>
