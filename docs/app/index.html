@@ -50,6 +50,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .say .tx{flex:1;font-size:14.5px;font-weight:700}
 .say .tx small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px;margin-top:2px}
 .bj{flex:none;width:34px;height:34px}
+.say.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--star)}100%{box-shadow:0 0 0 0 transparent}}
+.mapnote{margin:0 16px 8px;display:flex;flex-direction:column;gap:8px;background:var(--card2);border-radius:14px;padding:10px 12px;font-size:13.5px}
+.mapnote b{display:block}
 .line{min-height:48px;width:100%;border:0;border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:14px;text-align:left}
 .line b{color:var(--star)}
 .warn{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:11px 12px;background:rgba(255,138,122,.14);font-size:13.5px}
@@ -186,10 +190,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
    <section class="scr" id="home" aria-label="오늘의 오름">
     <div class="top"><h1 id="homeTitle">오늘의 오름</h1></div>
     <div class="body" id="homeBody"></div>
-    <div class="foot">
-     <button class="btn" data-go="prep">출발 준비하기</button>
-     <button class="btn3" data-tab="map">다른 오름 볼래요</button>
-    </div>
+    <div class="foot" id="homeFoot"></div>
    </section>
 
    <!-- 2 밤하늘 지도 -->
@@ -199,6 +200,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
      <button class="chip on" id="famChip" aria-pressed="true">✓ 가족 코스만</button>
      <span class="chip" style="display:inline-flex;align-items:center;border-style:dashed">덜 알려진 곳부터</span>
     </div>
+    <div id="mapNote"></div>
     <div class="mapwrap" id="mapwrap"></div>
     <div class="sheet" id="mapSheet"></div>
    </section>
@@ -279,13 +281,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  <p>아이와 오르는 첫 오름. 화면을 눌러서 실제로 움직여 보세요.</p>
  <ol>
   <li>오늘의 오름에서 <b>오후에 갈게요</b></li>
+  <li>날씨를 <b>🌤 비 그침</b>으로 바꾸면 오후 2시가 돼요</li>
   <li><b>출발 준비하기</b> → <b>출발할게요</b></li>
   <li>걷다 보면 반짝이가 길을 알려 줘요</li>
   <li>정상에서 별이 켜지고 → <b>우리 별자리</b></li>
  </ol>
  <fieldset>
   <legend>날씨 바꿔 보기</legend>
-  <div class="seg" id="segWeather"><button data-w="rain" aria-pressed="true">🌧 비</button><button data-w="sun" aria-pressed="false">☀ 맑음</button></div>
+  <div class="seg" id="segWeather"><button data-w="rain" aria-pressed="true">🌧 비 (오전)</button><button data-w="after" aria-pressed="false">🌤 비 그침</button><button data-w="sun" aria-pressed="false">☀ 맑은 날</button></div>
  </fieldset>
  <fieldset>
   <legend>탐방로 상태</legend>
@@ -348,16 +351,26 @@ function toast(msg){
 function rHome(){
   var o = O[S.today], h = "";
   $("homeTitle").textContent = S.plan==="tomorrow" ? "내일의 오름" : "오늘의 오름";
-  if(S.weather==="rain" && !S.plan){
-    h += '<div class="say">'+bjIcon()+'<div class="tx">🌧 오늘 오전엔 비가 와요.<small>오후 2시쯤 그치니 오후로 미뤄 볼까요?</small>'+
+  var f = "";
+  if(S.plan==="tomorrow"){
+    h += '<div class="say" id="homeSay">'+bjIcon()+'<div class="tx">오늘은 푹 쉬어요.<small>내일 아침에 날씨와 길 상태를 다시 알려 드릴게요.</small>'+
+         '<button class="btn3" data-plan="now" style="min-height:40px;text-align:left;padding:0;margin-top:4px">오늘 갈래요 ›</button></div></div>';
+    f = '<button class="btn2" data-go="prep">내일 갈 길 미리 보기</button><button class="btn3" data-tab="map">다른 오름 볼래요</button>';
+  } else if(S.weather==="rain" && S.plan==="afternoon"){
+    h += '<div class="say" id="homeSay">'+bjIcon()+'<div class="tx">오후 2시쯤 출발해요.<small>지금은 비가 와요. 비가 그치면 다시 알려 드릴게요.</small></div></div>';
+    f = '<button class="btn2" data-go="prep">갈 길 미리 보기</button><button class="btn3" data-tab="map">다른 오름 볼래요</button>';
+  } else if(S.weather==="rain"){
+    h += '<div class="say" id="homeSay">'+bjIcon()+'<div class="tx">🌧 오늘 오전엔 비가 와요.<small>오후 2시쯤 그치니 오후로 미뤄 볼까요?</small>'+
          '<div class="row2" style="margin-top:10px"><button class="btn2" data-plan="afternoon">오후에 갈게요</button><button class="btn2" data-plan="tomorrow">내일 갈게요</button></div></div></div>';
-  } else if(S.plan==="afternoon"){
-    h += '<div class="say">'+bjIcon()+'<div class="tx">오후 2시쯤 출발해요.<small>'+(S.weather==="rain"?"비가 그치면 다시 알려 드릴게요.":"비가 그쳤어요. 이제 출발해도 좋아요.")+'</small></div></div>';
-  } else if(S.plan==="tomorrow"){
-    h += '<div class="say">'+bjIcon()+'<div class="tx">오늘은 푹 쉬어요.<small>내일 아침에 날씨를 다시 알려 드릴게요.</small></div></div>';
+    f = '<button class="btn" data-go="prep">출발 준비하기</button><button class="btn3" data-tab="map">다른 오름 볼래요</button>';
+  } else if(S.weather==="after"){
+    h += '<div class="say" id="homeSay">'+bjIcon()+'<div class="tx">비가 그쳤어요. 이제 출발해도 좋아요.<small>비 온 뒤라 길이 미끄러우니 천천히 걸어요.</small></div></div>';
+    f = '<button class="btn" data-go="prep">출발 준비하기</button><button class="btn3" data-tab="map">다른 오름 볼래요</button>';
   } else {
     h += '<div class="ok">☀ 오늘은 맑아요. 오르기 좋은 날이에요.</div>';
+    f = '<button class="btn" data-go="prep">출발 준비하기</button><button class="btn3" data-tab="map">다른 오름 볼래요</button>';
   }
+  $("homeFoot").innerHTML = f;
   h += '<div class="card hero">'+heroArt()+'<div class="in">'+
        (S.plan ? '<div class="when">'+(S.plan==="tomorrow"?"내일":"오늘 오후 2시")+'</div>' : '')+
        '<div class="nm"><b>'+o.name+'</b>'+(o.fam?'<span class="tag">👪 가족 코스</span>':'<span class="tag hard">어려운 길</span>')+'</div>'+
@@ -394,6 +407,14 @@ function rMap(){
     '<text x="180" y="262" fill="#aab5da" font-size="11.5" text-anchor="middle">별 하나가 오름 하나예요</text>'+
     '<text x="180" y="279" fill="#aab5da" font-size="11.5" text-anchor="middle">노란 별은 우리 가족이 켠 별이에요</text></svg>';
   $("mapwrap").innerHTML = g;
+  // 비 오는 날: 다른 오름을 찾기 전에 미루기부터 (이용 흐름도의 빨간 지점)
+  var note="";
+  if(S.weather==="rain" && S.plan!=="tomorrow"){
+    note = '<div class="mapnote" role="note"><div>🌧 <b style="display:inline">오늘은 어느 오름이든 오전엔 비가 와요.</b> '+
+      (S.plan==="afternoon" ? '오후 2시로 미뤄 두었어요.</div>'
+       : '오후나 내일로 미루는 게 좋아요.</div><div class="row2"><button class="btn2" data-plan="afternoon">오후에 갈게요</button><button class="btn2" data-plan="tomorrow">내일 갈게요</button></div>')+'</div>';
+  }
+  $("mapNote").innerHTML = note;
   $("famChip").classList.toggle("on", S.fam); $("famChip").setAttribute("aria-pressed", S.fam);
   $("famChip").textContent = S.fam ? "✓ 가족 코스만" : "모든 오름";
   var o=O[S.sel], lit=!!S.lit[S.sel];
@@ -413,11 +434,17 @@ function rPrep(){
   if(S.road==="closed"){
     h += '<div class="warn"><span aria-hidden="true">⛔</span><div><b>오늘은 탐방로가 닫혀 있어요.</b>다른 오름을 골라 볼까요?</div></div>';
     f = '<button class="btn" data-tab="map">다른 오름 고르기</button>';
-  } else if(S.weather==="rain" && S.plan!=="afternoon" && S.plan!=="tomorrow"){
+  } else if(S.plan==="tomorrow"){
+    h += '<div class="ok"><span aria-hidden="true">🗓</span><div>내일 갈 오름이에요. 내일 아침에 날씨와 길 상태를 다시 알려 드릴게요.</div></div>';
+    f = '<button class="btn2" data-back>알겠어요</button>';
+  } else if(S.weather==="rain" && S.plan==="afternoon"){
+    h += '<div class="warn"><span aria-hidden="true">🌧</span><div><b>지금은 비가 와요.</b>오후 2시쯤 그치면 출발 버튼이 켜져요.</div></div>';
+    f = '<button class="btn2" data-back>오후에 다시 볼게요</button>';
+  } else if(S.weather==="rain"){
     h += '<div class="warn"><span aria-hidden="true">🌧</span><div><b>지금은 비가 와요.</b>길이 미끄러우니 비가 그친 뒤에 출발해요.</div></div>';
     f = '<button class="btn" data-plan="afternoon">오후에 갈게요</button><button class="btn3" data-go="walk">그래도 지금 갈래요</button>';
   } else {
-    if(S.weather==="rain") h += '<div class="warn"><span aria-hidden="true">⚠</span><div><b>비 온 뒤라 길이 미끄러워요.</b>흙길 200m는 아이 손을 잡고 천천히 걸어요.</div></div>';
+    if(S.weather==="after") h += '<div class="warn"><span aria-hidden="true">⚠</span><div><b>비 온 뒤라 길이 미끄러워요.</b>흙길 200m는 아이 손을 잡고 천천히 걸어요.</div></div>';
     else h += '<div class="ok"><span aria-hidden="true">✓</span>길 상태가 좋아요. 탐방로가 열려 있어요.</div>';
     f = '<button class="btn" data-go="walk">출발할게요</button>';
   }
@@ -521,10 +548,11 @@ document.addEventListener("click", function(e){
   if(d.go){ show(d.go); return; }
   if(b.hasAttribute("data-back")){ show(S.tab); return; }
   if(d.plan){
-    S.plan = d.plan;
-    if(d.plan==="afternoon"){ toast("오후 2시에 다시 알려 드릴게요."); }
-    else { toast("내일 아침에 다시 알려 드릴게요."); }
-    show("home"); return;
+    S.plan = d.plan==="now" ? null : d.plan;
+    show("home");
+    // 알림 말풍선 대신, 바뀐 반짝이 안내를 반짝 강조해요 (가리지 않게)
+    var say=$("homeSay"); if(say){ say.classList.remove("flash"); void say.offsetWidth; say.classList.add("flash"); }
+    return;
   }
   if(d.o){ S.sel=d.o; rMap(); return; }
   if(d.choose){ S.today=d.choose; S.sel=d.choose; toast("오늘의 오름을 "+O[d.choose].name+"으로 바꿨어요."); show("home"); return; }
@@ -548,12 +576,12 @@ $("pauseBtn").addEventListener("click", function(){ if(!S.walking) return; S.wal
 function seg(id, attr, key){
   $(id).addEventListener("click", function(e){ var b=e.target.closest("button"); if(!b) return;
     S[key]=b.dataset[attr]; this.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x===b); });
-    if(key==="weather" && S.weather==="sun" && S.plan==="afternoon") toast("비가 그쳤어요. 이제 출발해도 좋아요.");
-    render(S.screen); });
+    render(S.screen);
+    var say=$("homeSay"); if(S.screen==="home" && say){ say.classList.remove("flash"); void say.offsetWidth; say.classList.add("flash"); } });
 }
 seg("segWeather","w","weather"); seg("segRoad","r","road");
 $("resetBtn").addEventListener("click", function(){ stopWalk(); fresh();
-  document.querySelectorAll(".seg button").forEach(function(x,i){ x.setAttribute("aria-pressed", i%2===0); });
+  document.querySelectorAll(".seg").forEach(function(sg){ sg.querySelectorAll("button").forEach(function(x,i){ x.setAttribute("aria-pressed", i===0); }); });
   show("home"); });
 
 show("home");
