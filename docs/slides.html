@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오름 별자리 — 기획 발표</title>
+<style>
+:root{--sky:#0c1530;--sky2:#131f45;--card:#1b2a5c;--ink:#eef1fb;--ink2:#aab5da;--star:#ffd36b;--line:#7f93cf;--red:#ff6b6b;--redink:#ff8a8a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#070d20;color:var(--ink);font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif;overflow:hidden}
+.deck{position:fixed;inset:0;word-break:keep-all}
+.slide{position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;transform:scale(var(--s,1));background:radial-gradient(ellipse at 80% -10%,#1d2d63 0%,var(--sky) 55%);border-radius:6px;overflow:hidden;padding:56px 72px 64px;display:none;flex-direction:column}
+.slide.on{display:flex}
+.slide::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.2px 1.2px at 8% 12%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 22% 82%,#fff6 50%,transparent 51%),radial-gradient(1.4px 1.4px at 64% 8%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 91% 30%,#fff6 50%,transparent 51%),radial-gradient(1.2px 1.2px at 46% 92%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 96% 88%,#fff6 50%,transparent 51%)}
+.slide>*{position:relative}
+.kicker{font-size:17px;font-weight:700;color:var(--star);letter-spacing:.02em;margin:0 0 10px}
+h1{font-size:64px;line-height:1.15;margin:0}
+h2{font-size:40px;line-height:1.25;margin:0 0 8px}
+.sub{font-size:22px;color:var(--ink2);margin:0 0 28px;line-height:1.5}
+.sub b{color:var(--ink)}
+p{margin:0}
+b.y{color:var(--star)}
+.fake{position:absolute;left:72px;bottom:24px;font-size:14px;color:var(--ink2)}
+.fake::before{content:"⚠ ";color:var(--star)}
+.grow{flex:1;min-height:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.row5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.card{background:rgba(27,42,92,.75);border-radius:16px;padding:22px 24px}
+.card h3{font-size:22px;margin:0 0 8px}
+.card p{font-size:17px;line-height:1.55;color:var(--ink2)}
+.card p b{color:var(--ink)}
+.card .lab{font-size:14px;font-weight:700;color:var(--star);margin:0 0 6px}
+.card.hi{background:rgba(255,211,107,.1);box-shadow:0 0 0 2px rgba(255,211,107,.6)}
+.card.red{background:rgba(255,107,107,.1);box-shadow:0 0 0 2px rgba(255,107,107,.7)}
+.big{font-size:64px;font-weight:700;line-height:1;color:var(--star);margin:4px 0 10px}
+.big small{font-size:24px;color:var(--ink2);font-weight:400;margin-left:6px}
+/* bars */
+.bars{display:flex;flex-direction:column;gap:14px}
+.bar{display:grid;grid-template-columns:270px 1fr 72px;align-items:center;gap:16px;font-size:20px}
+.bar .t{height:26px;border-radius:0 6px 6px 0;background:rgba(127,147,207,.15)}
+.bar .t i{display:block;height:100%;border-radius:0 6px 6px 0;background:var(--line)}
+.bar.top .t i{background:var(--star)}
+.bar .v{font-weight:700;text-align:right}
+.bar .k{color:var(--ink)}
+.bars .src{font-size:15px;color:var(--ink2);margin-top:4px}
+/* pipeline */
+.pipe{display:flex;align-items:stretch;gap:0;margin-top:8px}
+.pipe .st{flex:1;text-align:center;padding:18px 8px;background:rgba(27,42,92,.75);border-radius:14px;font-size:17px;line-height:1.4}
+.pipe .st b{display:block;font-size:19px;margin-bottom:4px}
+.pipe .st span{color:var(--ink2);font-size:14px}
+.pipe .ar{align-self:center;color:var(--line);font-size:22px;padding:0 6px}
+/* table */
+table{width:100%;border-collapse:collapse;font-size:18px}
+th,td{padding:11px 14px;border-bottom:1px solid #2a3a72;text-align:left;vertical-align:top;line-height:1.45}
+thead th{color:var(--ink2);font-size:15px}
+tbody th{color:var(--star);white-space:nowrap}
+td.red{color:var(--redink);font-weight:700}
+.tag{display:inline-block;font-size:14px;font-weight:700;border-radius:10px;padding:2px 10px;margin-right:8px;vertical-align:3px;color:#0c1530;background:var(--star)}
+.tag.o{background:none;color:var(--line);box-shadow:inset 0 0 0 1.5px var(--line)}
+.tag.r{background:var(--red)}
+ul.dot{margin:0;padding-left:22px;font-size:20px;line-height:1.6}
+ul.dot li{margin:0 0 6px}
+ul.dot li b{color:var(--star)}
+.quote{font-size:17px;color:var(--ink);font-style:italic;margin-top:10px;line-height:1.5}
+.chain{display:flex;align-items:center;gap:10px;margin:18px 0 0}
+.chain .n{flex:1;background:rgba(27,42,92,.85);border-radius:14px;padding:16px 10px;text-align:center;font-size:18px;font-weight:700;line-height:1.35}
+.chain .n span{display:block;font-size:14px;font-weight:400;color:var(--ink2);margin-top:4px}
+.chain .n.y{box-shadow:0 0 0 2px var(--star)}
+.chain .a{color:var(--line);font-size:22px}
+.cover h1{font-size:80px}
+.cover .sub{font-size:26px;margin-top:18px}
+.mini{font-size:15px;color:var(--ink2)}
+.link{font-size:22px;color:var(--star);font-weight:700;word-break:break-all}
+a{color:inherit}
+/* controls */
+.ui{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;justify-content:center;padding:8px;font-size:13px;color:var(--ink2);z-index:5;opacity:.25;transition:opacity .2s}
+.ui:hover,.ui:focus-within{opacity:1}
+.ui button{background:#1b2a5c;color:var(--ink);border:0;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+.ui button:focus-visible{outline:2px solid var(--star)}
+.prog{position:fixed;left:0;top:0;height:3px;background:var(--star);z-index:5;transition:width .2s}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{overflow:visible;height:auto;background:var(--sky)}
+  .deck{position:static}
+  .slide{display:flex!important;position:relative;left:0;top:0;margin:0;transform:none;break-after:page;border-radius:0}
+  .ui,.prog{display:none}
+}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<main class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide cover" aria-label="표지">
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="kicker">제주 오름 여행 앱 기획 발표</p>
+    <h1>오름 별자리</h1>
+    <p class="sub">오름에 오를 때마다 밤하늘 지도에 별을 하나씩 켜고,<br>별자리를 완성하면 제주 신화 이야기가 열리는 오름 여행 앱</p>
+    <p class="mini" style="margin-top:28px">설문지 → 설문 리포트 → 기획서 → 페르소나 → 기능 후보 → 기능 목록 → 메뉴 구조도·이용 흐름도 → 화면 목록</p>
+  </div>
+  <p class="fake">설문 결과는 AI를 사용한 가상의 응답 50건이에요. 실제 여행객의 의견이 아니니, 숫자를 기획 판단에 그대로 쓰지 마세요.</p>
+</section>
+
+<!-- 2 -->
+<section class="slide" aria-label="진행 흐름">
+  <p class="kicker">지금까지 한 일</p>
+  <h2>설문에서 화면 목록까지, 8단계</h2>
+  <p class="sub">앞 단계의 결과를 근거로 다음 단계를 정했어요.</p>
+  <div class="pipe">
+    <div class="st"><b>설문지</b><span>22문항</span></div><div class="ar">→</div>
+    <div class="st"><b>설문 리포트</b><span>가상 응답 50건<br>인사이트 5가지</span></div><div class="ar">→</div>
+    <div class="st"><b>기획서</b><span>설문 반영</span></div><div class="ar">→</div>
+    <div class="st"><b>페르소나</b><span>그룹별 1명씩</span></div>
+  </div>
+  <div class="pipe" style="margin-top:14px">
+    <div class="st"><b>기능 후보</b><span>10개</span></div><div class="ar">→</div>
+    <div class="st"><b>기능 목록</b><span>꼭 필요 4개</span></div><div class="ar">→</div>
+    <div class="st"><b>메뉴·흐름도</b><span>구성 2안, 비 오는 날</span></div><div class="ar">→</div>
+    <div class="st" style="box-shadow:0 0 0 2px var(--star)"><b>화면 목록</b><span>처음 만들 5개</span></div>
+  </div>
+  <p class="mini" style="margin-top:26px">모든 자료는 GitHub 사이트에서 볼 수 있어요: kimjunbeom4.github.io/day1-planning</p>
+</section>
+
+<!-- 3 -->
+<section class="slide" aria-label="서비스 소개">
+  <p class="kicker">서비스 소개</p>
+  <h2>오름 오르기를 '별 모으기'로 바꿔요</h2>
+  <p class="sub">제주의 오름을 설문대할망 신화 속 <b>별</b>로 삼아요.</p>
+  <div class="row4 grow" style="align-content:start">
+    <div class="card"><p class="lab">① 고르기</p><h3>밤하늘 지도</h3><p>숨은 오름을 별자리처럼 한눈에 보여 줘요.</p></div>
+    <div class="card"><p class="lab">② 오르기</p><h3>안전하게</h3><p>탐방로를 벗어나면 앱이 바로 알려 줘요.</p></div>
+    <div class="card"><p class="lab">③ 별 켜기</p><h3>정상 체크인</h3><p>정상에 닿으면 GPS로 별이 저절로 켜져요.</p></div>
+    <div class="card"><p class="lab">④ 완성하기</p><h3>신화 한 장면</h3><p>오름 3~5곳을 채우면 별자리가 이어지고 이야기가 열려요.</p></div>
+  </div>
+  <p style="font-size:20px;color:var(--ink2)">핵심 키워드 &nbsp; <b class="y">수집 · 신화 이야기 · 숨은 오름 · 다시 오는 제주</b></p>
+</section>
+
+<!-- 4 -->
+<section class="slide" aria-label="설문 개요">
+  <p class="kicker">1. 설문</p>
+  <h2>22문항 설문, 가상 응답 50건</h2>
+  <p class="sub">여행 경험 · 콘셉트 반응 · 원하는 기능 · 가격 · 이용 의향 · 응답자 정보를 물었어요.<br>응답자는 <b>함께 여행하는 사람(Q2)</b>으로 네 그룹으로 나눴어요.</p>
+  <div class="bars" style="max-width:900px">
+    <div class="bar top"><span class="k">친구·연인</span><div class="t"><i style="width:38%"></i></div><span class="v">38%</span></div>
+    <div class="bar"><span class="k">가족</span><div class="t"><i style="width:32%"></i></div><span class="v">32%</span></div>
+    <div class="bar"><span class="k">혼자</span><div class="t"><i style="width:20%"></i></div><span class="v">20%</span></div>
+    <div class="bar"><span class="k">단체</span><div class="t"><i style="width:10%"></i></div><span class="v">10%</span></div>
+    <p class="src">응답자 그룹 비율 (50명 = 100%) · 단체는 5명뿐이라 참고용이에요</p>
+  </div>
+  <p class="fake">AI를 사용한 가상의 응답 50건</p>
+</section>
+
+<!-- 5 -->
+<section class="slide" aria-label="핵심 숫자">
+  <p class="kicker">2. 설문 리포트</p>
+  <h2>반응은 좋지만, 추천까지는 아직이에요</h2>
+  <p class="sub">좋아한다는 사람은 많은데, 남에게 권하거나 다시 올 이유는 약해요.</p>
+  <div class="row4">
+    <div class="card"><p class="lab">콘셉트 호감</p><p class="big">60<small>%</small></p><p>'좋아요' 이상</p></div>
+    <div class="card"><p class="lab">이용 의향</p><p class="big">62<small>%</small></p><p>출시되면 쓰겠다</p></div>
+    <div class="card red"><p class="lab" style="color:var(--redink)">추천 점수</p><p class="big" style="color:var(--redink)">7.0<small>점</small></p><p>NPS <b>-4</b> · 중립 44%</p></div>
+    <div class="card"><p class="lab">다시 오고 싶다</p><p class="big">54<small>%</small></p><p>다시 올 이유가 약해요</p></div>
+  </div>
+  <p class="fake">AI를 사용한 가상의 응답 50건</p>
+</section>
+
+<!-- 6 -->
+<section class="slide" aria-label="오름에 안 가는 이유">
+  <p class="kicker">2. 설문 리포트 · 문제</p>
+  <h2>오름을 '몰라서' 못 가요</h2>
+  <p class="sub">오름에 가지 않는 이유 (Q5, 여러 개 고르기)</p>
+  <div class="bars" style="max-width:1000px">
+    <div class="bar top"><span class="k">어떤 오름이 있는지 몰라서</span><div class="t"><i style="width:44%"></i></div><span class="v">44%</span></div>
+    <div class="bar"><span class="k">유명한 곳은 사람이 많아서</span><div class="t"><i style="width:30%"></i></div><span class="v">30%</span></div>
+    <div class="bar"><span class="k">고르기 어려워서</span><div class="t"><i style="width:28%"></i></div><span class="v">28%</span></div>
+    <div class="bar"><span class="k">다시 갈 이유가 없어서</span><div class="t"><i style="width:24%"></i></div><span class="v">24%</span></div>
+    <div class="bar"><span class="k">체력·안전이 걱정돼서</span><div class="t"><i style="width:20%"></i></div><span class="v">20%</span></div>
+  </div>
+  <p style="font-size:20px;margin-top:26px">→ 골라 주는 <b class="y">밤하늘 지도</b>가 핵심이에요. 꼭 필요한 기능 1위(56%)도 밤하늘 지도였어요.</p>
+  <p class="fake">AI를 사용한 가상의 응답 50건</p>
+</section>
+
+<!-- 7 -->
+<section class="slide" aria-label="걱정되는 점">
+  <p class="kicker">2. 설문 리포트 · 문제</p>
+  <h2>많이 걷게 하면 떠나요</h2>
+  <p class="sub">이 앱을 쓸 때 걱정되는 점 (Q8, 여러 개 고르기)</p>
+  <div class="bars" style="max-width:1000px">
+    <div class="bar top"><span class="k">오름을 여러 곳 다녀야 하는 것</span><div class="t"><i style="width:36%"></i></div><span class="v">36%</span></div>
+    <div class="bar"><span class="k">길을 잃거나 다칠까 봐</span><div class="t"><i style="width:34%"></i></div><span class="v">34%</span></div>
+    <div class="bar"><span class="k">도장 깨기처럼 바빠질까 봐</span><div class="t"><i style="width:28%"></i></div><span class="v">28%</span></div>
+    <div class="bar"><span class="k">앱을 깔아야 하는 것</span><div class="t"><i style="width:26%"></i></div><span class="v">26%</span></div>
+    <div class="bar"><span class="k">통신이 안 될까 봐</span><div class="t"><i style="width:16%"></i></div><span class="v">16%</span></div>
+  </div>
+  <p style="font-size:20px;margin-top:26px">→ 별자리 하나는 <b class="y">오름 3~5곳</b>으로 짧게. 알맞은 수로 2~3곳 42%, 4~5곳 44%, 6곳 이상은 14%뿐이에요.</p>
+  <p class="fake">AI를 사용한 가상의 응답 50건</p>
+</section>
+
+<!-- 8 -->
+<section class="slide" aria-label="핵심 인사이트 5가지">
+  <p class="kicker">2. 설문 리포트</p>
+  <h2>핵심 인사이트 5가지</h2>
+  <table style="margin-top:10px">
+    <thead><tr><th>#</th><th>인사이트</th><th>근거</th><th>앱에 반영</th></tr></thead>
+    <tbody>
+      <tr><th>①</th><td><b>몰라서 못 가요</b></td><td>안 가는 이유 1위 '몰라서' 44%</td><td>첫 화면은 밤하늘 지도, 숨은 오름 추천</td></tr>
+      <tr><th>②</th><td><b>별자리는 짧게</b></td><td>걱정 1위 '여러 곳' 36%</td><td>별자리 하나 = 오름 3~5곳, 나눠 채우기</td></tr>
+      <tr><th>③</th><td><b>가족이 가장 반기고, 열쇠는 안전</b></td><td>가족 이용 의향 88%, NPS +19 · 걱정 63%</td><td>가족 코스에 이탈 알림·시간·주차장 기본</td></tr>
+      <tr><th>④</th><td><b>수익은 별 관측과 굿즈</b></td><td>별 관측 의향 52%, 3만 원 미만 54%</td><td>앱은 무료, 별 관측 2만 원대, 패치·배지</td></tr>
+      <tr><th>⑤</th><td><b>추천할 이유가 필요해요</b></td><td>NPS -4 · 친구·연인 -21</td><td>다음 계절 별자리, 친구와 함께 채우기</td></tr>
+    </tbody>
+  </table>
+  <p class="fake">AI를 사용한 가상의 응답 50건</p>
+</section>
+
+<!-- 9 -->
+<section class="slide" aria-label="원하는 기능">
+  <p class="kicker">2. 설문 리포트 · 기능</p>
+  <h2>가장 원하는 기능은 밤하늘 지도</h2>
+  <p class="sub">기능별로 '꼭 필요해요'를 고른 비율 (Q11)</p>
+  <div class="bars" style="max-width:1000px;gap:11px">
+    <div class="bar top"><span class="k">밤하늘 지도</span><div class="t"><i style="width:56%"></i></div><span class="v">56%</span></div>
+    <div class="bar"><span class="k">혼잡도 알림</span><div class="t"><i style="width:46%"></i></div><span class="v">46%</span></div>
+    <div class="bar"><span class="k">오프라인 모드</span><div class="t"><i style="width:46%"></i></div><span class="v">46%</span></div>
+    <div class="bar"><span class="k">탐방로 이탈 알림</span><div class="t"><i style="width:42%"></i></div><span class="v">42%</span></div>
+    <div class="bar"><span class="k">지형·생태 해설</span><div class="t"><i style="width:32%"></i></div><span class="v">32%</span></div>
+    <div class="bar"><span class="k">가족용 쉬운 코스</span><div class="t"><i style="width:28%"></i></div><span class="v">28%</span></div>
+    <div class="bar"><span class="k">신화 오디오</span><div class="t"><i style="width:24%"></i></div><span class="v">24%</span></div>
+    <div class="bar"><span class="k">완성 공유 카드</span><div class="t"><i style="width:22%"></i></div><span class="v">22%</span></div>
+  </div>
+  <p class="fake">AI를 사용한 가상의 응답 50건</p>
+</section>
+
+<!-- 10 -->
+<section class="slide" aria-label="그룹별 차이">
+  <p class="kicker">2. 설문 리포트 · 그룹 비교</p>
+  <h2>가장 큰 그룹과 가장 반기는 그룹은 달라요</h2>
+  <p class="sub">친구·연인이 가장 많지만, 가장 쓰고 싶어 하는 사람은 가족이에요.</p>
+  <div class="row2">
+    <div class="card hi"><p class="lab">가족 (32%)</p>
+      <table><tbody>
+        <tr><td>이용 의향</td><td style="text-align:right"><b class="y" style="font-size:26px">88%</b></td></tr>
+        <tr><td>NPS</td><td style="text-align:right"><b class="y" style="font-size:26px">+19</b></td></tr>
+        <tr><td>'길을 잃거나 다칠까 봐' 걱정</td><td style="text-align:right"><b style="font-size:26px;color:var(--redink)">63%</b></td></tr>
+        <tr><td>별 관측에 3만 원 이상</td><td style="text-align:right"><b class="y" style="font-size:26px">56%</b></td></tr>
+      </tbody></table></div>
+    <div class="card"><p class="lab">친구·연인 (38%)</p>
+      <table><tbody>
+        <tr><td>이용 의향</td><td style="text-align:right"><b style="font-size:26px">47%</b></td></tr>
+        <tr><td>NPS</td><td style="text-align:right"><b style="font-size:26px;color:var(--redink)">-21</b></td></tr>
+        <tr><td>'유명한 곳은 사람이 많아서' 안 가요</td><td style="text-align:right"><b style="font-size:26px">53%</b></td></tr>
+        <tr><td>다른 그룹의 안전 걱정</td><td style="text-align:right"><b style="font-size:26px">20% 안팎</b></td></tr>
+      </tbody></table></div>
+  </div>
+  <p class="fake">AI를 사용한 가상의 응답 50건</p>
+</section>
+
+<!-- 11 -->
+<section class="slide" aria-label="수익 모델">
+  <p class="kicker">3. 기획서 · 돈을 내고 쓰는 것</p>
+  <h2>앱은 무료, 수익은 별 관측과 굿즈</h2>
+  <p class="sub">앱 이용료보다 체험과 기념품에 지갑이 열려요.</p>
+  <div class="row3">
+    <div class="card hi"><p class="lab">야간 별 관측 프로그램</p><p class="big">2만 원대</p><p>참여 의향 <b>52%</b>, 3만 원 미만이 <b>54%</b>. 3만 원 이상은 가족 묶음 상품으로.</p></div>
+    <div class="card"><p class="lab">완성 기념품</p><p class="big">패치·배지</p><p>사고 싶은 기념품 1위 <b>44%</b>. 별자리 완성 보상과 이어요.</p></div>
+    <div class="card"><p class="lab">프리미엄 패스</p><p class="big" style="color:var(--ink2)">다시 검토</p><p>'사지 않음'이 <b>40%</b>로 가장 많았어요.</p></div>
+  </div>
+  <p class="fake">AI를 사용한 가상의 응답 50건</p>
+</section>
+
+<!-- 12 -->
+<section class="slide" aria-label="페르소나">
+  <p class="kicker">4. 페르소나</p>
+  <h2>그룹마다 한 명씩, 네 사람</h2>
+  <p class="sub">이름과 사연은 지어냈고, 나이대·불편·바라는 기능은 그 그룹에서 가장 많이 나온 답을 따랐어요.</p>
+  <div class="row4 grow" style="align-content:start">
+    <div class="card"><p class="lab">친구·연인 38%</p><h3>서윤 (31, 회사원)</h3><p>바라는 것: <b>지금 한산한 숨은 오름 하나</b></p><p class="quote">「우리 둘만 아는 조용한 오름 하나 알면 좋겠어요.」</p></div>
+    <div class="card hi"><p class="lab">가족 32% · 핵심</p><h3>지훈 (38, 행정실 직원)</h3><p>바라는 것: <b>30분 안 쉬운 오름, 길 안 잃기</b></p><p class="quote">「길만 안 잃으면 꼭 해 보고 싶어요.」</p></div>
+    <div class="card"><p class="lab">혼자 20%</p><h3>도현 (42, 디자이너)</h3><p>바라는 것: <b>지금 어디가 한산한지</b></p><p class="quote">「사람 없는 시간에 한 곳씩 천천히 채우고 싶어요.」</p></div>
+    <div class="card"><p class="lab">단체 10%</p><h3>민재 (26, 대학생 총무)</h3><p>바라는 것: <b>한 사람 휴대폰으로 같이 켜기</b></p><p class="quote">「스무 명이 다 앱을 깔기는 어려워요.」</p></div>
+  </div>
+  <p class="fake">가상의 인물 · AI를 사용한 가상의 응답 50건</p>
+</section>
+
+<!-- 13 -->
+<section class="slide" aria-label="핵심 페르소나">
+  <p class="kicker">4. 페르소나 · 핵심</p>
+  <h2>핵심 페르소나는 지훈, 안전이 먼저인 가족</h2>
+  <p class="sub">"작년에 아이들과 숲길에서 갈림길이 헷갈렸어요. 7살 아이는 지쳐서 업어야 했어요."</p>
+  <div class="row2">
+    <ul class="dot">
+      <li><b>가장 반겨요</b> — 호감 81%, 이용 의향 88%, NPS +19</li>
+      <li><b>두 번째로 큰 그룹</b> — 응답자의 32%</li>
+      <li><b>돈을 낼 마음도 가장 커요</b> — 별 관측 3만 원 이상 56%</li>
+      <li><b>막는 이유가 분명해요</b> — '길을 잃거나 다칠까 봐' 63%</li>
+    </ul>
+    <div class="card"><p class="lab">그래서 첫 버전 목표</p><p style="font-size:26px;line-height:1.5;color:var(--ink)">가족이 <b class="y">길을 잃지 않고</b><br>쉬운 오름 하나를 <b class="y">끝까지 올라</b><br><b class="y">별 하나를 켜는 것</b></p><p style="margin-top:12px">가장 큰 그룹인 서윤(친구·연인)은 반응이 가장 차가워서(NPS -21) 둘째로 챙겨요.</p></div>
+  </div>
+  <p class="fake">AI를 사용한 가상의 응답 50건</p>
+</section>
+
+<!-- 14 -->
+<section class="slide" aria-label="기능 후보 10개">
+  <p class="kicker">5. 기능 후보</p>
+  <h2>인사이트와 페르소나에서 뽑은 기능 10개</h2>
+  <div class="row5" style="margin-top:14px">
+    <div class="card"><p class="lab">1 · ①</p><p><b>밤하늘 지도로 숨은 오름 추천</b></p></div>
+    <div class="card"><p class="lab">2 · ①</p><p><b>실시간 혼잡도 알림과 대신 갈 오름</b></p></div>
+    <div class="card"><p class="lab">3 · ②⑤</p><p><b>짧은 별자리와 여행 사이 이어 채우기</b></p></div>
+    <div class="card"><p class="lab">4 · ③</p><p><b>가족용 쉬운 코스</b></p></div>
+    <div class="card"><p class="lab">5 · ③</p><p><b>탐방로 이탈 알림</b></p></div>
+    <div class="card"><p class="lab">6 · ③</p><p><b>GPS 자동 별 켜기 (QR 보조)</b></p></div>
+    <div class="card"><p class="lab">7</p><p><b>오프라인 모드</b></p></div>
+    <div class="card"><p class="lab">8 · ⑤</p><p><b>함께 채우기 (한 휴대폰으로)</b></p></div>
+    <div class="card"><p class="lab">9 · ①⑤</p><p><b>지형·생태 해설과 신화 이야기</b></p></div>
+    <div class="card"><p class="lab">10 · ④</p><p><b>별 관측 예약과 완성 보상 배지</b></p></div>
+  </div>
+  <p style="font-size:18px;color:var(--ink2);margin-top:22px">번호 옆 ①~⑤는 근거가 된 인사이트예요. 뺀 것: 맛집 추천(주관식 5명), 날씨에 따른 오름 추천(주관식 1명)</p>
+</section>
+
+<!-- 15 -->
+<section class="slide" aria-label="기능 목록">
+  <p class="kicker">6. 기능 목록</p>
+  <h2>꼭 필요 4개 · 있으면 좋음 3개 · 나중에 3개</h2>
+  <p class="sub">핵심 페르소나 지훈에게 가장 중요한 기능을 '꼭 필요'에 넣었어요.</p>
+  <div class="row3">
+    <div class="card hi"><p class="lab">꼭 필요 (첫 버전)</p>
+      <p><b>1</b> 밤하늘 지도 · 가족 56%<br><b>4</b> 가족용 쉬운 코스 · 가족 50%<br><b>5</b> 탐방로 이탈 알림 · 가족 걱정 63%<br><b>6</b> GPS 자동 별 켜기 · 가족 63%</p></div>
+    <div class="card"><p class="lab" style="color:var(--line)">있으면 좋음</p>
+      <p><b>2</b> 혼잡도 알림 · 도현 60%<br><b>7</b> 오프라인 모드 · 민재 60%<br><b>3</b> 여행 사이 이어 채우기</p></div>
+    <div class="card"><p class="lab" style="color:var(--ink2)">나중에</p>
+      <p><b>8</b> 함께 채우기<br><b>9</b> 지형·생태 해설과 신화<br><b>10</b> 별 관측 예약과 배지</p></div>
+  </div>
+  <p style="font-size:18px;color:var(--ink2);margin-top:22px">혼잡도·오프라인(가족 50%)보다 이탈 알림(44%)을 앞에 둔 이유: 안전이 걱정되면 아예 출발하지 않아요.</p>
+  <p class="fake">AI를 사용한 가상의 응답 50건</p>
+</section>
+
+<!-- 16 -->
+<section class="slide" aria-label="메뉴 구성 비교">
+  <p class="kicker">7. 메뉴 구조도</p>
+  <h2>메뉴 구성 두 가지를 비교했어요</h2>
+  <div class="row2" style="margin-top:12px">
+    <div class="card hi"><p class="lab"><span class="tag">구성 B</span>첫 버전 · 채택</p><h3>탭 없이 한 길 따라 오르기</h3>
+      <p>홈에 앱이 고른 <b>오늘의 오름 한 곳</b>. 화면마다 버튼 하나로 산 아래에서 정상까지.</p>
+      <p style="margin-top:10px"><b>장점</b> 처음 쓰는 가족도 바로 출발 · 한 손으로 쉬움 · 안전이 길 한가운데<br><b>단점</b> 다른 오름 보기가 한 번 더 · 별자리가 ☰ 안에 숨음</p>
+      <p class="mini" style="margin-top:8px">그림 모양: 오름 단면 지도</p></div>
+    <div class="card"><p class="lab"><span class="tag o">구성 A</span>다음 버전</p><h3>아래 탭 2개 + 탐방 모드</h3>
+      <p>밤하늘 지도 탭에서 <b>직접 골라</b> 떠나고, 걷는 동안은 전체 화면 탐방 모드.</p>
+      <p style="margin-top:10px"><b>장점</b> 여러 오름 비교 · 별자리 모으기가 늘 보임 · 기능이 늘어도 자리 있음<br><b>단점</b> 오름이 처음인 가족(44%)은 고르다 망설임</p>
+      <p class="mini" style="margin-top:8px">그림 모양: 별자리</p></div>
+  </div>
+  <p style="font-size:18px;color:var(--ink2);margin-top:20px">B의 [다른 오름] 버튼이 그대로 A의 밤하늘 지도 탭이 돼요. 기능이 늘면 A로 넓혀요.</p>
+</section>
+
+<!-- 17 -->
+<section class="slide" aria-label="구성 B 흐름">
+  <p class="kicker">7. 메뉴 구조도 · 구성 B</p>
+  <h2>산 아래에서 정상까지, 한 길</h2>
+  <p class="sub">[숫자]는 기능 번호예요. 노란 테두리가 꼭 필요 기능이 들어간 화면이에요.</p>
+  <div class="chain">
+    <div class="n y">오늘의 오름 (홈)<span>[1] 숨은 오름 · [4] 가족 코스</span></div><div class="a">→</div>
+    <div class="n">출발 준비<span>주차장·화장실 · 걸리는 시간</span></div><div class="a">→</div>
+    <div class="n y">탐방 화면<span>[5] 이탈 알림 항상 켜짐</span></div><div class="a">→</div>
+    <div class="n y">정상: 별 켜기<span>[6] GPS 자동 · QR 보조</span></div><div class="a">→</div>
+    <div class="n">내 별자리<span>오름 3~5곳 (☰ 메뉴 안)</span></div>
+  </div>
+  <div class="row3" style="margin-top:26px">
+    <div class="card" style="box-shadow:inset 0 0 0 2px rgba(159,176,224,.5);border:0"><p class="lab" style="color:var(--line)">있으면 좋음 · 점선</p><p><b>[2] 혼잡도 배지</b> — 홈 카드에 "지금 한산해요"</p></div>
+    <div class="card" style="box-shadow:inset 0 0 0 2px rgba(159,176,224,.5)"><p class="lab" style="color:var(--line)">있으면 좋음 · 점선</p><p><b>[7] 오프라인 지도</b> — 출발 준비에서 미리 받기</p></div>
+    <div class="card" style="box-shadow:inset 0 0 0 2px rgba(159,176,224,.5)"><p class="lab" style="color:var(--line)">있으면 좋음 · 점선</p><p><b>[3] 이어 채우기</b> — 다음 여행에도 켠 별이 남아요</p></div>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide" aria-label="이용 흐름도" style="padding:40px 50px 50px">
+  <p class="kicker">8. 이용 흐름도</p>
+  <h2 style="font-size:32px;margin:0 0 4px">여행 둘째 날 아침, 비가 와요</h2>
+  <p style="font-size:17px;color:var(--ink2);margin:0 0 8px">지훈이 숙소에서 앱을 열어 오늘 일정을 정할 때까지 · <b style="color:var(--redink)">빨간색 = 헤맬 만한 지점</b></p>
+  <div class="grow" style="display:flex;justify-content:center">
+<svg viewBox="0 0 1180 620" role="img" aria-labelledby="tr dr" font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif" style="height:100%;width:auto;max-width:100%;background:rgba(19,31,69,.6);border-radius:14px">
+      <title id="tr">둘째 날 아침 비 오는 날의 이용 흐름도</title>
+      <desc id="dr">숙소에서 앱을 열면 홈에 오늘의 오름이 그대로 나와요. 비가 그칠지 정하려면 날씨 앱을 따로 열어야 해요. 오후에 그치면 출발 준비를 보고, 비 온 뒤 아이와 걸어도 될지 정해 오후에 쉬운 오름 한 곳으로 일정을 확정해요. 종일 오면 다른 오름을 밤하늘 지도에서 찾아보지만 모두 실외라 오름을 내일로 미루고, 메뉴 안 내 별자리에서 남은 오름을 확인해 일정을 확정해요. 홈, 비가 그칠지 정하는 곳, 아이와 걸어도 될지 정하는 곳, 밤하늘 지도, 내 별자리 찾기가 헤맬 만한 지점이에요.</desc>
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#9fb0e0"/></marker>
+      </defs>
+
+      <!-- arrows -->
+      <g stroke="#9fb0e0" stroke-width="2" fill="none" marker-end="url(#ar)">
+        <line x1="200" y1="120" x2="238" y2="120"/>
+        <line x1="460" y1="120" x2="518" y2="120"/>
+        <polyline points="620,170 620,205 330,205 330,248"/>
+        <polyline points="620,205 880,205 880,248"/>
+        <line x1="330" y1="310" x2="330" y2="346"/>
+        <line x1="330" y1="452" x2="330" y2="500"/>
+        <line x1="440" y1="400" x2="748" y2="468"/>
+        <line x1="880" y1="310" x2="880" y2="343"/>
+        <line x1="880" y1="401" x2="880" y2="438"/>
+        <line x1="880" y1="500" x2="880" y2="538"/>
+      </g>
+      <g font-size="13" font-weight="700" fill="#eef1fb">
+        <text x="470" y="196" text-anchor="middle">오후에 그쳐요</text>
+        <text x="760" y="196" text-anchor="middle">종일 와요</text>
+        <text x="342" y="482">예</text>
+        <text x="585" y="422" text-anchor="middle">아니요, 불안해요</text>
+      </g>
+
+      <!-- start -->
+      <rect x="30" y="95" width="170" height="50" rx="25" fill="#0c1530" stroke="#7f93cf" stroke-width="1.5"/>
+      <text x="115" y="116" font-size="14" font-weight="700" fill="#eef1fb" text-anchor="middle">둘째 날 아침 7시</text>
+      <text x="115" y="134" font-size="12.5" fill="#aab5da" text-anchor="middle">숙소 · 밖에 비가 와요</text>
+
+      <!-- red: home -->
+      <rect x="240" y="90" width="220" height="60" rx="8" fill="rgba(255,107,107,.14)" stroke="#ff6b6b" stroke-width="2"/>
+      <text x="350" y="115" font-size="15" font-weight="700" fill="#eef1fb" text-anchor="middle">앱 열기 → 홈 '오늘의 오름'</text>
+      <text x="350" y="135" font-size="12.5" fill="#aab5da" text-anchor="middle">어제 고른 가족 코스 그대로</text>
+      <text x="240" y="76" font-size="12.5" font-weight="700" fill="#ff8a8a">⚠ 비가 와도 오름을 그대로 권해요</text>
+
+      <!-- red: decision rain -->
+      <polygon points="520,120 620,70 720,120 620,170" fill="rgba(255,107,107,.14)" stroke="#ff6b6b" stroke-width="2"/>
+      <text x="620" y="117" font-size="15" font-weight="700" fill="#eef1fb" text-anchor="middle">비가 그칠까?</text>
+      <text x="620" y="135" font-size="12" fill="#aab5da" text-anchor="middle">선택</text>
+      <text x="738" y="110" font-size="12.5" font-weight="700" fill="#ff8a8a">⚠ 앱에 날씨가 없어서, 날씨 앱을 따로 열어</text>
+      <text x="738" y="128" font-size="12.5" font-weight="700" fill="#ff8a8a">   비 그치는 시간을 보고 다시 돌아와요</text>
+
+      <!-- left branch -->
+      <rect x="200" y="250" width="260" height="60" rx="8" fill="#1b2a5c" stroke="#7f93cf" stroke-width="1.5"/>
+      <text x="330" y="275" font-size="15" font-weight="700" fill="#eef1fb" text-anchor="middle">출발 준비</text>
+      <text x="330" y="295" font-size="12.5" fill="#aab5da" text-anchor="middle">주차장·화장실 · 걸리는 시간</text>
+
+      <polygon points="220,400 330,348 440,400 330,452" fill="rgba(255,107,107,.14)" stroke="#ff6b6b" stroke-width="2"/>
+      <text x="330" y="396" font-size="14" font-weight="700" fill="#eef1fb" text-anchor="middle">비 온 뒤 아이와</text>
+      <text x="330" y="414" font-size="14" font-weight="700" fill="#eef1fb" text-anchor="middle">걸어도 될까?</text>
+      <g font-size="12.5" font-weight="700" fill="#ff8a8a">
+        <text x="20" y="382">⚠ 길이 미끄러운지,</text>
+        <text x="20" y="400">탐방로가 닫혔는지</text>
+        <text x="20" y="418">앱에서 알 수 없어요</text>
+      </g>
+
+      <rect x="200" y="502" width="260" height="56" rx="28" fill="rgba(255,211,107,.15)" stroke="#ffd36b" stroke-width="2"/>
+      <text x="330" y="525" font-size="15" font-weight="700" fill="#ffd36b" text-anchor="middle">일정 확정 ①</text>
+      <text x="330" y="544" font-size="12.5" fill="#eef1fb" text-anchor="middle">오후 2시 · 쉬운 오름 1곳</text>
+
+      <!-- right branch -->
+      <rect x="750" y="250" width="260" height="60" rx="8" fill="rgba(255,107,107,.14)" stroke="#ff6b6b" stroke-width="2"/>
+      <text x="880" y="275" font-size="15" font-weight="700" fill="#eef1fb" text-anchor="middle">[다른 오름] → 밤하늘 지도</text>
+      <text x="880" y="295" font-size="12.5" fill="#aab5da" text-anchor="middle">비 와도 갈 만한 곳 찾기</text>
+      <g font-size="12.5" font-weight="700" fill="#ff8a8a">
+        <text x="1022" y="266">⚠ 다른 오름도 모두</text>
+        <text x="1022" y="284">실외라, 비 올 때</text>
+        <text x="1022" y="302">갈 곳이 안 나와요</text>
+      </g>
+
+      <polygon points="880,345 1000,373 880,401 760,373" fill="#1b2a5c" stroke="#7f93cf" stroke-width="1.5"/>
+      <text x="880" y="370" font-size="14" font-weight="700" fill="#eef1fb" text-anchor="middle">오름은 내일로?</text>
+      <text x="880" y="388" font-size="12" fill="#aab5da" text-anchor="middle">선택 → 예</text>
+
+      <rect x="750" y="440" width="260" height="60" rx="8" fill="rgba(255,107,107,.14)" stroke="#ff6b6b" stroke-width="2"/>
+      <text x="880" y="465" font-size="15" font-weight="700" fill="#eef1fb" text-anchor="middle">☰ 메뉴 → 내 별자리</text>
+      <text x="880" y="485" font-size="12.5" fill="#aab5da" text-anchor="middle">켠 별 1개 · 남은 오름 확인</text>
+      <g font-size="12.5" font-weight="700" fill="#ff8a8a">
+        <text x="1022" y="456">⚠ 남은 오름을</text>
+        <text x="1022" y="474">보려면 메뉴 안을</text>
+        <text x="1022" y="492">찾아야 해요</text>
+      </g>
+
+      <rect x="750" y="540" width="260" height="56" rx="28" fill="rgba(255,211,107,.15)" stroke="#ffd36b" stroke-width="2"/>
+      <text x="880" y="563" font-size="15" font-weight="700" fill="#ffd36b" text-anchor="middle">일정 확정 ②</text>
+      <text x="880" y="582" font-size="12.5" fill="#eef1fb" text-anchor="middle">오름은 내일 1곳 · 오늘은 실내</text>
+    </svg>
+  </div>
+</section>
+
+<!-- 19 -->
+<section class="slide" aria-label="헤맬 만한 지점">
+  <p class="kicker">8. 이용 흐름도 · 헤맬 만한 지점</p>
+  <h2>빨간 지점 5곳과 고칠 방법</h2>
+  <table style="margin-top:8px">
+    <thead><tr><th>지점</th><th>왜 헤매나요</th><th>고칠 방법 (제안)</th></tr></thead>
+    <tbody>
+      <tr><td class="red">홈 '오늘의 오름'</td><td>비가 오는데 어제처럼 오름을 권해요</td><td>홈 맨 위에 날씨 한 줄 + [오후로·내일로 미루기]</td></tr>
+      <tr><td class="red">비가 그칠까?</td><td>날씨 앱을 따로 열었다 돌아와야 해요</td><td>날씨 한 줄에 비 그치는 시간까지</td></tr>
+      <tr><td class="red">아이와 걸어도 될까?</td><td>비 온 뒤 길 상태를 알 수 없어요</td><td>"미끄러움 주의"·"탐방로 통제" 표시</td></tr>
+      <tr><td class="red">밤하늘 지도</td><td>다른 오름도 모두 실외라 답이 없어요</td><td>비 오는 날엔 [내일로 미루기]를 먼저</td></tr>
+      <tr><td class="red">☰ → 내 별자리</td><td>남은 오름이 메뉴 안에 숨어 있어요</td><td>홈에 "별자리까지 오름 2곳 남았어요"</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:19px;margin-top:20px">→ 5곳 중 2곳이 <b class="y">날씨</b> 때문이에요. 기능 후보에서 뺀 날씨를, 홈의 한 줄로는 첫 버전에 넣을지 다시 볼 만해요.</p>
+</section>
+
+<!-- 20 -->
+<section class="slide" aria-label="처음 만들 화면 5개">
+  <p class="kicker">9. 화면 목록</p>
+  <h2>처음 만들 화면 5개</h2>
+  <p class="sub">화면마다 목적, 꼭 들어갈 요소, 다음에 이동하는 화면을 정했어요.</p>
+  <div class="row5 grow" style="align-content:start">
+    <div class="card hi"><p class="lab">1 · 홈 '오늘의 오름'</p><p>오늘 갈 오름 한 곳을 바로 정해요</p><p style="margin-top:10px"><b>[1] [4]</b> · [출발 준비]</p><p class="mini" style="margin-top:10px">→ 3, 2, 5</p></div>
+    <div class="card"><p class="lab">2 · 밤하늘 지도</p><p>추천이 마음에 안 들 때 직접 골라요</p><p style="margin-top:10px"><b>[1] [4]</b> · [이 오름으로]</p><p class="mini" style="margin-top:10px">→ 1, 3</p></div>
+    <div class="card"><p class="lab">3 · 출발 준비</p><p>가도 되는지 확인하고 출발해요</p><p style="margin-top:10px">높이·시간·주차장 · [출발]</p><p class="mini" style="margin-top:10px">→ 4, 1</p></div>
+    <div class="card hi"><p class="lab">4 · 탐방</p><p>길을 잃지 않고 정상에서 별을 켜요</p><p style="margin-top:10px"><b>[5] [6]</b> · 전체 화면</p><p class="mini" style="margin-top:10px">→ 5, 1</p></div>
+    <div class="card"><p class="lab">5 · 내 별자리</p><p>켠 별과 남은 오름으로 다음을 정해요</p><p style="margin-top:10px">오름 3~5곳</p><p class="mini" style="margin-top:10px">→ 1</p></div>
+  </div>
+  <p style="font-size:18px;color:var(--ink2)">처음에는 만들지 않는 것: 혼잡도·오프라인·이어 채우기, 아래 탭, 따로 된 설정 화면</p>
+</section>
+
+<!-- 21 -->
+<section class="slide" aria-label="다음에 할 일">
+  <p class="kicker">다음 단계</p>
+  <h2>다음에 할 일</h2>
+  <ul class="dot" style="margin-top:18px">
+    <li><b>실제 여행객에게 설문</b>을 받아 대상, 기능 순서, 가격을 다시 정해요. 지금 숫자는 모두 가상 응답이에요.</li>
+    <li><b>날씨 한 줄과 미루기 버튼</b>, 길 상태 표시를 '꼭 필요'에 넣을지 정해요.</li>
+    <li>설문지에 <b>이동 수단</b>(렌터카·대중교통·도보) 문항을 더해요.</li>
+    <li>별자리에 넣을 오름은 <b>휴식년제·출입 통제·사유지</b>를 제주도와 확인해요.</li>
+    <li>신화 내용은 <b>지역 민속학자의 감수</b>를 받아요.</li>
+    <li>화면 5개의 <b>와이어프레임</b>을 그리고 가족 몇 팀에게 먼저 보여 줘요.</li>
+  </ul>
+</section>
+
+<!-- 22 -->
+<section class="slide cover" aria-label="자료 보기">
+  <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="kicker">자료 보기</p>
+    <h1 style="font-size:60px">감사합니다</h1>
+    <p class="sub" style="margin-top:18px">설문 리포트, 기획서, 페르소나, 기능 목록, 메뉴 구조도, 화면 목록을<br>모두 GitHub 사이트에서 볼 수 있어요.</p>
+    <p class="link"><a href="https://kimjunbeom4.github.io/day1-planning/">kimjunbeom4.github.io/day1-planning</a></p>
+  </div>
+  <p class="fake">설문 결과는 AI를 사용한 가상의 응답 50건이에요. 실제 여행객의 의견이 아니에요.</p>
+</section>
+
+</main>
+<nav class="ui" aria-label="슬라이드 이동">
+  <button id="prev" type="button" aria-label="이전 슬라이드">← 이전</button>
+  <span id="count" aria-live="polite">1 / 1</span>
+  <button id="next" type="button" aria-label="다음 슬라이드">다음 →</button>
+  <button id="full" type="button">전체 화면 (F)</button>
+  <a href="./" style="margin-left:8px">첫 화면</a>
+</nav>
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const count = document.getElementById('count'), prog = document.getElementById('prog');
+  let i = 0;
+  function fit() {
+    const s = Math.min(innerWidth / 1280, (innerHeight - 36) / 720);
+    document.documentElement.style.setProperty('--s', s.toFixed(4));
+  }
+  function go(n, push) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((el, k) => el.classList.toggle('on', k === i));
+    count.textContent = (i + 1) + ' / ' + slides.length;
+    prog.style.width = ((i + 1) / slides.length * 100) + '%';
+    if (push !== false) history.replaceState(null, '', '#' + (i + 1));
+  }
+  addEventListener('resize', fit);
+  addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (['ArrowRight','PageDown',' ','Enter'].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    else if (['ArrowLeft','PageUp','Backspace'].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') toggleFull();
+  });
+  function toggleFull() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+  document.getElementById('prev').onclick = () => go(i - 1);
+  document.getElementById('next').onclick = () => go(i + 1);
+  document.getElementById('full').onclick = toggleFull;
+  document.getElementById('deck').addEventListener('click', e => {
+    if (e.target.closest('a,button')) return;
+    go(e.clientX > innerWidth / 2 ? i + 1 : i - 1);
+  });
+  let sx = null;
+  addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive: true});
+  addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) go(dx < 0 ? i + 1 : i - 1); sx = null; });
+  addEventListener('hashchange', () => go((parseInt(location.hash.slice(1)) || 1) - 1, false));
+  fit();
+  go((parseInt(location.hash.slice(1)) || 1) - 1, false);
+})();
+</script>
+</body>
+</html>
