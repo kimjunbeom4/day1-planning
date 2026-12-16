@@ -130,6 +130,9 @@ h2{font-size:22px;margin:44px 0 14px;scroll-margin-top:16px}
 .heat td.l{text-align:left;color:var(--ink2);background:none}
 .scroll{overflow-x:auto}
 footer{margin-top:44px;font-size:13px;color:var(--ink2)}
+.crumb{margin:0 0 10px;font-size:14px;color:var(--ink2)}
+.crumb a{color:var(--ink2);text-decoration:none;display:inline-block;padding:4px 0}
+.crumb a:hover{color:var(--ink);text-decoration:underline}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12px;padding:6px 9px;border-radius:6px;opacity:0;z-index:9;white-space:nowrap}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 .pdfbtn{flex:none;display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--s1);color:#fff;cursor:pointer}
@@ -150,7 +153,7 @@ footer{margin-top:44px;font-size:13px;color:var(--ink2)}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{font-size:13px;background:#fff}
   .wrap{max-width:none;padding:0}
-  .dlbar,.pdfbtn,.dlbtn,.printhint,nav,#tip{display:none !important}
+  .dlbar,.pdfbtn,.dlbtn,.printhint,.crumb,nav,#tip{display:none !important}
   h1{font-size:26px}
   h2{font-size:18px;margin:22px 0 10px;break-after:avoid;page-break-after:avoid}
   .segnote,.pershare,.keys{break-after:avoid;page-break-after:avoid;break-inside:avoid}
@@ -173,6 +176,7 @@ footer{margin-top:44px;font-size:13px;color:var(--ink2)}
 <div class="wrap">
   <header class="top">
     <div>
+      <p class="crumb"><a href="./">← 첫 화면</a> · <a href="기획서.html">기획서</a> · <a href="설문지.html">설문지</a></p>
       <h1>오름 별자리 설문 리포트</h1>
       <p class="meta" id="meta">docs/설문결과.xlsx · 응답 50건</p>
     </div>
@@ -191,7 +195,7 @@ footer{margin-top:44px;font-size:13px;color:var(--ink2)}
       </button>
     </div>
   </header>
-  <p class="printhint">Word·Excel 파일은 이 리포트와 같은 docs 폴더에 있어야 받을 수 있어요. PDF는 인쇄 화면에서 <b>대상</b>을 <b>'PDF로 저장'</b>으로 고르세요(A4).</p>
+  <p class="printhint">Word·Excel 파일은 이 리포트와 같은 폴더에 있어야 받을 수 있어요. PDF는 인쇄 화면에서 <b>대상</b>을 <b>'PDF로 저장'</b>으로 고르세요(A4).</p>
   <p class="note"><b>테스트용 가상 응답이에요.</b> 설문 → 엑셀 → 리포트 흐름을 시험하려고 프로그램이 만들어 제출한 응답 50건입니다. 실제 여행객의 의견이 아니니, 숫자를 기획 판단에 그대로 쓰지 마세요.</p>
   <div class="tiles" id="tiles"></div>
   <nav>
@@ -320,7 +324,7 @@ document.getElementById('meta').textContent = `docs/설문결과.xlsx · 응답 
 
 // ---------- 1. 여행 경험 ----------
 card('g1', 'Q1. 제주를 몇 번 여행해 보셨나요?', '한 개 선택 · 막대', bars(items('Q1', ['아직 없어요 (1년 안에 갈 계획이 있어요)','1번','2~3번','4번 이상','제주에 살고 있어요 (한 달 살기 포함)']), N),
-  '제주를 2번 이상 찾은 사람이 34명(68%)으로, 기획서의 주 타깃인 재방문 여행자가 대부분이에요. 아직 가 보지 않은 사람과 제주에 사는 사람은 각각 4명(8%)뿐이에요.');
+  '제주를 2번 이상 찾은 사람이 34명(68%)으로, 재방문 여행자가 대부분이에요. 아직 가 보지 않은 사람과 제주에 사는 사람은 각각 4명(8%)뿐이에요.');
 card('g1', 'Q2. 주로 누구와 제주를 여행하시나요?', '한 개 선택 · 원형', donut(items('Q2', ['친구·연인','혼자','아이가 있는 가족','부모님 등 어른이 있는 가족','회사·학교 등 단체'])),
   '친구·연인과 함께 여행하는 사람이 38%로 가장 많아요. 아이가 있는 가족도 20%여서, 짧고 쉬운 가족용 코스(아기별 별자리)를 둘 이유가 충분해요.');
 card('g1', 'Q3. 제주에서 오름에 올라 보신 적이 있나요?', '한 개 선택 · 원형', donut(items('Q3', ['없어요','1~2곳','3~5곳','6곳 이상'])),
@@ -363,7 +367,7 @@ card('g4', 'Q14. 야간 별 관측 프로그램 참여 의향', '한 개 선택 
   const its = items('Q15', ['2만 원 미만','2만~3만 원','3만~4만 원','4만~5만 원','5만 원 이상','돈을 내고는 참여하지 않을 거예요']);
   its[5].lab = '참여 안 함';
   card('g4', 'Q15. 별 관측에 낼 수 있는 금액 (1인)', '한 개 선택 · 세로 막대 · 회색은 참여하지 않겠다는 응답', columns(its, N, (x, i) => i === 5 ? 'var(--neu)' : 'var(--bar)'),
-    '2만 원 미만(28%)과 2만~3만 원(26%)이 가장 많아요. 3만 원 이상을 고른 사람은 30%뿐이라, 기획서의 가안 35,000원보다 2만~3만 원대 가격이나 할인 묶음을 검토해 볼 만해요.');
+    '2만 원 미만(28%)과 2만~3만 원(26%)이 가장 많아요. 3만 원 이상을 고른 사람은 30%뿐이라, 처음 가안이던 35,000원보다 2만~3만 원대 가격이나 할인 묶음을 검토해 볼 만해요(기획서는 2만 원대로 고쳤어요).');
 }
 {
   const its = items('Q16', ['5천 원 미만','5천~1만 원','1만~2만 원','2만 원 이상','사지 않을 거예요']);
@@ -559,7 +563,7 @@ function themes(q, groups) {
 
 // ---------- 7. 응답자 ----------
 card('g7', 'Q21. 나이대', '한 개 선택 · 세로 막대', columns(items('Q21', ['10대','20대','30대','40대','50대','60대 이상']), N),
-  '20~30대가 64%로 기획서의 주 타깃(2030)과 잘 맞아요. 40대 이상도 32%(40대 16%, 50대 12%, 60대 이상 4%) 있어요.');
+  '20~30대가 64%로 가장 많아요. 40대 이상도 32%(40대 16%, 50대 12%, 60대 이상 4%) 있어요.');
 card('g7', 'Q22. 사는 곳', '한 개 선택 · 원형', donut(items('Q22', ['서울·경기·인천','그 밖의 국내 지역','제주','해외'])),
   '수도권 응답자가 54%로 절반을 넘어요. 해외 응답은 1명뿐이라, 외국인 수요는 이 설문만으로는 판단하기 어려워요.');
 }
