@@ -36,26 +36,26 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .btn{min-height:54px;width:100%;border:0;border-radius:16px;background:var(--star);color:#0c1530;font-weight:800;font-size:17px;transition:transform .1s}
 .btn:active{transform:scale(.98)}
 .btn2{min-height:44px;width:100%;border-radius:14px;border:1.5px solid #3b4a80;background:none;font-weight:700;font-size:14px}
-.btn2.on{border-color:var(--star);color:var(--star)}
+.btn2.on{border-color:#cfd9f7;color:#fff;background:rgba(159,176,224,.18)}
 .btn3{min-height:44px;width:100%;border:0;background:none;color:var(--soft);font-weight:700;font-size:15px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .card{border-radius:18px;background:var(--card);overflow:hidden}
-.tag{flex:none;border-radius:12px;padding:2px 9px;font-size:12px;font-weight:700;background:rgba(255,211,107,.16);color:var(--star)}
+.tag{flex:none;border-radius:12px;padding:3px 10px;font-size:13px;font-weight:700;background:rgba(159,176,224,.16);color:#cfd9f7}
 .tag.hard{background:rgba(255,138,122,.16);color:var(--warn)}
-.nums{display:flex;gap:14px;color:var(--ink2);font-size:13px}
+.nums{display:flex;gap:14px;color:var(--ink2);font-size:14px}
 .nums b{color:var(--ink)}
 .muted{color:var(--ink2)}
-.small{font-size:12.5px}
+.small{font-size:13.5px}
 .say{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border-radius:16px;padding:12px}
-.say .tx{flex:1;font-size:14.5px;font-weight:700}
-.say .tx small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px;margin-top:2px}
+.say .tx{flex:1;font-size:15px;font-weight:700}
+.say .tx small{display:block;font-weight:400;color:var(--ink2);font-size:14px;margin-top:2px}
 .bj{flex:none;width:34px;height:34px}
 .say.flash{animation:flash 1.2s ease-out}
-@keyframes flash{0%{box-shadow:0 0 0 3px var(--star)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes flash{0%{box-shadow:0 0 0 3px #cfd9f7}100%{box-shadow:0 0 0 0 transparent}}
 .mapnote{margin:0 16px 8px;display:flex;flex-direction:column;gap:8px;background:var(--card2);border-radius:14px;padding:10px 12px;font-size:13.5px}
 .mapnote b{display:block}
 .line{min-height:48px;width:100%;border:0;border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:14px;text-align:left}
-.line b{color:var(--star)}
+.line b{color:#fff}
 .warn{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:11px 12px;background:rgba(255,138,122,.14);font-size:13.5px}
 .warn b{color:var(--warn);display:block}
 .ok{display:flex;gap:10px;align-items:center;border-radius:14px;padding:11px 12px;background:var(--card2);font-size:13.5px}
@@ -63,10 +63,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .li{min-height:50px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);font-size:14px}
 .li:last-child{border-bottom:0}
 .li span{flex:1}
-.li small{color:var(--ink2);font-size:12.5px}
+.li small{color:var(--ink2);font-size:13.5px}
 .dot{flex:none;width:11px;height:11px;border-radius:50%;background:#4a5992}
 .dot.lit{background:var(--star);box-shadow:0 0 8px var(--star)}
-.dot.next{background:none;outline:2px solid var(--star);outline-offset:1px}
+.dot.next{background:none;outline:2px solid #cfd9f7;outline-offset:1px}
 .h3{margin:4px 0 -4px;font-size:14px;font-weight:700}
 
 /* 홈 카드 */
@@ -74,12 +74,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .hero .in{padding:10px 14px 14px}
 .hero .nm{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .hero .nm b{font-size:20px}
-.when{font-size:12px;color:var(--star);font-weight:700}
+.when{font-size:13.5px;color:#cfd9f7;font-weight:700}
 
 /* 지도 */
 .chips{display:flex;gap:6px;padding:0 16px 6px;flex-wrap:wrap}
-.chip{min-height:34px;border-radius:17px;padding:0 13px;border:1.5px solid #3b4a80;background:none;font-size:13px;font-weight:700;color:var(--ink2)}
-.chip.on{border-color:var(--star);color:var(--star);background:rgba(255,211,107,.1)}
+.chip{min-height:44px;border-radius:22px;padding:0 16px;border:1.5px solid #3b4a80;background:none;font-size:14px;font-weight:700;color:var(--ink2)}
+.maphint{align-self:center;font-size:13.5px;color:var(--ink2)}
+.chip.on{border-color:#cfd9f7;color:#fff;background:rgba(159,176,224,.18)}
 .mapwrap{flex:1;position:relative;overflow:hidden}
 .mapwrap svg{display:block;width:100%;height:100%}
 .ostar{cursor:pointer}
@@ -93,7 +94,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* 출발 준비 숫자 */
 .big3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:14px 6px}
 .big3 b{display:block;font-size:24px;line-height:1.2}
-.big3 small{color:var(--ink2);font-size:12px}
+.big3 small{color:var(--ink2);font-size:13.5px}
 
 /* 탐방 */
 .walk{background:#0d1734}
@@ -103,11 +104,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .alert.show{transform:none;opacity:1}
 .alert.say{box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .alert .tx b{color:var(--warn)}
-.alert.good .tx b{color:var(--star)}
+.alert.good .tx b{color:#fff}
 .walk .sheet{position:absolute;left:0;right:0;bottom:0}
 .dist{display:flex;align-items:baseline;gap:8px}
 .dist b{font-size:26px}
-.walkhint{font-size:11.5px;color:var(--ink2);text-align:center;margin-top:6px}
+.walkhint{font-size:13px;color:var(--ink2);text-align:center;margin-top:6px}
 
 /* 정상 */
 .summit{background:radial-gradient(circle at 50% 36%,#34427e 0,#101b3c 46%,#070d22 100%)}
@@ -129,14 +130,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* 별자리 */
 .cons svg{display:block;width:100%;height:auto}
 .cons .hd{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px 0}
-.cons .hd small{color:var(--ink2)}
+.cons .hd small{color:var(--ink2);font-size:13.5px}
 
 /* ---------- 아래 탭 ---------- */
 .tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #1f2b57;background:#0a1229;padding:4px 6px 12px;transition:margin .2s}
 .tabs.hide{display:none}
-.tab{min-height:56px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:700;color:#7381ad;border-radius:12px}
+.tab{min-height:56px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:700;color:#8e9ac4;border-radius:12px}
 .tab svg{width:24px;height:24px}
-.tab[aria-selected="true"]{color:var(--star)}
+.tab[aria-selected="true"]{color:#fff;background:rgba(159,176,224,.16);font-weight:800}
+.tab[aria-selected="true"] svg{stroke-width:2.4}
 .homebar{position:absolute;left:50%;bottom:5px;width:120px;height:4px;margin-left:-60px;border-radius:2px;background:#cfd6ee;opacity:.6;pointer-events:none;z-index:9}
 
 /* 알림 토스트 */
@@ -198,7 +200,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div class="top"><h1>밤하늘 지도</h1></div>
     <div class="chips">
      <button class="chip on" id="famChip" aria-pressed="true">✓ 가족 코스만</button>
-     <span class="chip" style="display:inline-flex;align-items:center;border-style:dashed">덜 알려진 곳부터</span>
+     <span class="maphint">덜 알려진 곳부터 보여 드려요</span>
     </div>
     <div id="mapNote"></div>
     <div class="mapwrap" id="mapwrap"></div>
@@ -264,7 +266,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <nav class="tabs" id="tabs" role="tablist" aria-label="아래 메뉴">
    <button class="tab" role="tab" data-tab="home" aria-selected="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 20 L9 9 L13 14 L16 10 L22 20Z"/><path d="M16 3.5l.8 1.7 1.8.2-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.2Z" fill="currentColor" stroke="none"/></svg>
-    오늘의 오름</button>
+    오름</button>
    <button class="tab" role="tab" data-tab="map" aria-selected="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="8" r="1.3" fill="currentColor"/><circle cx="13" cy="15" r="1.3" fill="currentColor"/><path d="M8 9l7-1-2 7" stroke-width="1.2" stroke-dasharray="2 2"/></svg>
     밤하늘 지도</button>
@@ -280,7 +282,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  <h2>오름 별자리 · 앱 시제품</h2>
  <p>아이와 오르는 첫 오름. 화면을 눌러서 실제로 움직여 보세요.</p>
  <ol>
-  <li>오늘의 오름에서 <b>오후에 갈게요</b></li>
+  <li>첫 화면에서 <b>오후에 갈게요</b></li>
   <li>날씨를 <b>🌤 비 그침</b>으로 바꾸면 오후 2시가 돼요</li>
   <li><b>출발 준비하기</b> → <b>출발할게요</b></li>
   <li>걷다 보면 반짝이가 길을 알려 줘요</li>
@@ -293,6 +295,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  <fieldset>
   <legend>탐방로 상태</legend>
   <div class="seg" id="segRoad"><button data-r="open" aria-pressed="true">열림</button><button data-r="closed" aria-pressed="false">통제</button></div>
+ </fieldset>
+ <fieldset>
+  <legend>문제가 생겼을 때</legend>
+  <div class="seg" id="segNet" style="margin-bottom:6px"><button data-n="ok" aria-pressed="true">날씨 받음</button><button data-n="fail" aria-pressed="false">못 받음</button></div>
+  <div class="seg" id="segGps"><button data-g="ok" aria-pressed="true">위치 잡힘</button><button data-g="lost" aria-pressed="false">못 잡음</button></div>
  </fieldset>
  <button class="reset" id="resetBtn">처음부터 다시</button>
  <p style="margin-top:12px">근거: <a href="../콘셉트.html">콘셉트</a> · <a href="../스토리.html">화면 스토리</a> · <a href="../화면목록.html">화면 목록</a>. 오름 정보와 날씨는 체험용 예시예요.</p>
@@ -315,7 +322,7 @@ var CONS = {name:"동쪽 들판 별자리", ids:["sonji","yongnuni","abu","baeky
 
 var S;
 function fresh(){
-  S = {tab:"home", screen:"home", weather:"rain", road:"open", plan:null, today:"abu", sel:"abu",
+  S = {tab:"home", screen:"home", weather:"rain", road:"open", net:"ok", gps:"ok", plan:null, today:"abu", sel:"abu",
        fam:true, lit:{sonji:"그저께", yongnuni:"어제"}, pick:"tomorrow", walking:null};
 }
 fresh();
@@ -356,6 +363,13 @@ function rHome(){
     h += '<div class="say" id="homeSay">'+bjIcon()+'<div class="tx">오늘은 푹 쉬어요.<small>내일 아침에 날씨와 길 상태를 다시 알려 드릴게요.</small>'+
          '<button class="btn3" data-plan="now" style="min-height:40px;text-align:left;padding:0;margin-top:4px">오늘 갈래요 ›</button></div></div>';
     f = '<button class="btn2" data-go="prep">내일 갈 길 미리 보기</button><button class="btn3" data-tab="map">다른 오름 볼래요</button>';
+  } else if(S.road==="closed"){
+    h += '<div class="say" id="homeSay">'+bjIcon()+'<div class="tx">⛔ 오늘은 '+o.name+' 탐방로가 닫혀 있어요.<small>문이 닫힌 날은 들어갈 수 없어요. 다른 오름을 골라 볼까요?</small></div></div>';
+    f = '<button class="btn" data-tab="map">다른 오름 고르기</button><button class="btn3" data-plan="tomorrow">내일 다시 볼게요</button>';
+  } else if(S.net==="fail"){
+    h += '<div class="say" id="homeSay">'+bjIcon()+'<div class="tx">날씨와 길 상태를 아직 못 불러왔어요.<small>인터넷이 약한 것 같아요. 출발 전에 한 번 더 확인해요.</small>'+
+         '<button class="btn2" data-retry style="margin-top:10px">다시 불러오기</button></div></div>';
+    f = '<button class="btn2" data-go="prep">갈 길 미리 보기</button><button class="btn3" data-tab="map">다른 오름 볼래요</button>';
   } else if(S.weather==="rain" && S.plan==="afternoon"){
     h += '<div class="say" id="homeSay">'+bjIcon()+'<div class="tx">오후 2시쯤 출발해요.<small>지금은 비가 와요. 비가 그치면 다시 알려 드릴게요.</small></div></div>';
     f = '<button class="btn2" data-go="prep">갈 길 미리 보기</button><button class="btn3" data-tab="map">다른 오름 볼래요</button>';
@@ -373,7 +387,7 @@ function rHome(){
   $("homeFoot").innerHTML = f;
   h += '<div class="card hero">'+heroArt()+'<div class="in">'+
        (S.plan ? '<div class="when">'+(S.plan==="tomorrow"?"내일":"오늘 오후 2시")+'</div>' : '')+
-       '<div class="nm"><b>'+o.name+'</b>'+(o.fam?'<span class="tag">👪 가족 코스</span>':'<span class="tag hard">어려운 길</span>')+'</div>'+
+       '<div class="nm"><b>'+o.name+'</b>'+(S.road==="closed"&&S.plan!=="tomorrow"?'<span class="tag hard">⛔ 오늘 닫힘</span>':o.fam?'<span class="tag">👪 가족 코스</span>':'<span class="tag hard">어려운 길</span>')+'</div>'+
        '<div class="nums"><span>높이 <b>'+o.h+'m</b></span><span>왕복 <b>'+o.t+'분</b></span><span>'+o.lvl+'</span></div>'+
        '<div class="muted small" style="margin-top:3px">'+o.desc+'</div></div></div>';
   var r = remain().length;
@@ -389,23 +403,23 @@ function heroArt(){
 
 /* ---------- 2 밤하늘 지도 ---------- */
 function rMap(){
-  var g = '<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid meet" role="group" aria-label="제주 지도 위 오름 별">'+
+  var g = '<svg viewBox="110 64 250 196" preserveAspectRatio="xMidYMid meet" role="group" aria-label="제주 지도 위 오름 별">'+
     '<rect width="360" height="300" fill="#0d1734"/>'+
     '<g fill="#fff" opacity=".35"><circle cx="20" cy="30" r="1"/><circle cx="330" cy="40" r="1.2"/><circle cx="300" cy="260" r="1"/><circle cx="40" cy="250" r="1.2"/><circle cx="180" cy="24" r="1"/></g>'+
     '<path d="M28 150 Q60 84 170 80 Q290 76 330 128 Q346 170 306 200 Q236 232 160 226 Q70 222 38 194 Q16 172 28 150Z" fill="#1a2858" stroke="#34478a" stroke-width="1.5"/>'+
-    '<circle cx="150" cy="150" r="3.5" fill="#6f80bb"/><text x="150" y="168" fill="#6f80bb" font-size="10" text-anchor="middle">한라산</text>'+
+    '<circle cx="150" cy="150" r="3.5" fill="#6f80bb"/><text x="150" y="166" fill="#6f80bb" font-size="8.5" text-anchor="middle">한라산</text>'+
     '<g stroke="#ffd36b" stroke-opacity=".35" stroke-dasharray="3 4" fill="none"><path d="M236 124 L262 104 M236 124 L228 162 L262 176"/></g>';
   Object.keys(O).forEach(function(k){
     var o=O[k]; if(S.fam && !o.fam) return;
     var lit=!!S.lit[k], sel=S.sel===k;
     g += '<g class="ostar" tabindex="0" role="button" data-o="'+k+'" aria-label="'+o.name+(lit?" (별을 켰어요)":"")+'">'+
-      '<circle cx="'+o.mx+'" cy="'+o.my+'" r="20" fill="transparent"/>'+
-      (sel?'<circle class="ring" cx="'+o.mx+'" cy="'+o.my+'" r="12" fill="none" stroke="#ffd36b" stroke-width="2"/>':'')+
+      '<circle cx="'+o.mx+'" cy="'+o.my+'" r="16" fill="transparent"/>'+
+      (sel?'<circle class="ring" cx="'+o.mx+'" cy="'+o.my+'" r="11" fill="none" stroke="#ffffff" stroke-width="2"/>':'')+
       '<circle cx="'+o.mx+'" cy="'+o.my+'" r="'+(lit?5.5:4.5)+'" fill="'+(lit?"#ffd36b":o.fam?"#c9d3f5":"#ff8a7a")+'"'+(lit?' filter="url(#gl)"':'')+'/></g>';
   });
   g += '<defs><filter id="gl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
-    '<text x="180" y="262" fill="#aab5da" font-size="11.5" text-anchor="middle">별 하나가 오름 하나예요</text>'+
-    '<text x="180" y="279" fill="#aab5da" font-size="11.5" text-anchor="middle">노란 별은 우리 가족이 켠 별이에요</text></svg>';
+    '<text x="235" y="240" fill="#aab5da" font-size="9" text-anchor="middle">별 하나가 오름 하나예요</text>'+
+    '<text x="235" y="253" fill="#aab5da" font-size="9" text-anchor="middle">노란 별은 우리 가족이 켠 별이에요</text></svg>';
   $("mapwrap").innerHTML = g;
   // 비 오는 날: 다른 오름을 찾기 전에 미루기부터 (이용 흐름도의 빨간 지점)
   var note="";
@@ -414,6 +428,8 @@ function rMap(){
       (S.plan==="afternoon" ? '오후 2시로 미뤄 두었어요.</div>'
        : '오후나 내일로 미루는 게 좋아요.</div><div class="row2"><button class="btn2" data-plan="afternoon">오후에 갈게요</button><button class="btn2" data-plan="tomorrow">내일 갈게요</button></div>')+'</div>';
   }
+  var open = Object.keys(O).filter(function(k){ return (!S.fam||O[k].fam) && !S.lit[k]; });
+  if(!open.length) note += '<div class="mapnote" role="note"><div>✦ <b style="display:inline">여기 있는 별을 모두 켰어요!</b> 덜 가 본 동네의 별자리를 곧 열어 드릴게요.</div></div>';
   $("mapNote").innerHTML = note;
   $("famChip").classList.toggle("on", S.fam); $("famChip").setAttribute("aria-pressed", S.fam);
   $("famChip").textContent = S.fam ? "✓ 가족 코스만" : "모든 오름";
@@ -434,6 +450,9 @@ function rPrep(){
   if(S.road==="closed"){
     h += '<div class="warn"><span aria-hidden="true">⛔</span><div><b>오늘은 탐방로가 닫혀 있어요.</b>다른 오름을 골라 볼까요?</div></div>';
     f = '<button class="btn" data-tab="map">다른 오름 고르기</button>';
+  } else if(S.net==="fail"){
+    h += '<div class="warn"><span aria-hidden="true">📡</span><div><b>날씨와 길 상태를 확인하지 못했어요.</b>탐방로 입구 안내판에서 닫힘 여부를 꼭 확인해요.</div></div>';
+    f = '<button class="btn" data-go="walk">안내판 확인했어요, 출발할게요</button><button class="btn3" data-retry>다시 불러오기</button>';
   } else if(S.plan==="tomorrow"){
     h += '<div class="ok"><span aria-hidden="true">🗓</span><div>내일 갈 오름이에요. 내일 아침에 날씨와 길 상태를 다시 알려 드릴게요.</div></div>';
     f = '<button class="btn2" data-back>알겠어요</button>';
@@ -449,7 +468,8 @@ function rPrep(){
     f = '<button class="btn" data-go="walk">출발할게요</button>';
   }
   h += '<div class="list"><div class="li"><span>🅿 주차장</span><small>'+o.park+'</small></div><div class="li"><span>🚻 화장실</span><small>'+o.wc+'</small></div></div>';
-  h += '<div class="ok"><span aria-hidden="true">🛡</span>길을 벗어나면 바로 알려 드려요.</div>';
+  h += S.gps==="lost" ? '<div class="warn"><span aria-hidden="true">📍</span><div><b>지금은 위치를 못 잡고 있어요.</b>길을 벗어나도 알려 드리기 어려워요. 위치 권한이 켜져 있는지 확인해 주세요.</div></div>'
+                        : '<div class="ok"><span aria-hidden="true">🛡</span>길을 벗어나면 바로 알려 드려요.</div>';
   $("prepBody").innerHTML = h; $("prepFoot").innerHTML = f;
 }
 
@@ -459,9 +479,9 @@ function rWalk(){
   $("walkMap").innerHTML = '<svg viewBox="0 0 320 560" preserveAspectRatio="xMidYMin slice" aria-hidden="true">'+
    '<rect width="320" height="560" fill="#13204a"/>'+
    '<ellipse cx="170" cy="200" rx="160" ry="128" fill="#1a2a5c"/><ellipse cx="170" cy="190" rx="100" ry="78" fill="#21346d"/><ellipse cx="170" cy="182" rx="46" ry="36" fill="#28407f"/>'+
-   '<path id="wpath" d="'+PATH+'" fill="none" stroke="#ffd36b" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10"/>'+
-   '<path id="wdone" d="'+PATH+'" fill="none" stroke="#ffd36b" stroke-width="5" stroke-linecap="round"/>'+
-   '<circle cx="170" cy="182" r="10" fill="none" stroke="#ffd36b" stroke-width="2"/><text x="170" y="164" fill="#ffd36b" font-size="12" text-anchor="middle">정상 ★</text>'+
+   '<path id="wpath" d="'+PATH+'" fill="none" stroke="#cfd9f7" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10"/>'+
+   '<path id="wdone" d="'+PATH+'" fill="none" stroke="#cfd9f7" stroke-width="5" stroke-linecap="round"/>'+
+   '<circle cx="170" cy="182" r="10" fill="none" stroke="#ffffff" stroke-width="2"/><text x="170" y="164" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">정상</text>'+
    '<g id="me"><circle r="16" fill="#5fa8ff" opacity=".25"/><circle r="7" fill="#5fa8ff" stroke="#fff" stroke-width="2"/></g></svg>';
   $("walkName").textContent = O[S.today].name+" · 길 하나만 따라가요";
   $("walkAlert").classList.remove("show","good");
@@ -477,9 +497,13 @@ function startWalk(){
     if(S.walking!==W) return;
     if(W.last===null) W.last=ts;
     var dt=ts-W.last; W.last=ts;
-    if(!W.paused && W.phase!==1) W.p=Math.min(1, W.p+dt/DUR);
+    var lost = S.gps==="lost";
+    if(lost && !W.lost){ W.lost=true; $("me").setAttribute("opacity",".35"); alertSay('<b>📍 지금은 위치를 못 잡고 있어요.</b><small>나무 표지판을 따라 길 하나로만 걸어 주세요. 다시 잡히면 바로 알려 드릴게요.</small>'); }
+    if(!lost && W.lost){ W.lost=false; $("me").setAttribute("opacity","1"); alertSay('<b>다시 위치를 찾았어요.</b><small>길 위에 잘 있어요.</small>', true);
+      setTimeout(function(){ if(S.walking===W && !W.lost) $("walkAlert").classList.remove("show"); }, 2200); }
+    if(!W.paused && W.phase!==1 && !lost) W.p=Math.min(1, W.p+dt/DUR);
     // 길 벗어나기 체험
-    if(W.phase===0 && W.p>=.42){ W.phase=1; W.t0=ts;
+    if(!lost && W.phase===0 && W.p>=.42){ W.phase=1; W.t0=ts;
       alertSay('<b>📳 길에서 벗어났어요.</b><small>왼쪽 길로 20m 돌아가요.</small>');
       if(navigator.vibrate) try{navigator.vibrate([200,100,200]);}catch(e){} }
     if(W.phase===1){ var k=(ts-W.t0)/3000; W.off = k<.35 ? k/.35 : Math.max(0,1-(k-.35)/.5);
@@ -491,8 +515,8 @@ function startWalk(){
     me.setAttribute("transform","translate("+(pt.x+W.off*34)+","+(pt.y+W.off*6)+")");
     done.style.strokeDashoffset = L*(1-W.p);
     var m = Math.round(400*(1-W.p)/10)*10;
-    $("distTx").textContent = m>0 ? "정상까지 "+m+"m" : "정상이에요!";
-    $("minTx").textContent = m>0 ? "· "+Math.max(1,Math.round(10*(1-W.p)))+"분쯤" : "";
+    $("distTx").textContent = lost ? "위치 찾는 중" : m>0 ? "정상까지 "+m+"m" : "정상이에요!";
+    $("minTx").textContent = lost ? "" : m>0 ? "· "+Math.max(1,Math.round(10*(1-W.p)))+"분쯤" : "";
     if(W.p>=1){ S.walking=null; S.lit[S.today]="오늘"; setTimeout(function(){ show("summit"); }, 500); return; }
     W.raf=requestAnimationFrame(frame);
   }
@@ -517,7 +541,7 @@ function rStars(){
   }
   ids.forEach(function(k){ var p=CONS.pos[k], lit=S.lit[k];
     dots += lit ? '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="#ffd36b"/>' : '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6.5" fill="none" stroke="'+(k===nxt?"#ffd36b":"#6f80bb")+'" stroke-width="2"/>';
-    labels += '<text x="'+p[0]+'" y="'+(p[1]+22)+'" text-anchor="middle" font-size="11" fill="'+(lit?"#eef1fb":"#aab5da")+'">'+O[k].name.replace("오름","")+(lit==="오늘"?" (오늘)":"")+'</text>';
+    labels += '<text x="'+p[0]+'" y="'+(p[1]+22)+'" text-anchor="middle" font-size="12.5" fill="'+(lit?"#eef1fb":"#aab5da")+'">'+O[k].name.replace("오름","")+(lit==="오늘"?" (오늘)":"")+'</text>';
   });
   var litN = ids.length-rem.length;
   h += '<div class="card cons"><div class="hd"><b>'+CONS.name+'</b><small>'+ids.length+'곳 중 '+litN+'곳 켰어요</small></div>'+
@@ -554,6 +578,7 @@ document.addEventListener("click", function(e){
     var say=$("homeSay"); if(say){ say.classList.remove("flash"); void say.offsetWidth; say.classList.add("flash"); }
     return;
   }
+  if(b.hasAttribute("data-retry")){ toast("아직 연결이 약해요. 잠시 뒤에 다시 해 볼게요."); return; }
   if(d.o){ S.sel=d.o; rMap(); return; }
   if(d.choose){ S.today=d.choose; S.sel=d.choose; toast("오늘의 오름을 "+O[d.choose].name+"으로 바꿨어요."); show("home"); return; }
   if(d.pick){ S.pick=d.pick; rStars(); return; }
@@ -576,10 +601,10 @@ $("pauseBtn").addEventListener("click", function(){ if(!S.walking) return; S.wal
 function seg(id, attr, key){
   $(id).addEventListener("click", function(e){ var b=e.target.closest("button"); if(!b) return;
     S[key]=b.dataset[attr]; this.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x===b); });
-    render(S.screen);
+    if(S.screen!=="walk") render(S.screen);
     var say=$("homeSay"); if(S.screen==="home" && say){ say.classList.remove("flash"); void say.offsetWidth; say.classList.add("flash"); } });
 }
-seg("segWeather","w","weather"); seg("segRoad","r","road");
+seg("segWeather","w","weather"); seg("segRoad","r","road"); seg("segNet","n","net"); seg("segGps","g","gps");
 $("resetBtn").addEventListener("click", function(){ stopWalk(); fresh();
   document.querySelectorAll(".seg").forEach(function(sg){ sg.querySelectorAll("button").forEach(function(x,i){ x.setAttribute("aria-pressed", i===0); }); });
   show("home"); });
