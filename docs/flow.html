@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오름 별자리 — 메뉴 구조도</title>
+<style>
+:root{color-scheme:dark;--sky:#0c1530;--sky2:#131f45;--ink:#eef1fb;--ink2:#aab5da;--star:#ffd36b;--soft:#9fb0e0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.6 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif}
+.wrap{max-width:1220px;margin:0 auto;padding:28px 20px 48px}
+.crumb{margin:0 0 10px;font-size:14px}
+.crumb a{color:var(--soft)}
+h1{font-size:32px;line-height:1.15;margin:0 0 6px}
+.lead{margin:0;color:var(--ink2)}
+.lead b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:18px 0 14px;font-size:14px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend svg{flex:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:900px){.pair{grid-template-columns:1fr}}
+.opt{background:rgba(255,255,255,.03);border-radius:18px;padding:16px}
+.opt.chosen{order:-1;background:rgba(255,211,107,.06);box-shadow:0 0 0 2px rgba(255,211,107,.55)}
+.opt .status{display:inline-block;font-size:12px;font-weight:700;border-radius:10px;padding:1px 9px;margin-left:8px;vertical-align:3px;border:1px solid var(--soft);color:var(--soft)}
+.opt.chosen .status{border-color:var(--star);color:var(--star)}
+.opt h2{font-size:21px;margin:0}
+.opt .shape{margin:2px 0 12px;font-size:14px;color:var(--ink2)}
+.opt .tag{display:inline-block;font-size:12px;font-weight:700;color:#0c1530;background:var(--star);border-radius:10px;padding:1px 9px;margin-right:6px;vertical-align:3px}
+.scroll{overflow-x:auto;border-radius:14px}
+.scroll svg{display:block;width:100%;min-width:500px;height:auto;background:var(--sky2);border-radius:14px}
+.why{margin:12px 0 0;font-size:15px}
+.why p{margin:0 0 6px}
+.why b{color:var(--star)}
+.cmp{margin:28px 0 0}
+.cmp h2{font-size:22px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid #26325e;text-align:left;vertical-align:top}
+thead th{color:var(--ink2);font-weight:700;font-size:14px}
+tbody th{color:var(--ink2);white-space:nowrap;font-weight:700}
+td ul{margin:0;padding-left:18px}
+td li{margin:0 0 2px}
+.tblwrap{overflow-x:auto}
+.pick{margin:16px 0 0;padding:14px 16px;background:rgba(255,211,107,.08);border-radius:14px}
+.pick b{color:var(--star)}
+.note{margin:14px 0 0;font-size:13px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="crumb"><a href="./">← 첫 화면</a> · <a href="기능목록.html">기능 목록</a> · <a href="페르소나.html">페르소나</a> · <a href="화면목록.html">화면 목록</a></p>
+  <h1>오름 별자리 — 메뉴 구조도</h1>
+  <p class="lead">핵심 페르소나 지훈(안전이 먼저인 가족)이 <b>쉬운 오름을 고르고, 길을 잃지 않고 걷고, 정상에서 별 하나를 켜는</b> 길을 두 가지 메뉴 구성으로 그려 비교했어요. 첫 버전은 <b>구성 B</b>로 정했고, 구성 A는 다음 버전에서 넓힐 모습이에요.</p>
+
+  <div class="legend" aria-hidden="true">
+    <span><svg width="34" height="16"><line x1="2" y1="8" x2="32" y2="8" stroke="#7f93cf" stroke-width="2.2"/></svg>꼭 필요 (실선)</span>
+    <span><svg width="34" height="16"><line x1="2" y1="8" x2="32" y2="8" stroke="#9fb0e0" stroke-width="2" stroke-dasharray="5 5"/></svg>있으면 좋음 (점선)</span>
+    <span><svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#ffd36b"/></svg>화면</span>
+    <span>[숫자] = 기능 목록의 기능 번호</span>
+  </div>
+
+  <div class="pair">
+  <!-- ===================== A ===================== -->
+  <section class="opt">
+    <h2><span class="tag">구성 A</span>탭 2개 + 탐방 모드<span class="status">다음 버전</span></h2>
+    <p class="shape">그림 모양: 별자리 — 화면 하나가 별 하나</p>
+    <div class="scroll">
+    <svg viewBox="0 0 560 900" role="img" aria-labelledby="ta da" font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif">
+      <title id="ta">구성 A: 탭 2개와 탐방 모드</title>
+      <desc id="da">아래 탭은 밤하늘 지도와 내 별자리 두 개예요. 밤하늘 지도에서 가족용 쉬운 코스로 오름 카드를 고르고 출발하면 탐방 모드가 열려 탐방로 이탈 알림이 켜져요. 정상에서 GPS로 별이 저절로 켜지고 내 별자리에 쌓여요. 혼잡도 표시, 오프라인 지도 받기, 여행 사이 이어 채우기는 점선이에요.</desc>
+      <g fill="#fff" opacity=".35"><circle cx="520" cy="40" r="1.2"/><circle cx="470" cy="330" r="1"/><circle cx="530" cy="560" r="1.2"/><circle cx="500" cy="660" r="1"/></g>
+
+      <rect x="16" y="20" width="528" height="300" rx="14" fill="rgba(255,255,255,.035)"/>
+      <rect x="16" y="350" width="528" height="200" rx="14" fill="rgba(255,255,255,.035)"/>
+      <rect x="16" y="580" width="528" height="220" rx="14" fill="rgba(255,255,255,.035)"/>
+      <text x="84" y="50" font-size="17" font-weight="700" fill="#eef1fb">① 고르기 — 밤하늘 지도 탭</text>
+      <text x="84" y="70" font-size="13" fill="#aab5da">아래 탭 1</text>
+      <text x="84" y="380" font-size="17" font-weight="700" fill="#eef1fb">② 걷기 — 탐방 모드</text>
+      <text x="84" y="400" font-size="13" fill="#aab5da">탭이 아닌 전체 화면 (출발하면 열림)</text>
+      <text x="84" y="610" font-size="17" font-weight="700" fill="#eef1fb">③ 별 켜기 — 내 별자리 탭</text>
+      <text x="84" y="630" font-size="13" fill="#aab5da">아래 탭 2</text>
+
+      <line x1="60" y1="120" x2="60" y2="750" stroke="#7f93cf" stroke-width="2.2"/>
+      <g stroke="#9fb0e0" stroke-width="2" stroke-dasharray="6 6">
+        <line x1="74" y1="120" x2="340" y2="120"/>
+        <line x1="70" y1="270" x2="340" y2="270"/>
+        <line x1="70" y1="750" x2="340" y2="750"/>
+      </g>
+      <g font-size="12.5" font-weight="700" fill="#ffd36b">
+        <text x="74" y="338">[출발] 버튼 하나</text>
+        <text x="74" y="568">정상 도착</text>
+      </g>
+
+      <g fill="#ffd36b">
+        <circle cx="60" cy="120" r="22" opacity=".25"/><circle cx="60" cy="120" r="13"/>
+        <circle cx="60" cy="195" r="10"/>
+        <circle cx="60" cy="270" r="10"/>
+        <circle cx="60" cy="445" r="22" opacity=".25"/><circle cx="60" cy="445" r="13"/>
+        <circle cx="60" cy="515" r="10"/>
+        <circle cx="60" cy="675" r="22" opacity=".25"/><circle cx="60" cy="675" r="13"/>
+        <circle cx="60" cy="750" r="10"/>
+      </g>
+      <g fill="#131f45" stroke="#9fb0e0" stroke-width="2" stroke-dasharray="4 4">
+        <circle cx="350" cy="120" r="10"/><circle cx="350" cy="270" r="10"/><circle cx="350" cy="750" r="10"/>
+      </g>
+
+      <g fill="#eef1fb" font-weight="700">
+        <text x="90" y="112" font-size="16">밤하늘 지도 (홈) [1]</text>
+        <text x="85" y="187" font-size="15">가족용 쉬운 코스 [4]</text>
+        <text x="85" y="262" font-size="15">오름 카드 [4]</text>
+        <text x="90" y="437" font-size="16">탐방 화면</text>
+        <text x="85" y="507" font-size="15">탐방로 이탈 알림 [5]</text>
+        <text x="90" y="667" font-size="16">GPS 자동 별 켜기 [6]</text>
+        <text x="85" y="742" font-size="15">내 별자리</text>
+      </g>
+      <g fill="#aab5da" font-size="12.5">
+        <text x="90" y="138">앱을 열면 바로 · 숨은 오름 1~2곳 추천</text>
+        <text x="85" y="213">지도 위 필터 · 가족이면 처음부터 켜짐</text>
+        <text x="85" y="288">높이 · 걸리는 시간 · 주차장·화장실</text>
+        <text x="90" y="463">내 위치 · 남은 거리 · 길 하나만</text>
+        <text x="85" y="533">벗어나면 진동·소리 · 가족 코스는 항상 켜짐</text>
+        <text x="90" y="693">정상에 닿으면 저절로 · QR은 보조</text>
+        <text x="85" y="768">켠 별과 남은 별 (오름 3~5곳)</text>
+      </g>
+      <g font-size="15" font-weight="700" fill="#cfd8f5">
+        <text x="370" y="112">혼잡도 표시 [2]</text>
+        <text x="370" y="262">오프라인 지도 [7]</text>
+        <text x="370" y="742">이어 채우기 [3]</text>
+      </g>
+      <g font-size="12.5" fill="#aab5da">
+        <text x="370" y="138">지도 위 붐빔·한산</text>
+        <text x="370" y="288">출발 전에 받기</text>
+        <text x="370" y="768">다음 여행에도 남아요</text>
+      </g>
+
+      <rect x="16" y="820" width="528" height="64" rx="14" fill="#0c1530" stroke="#2b3a6e"/>
+      <text x="36" y="845" font-size="13" fill="#aab5da">아래 탭은 두 개뿐이에요</text>
+      <rect x="36" y="852" width="230" height="24" rx="12" fill="#ffd36b"/>
+      <text x="151" y="869" font-size="13.5" font-weight="700" fill="#0c1530" text-anchor="middle">밤하늘 지도</text>
+      <rect x="294" y="852" width="230" height="24" rx="12" fill="none" stroke="#7f93cf"/>
+      <text x="409" y="869" font-size="13.5" font-weight="700" fill="#eef1fb" text-anchor="middle">내 별자리</text>
+    </svg>
+    </div>
+    <div class="why">
+      <p>지훈은 아이를 챙기며 한 손으로 써요. 그래서 메뉴는 <b>아래 탭 2개</b>만 두고, 움직이는 순서대로 <b>고르기 → 걷기 → 별 켜기</b>를 이었어요.</p>
+      <p>가족의 63%가 '길을 잃거나 다칠까 봐' 걱정해서, 걷는 동안은 이탈 알림이 늘 켜진 <b>전체 화면의 탐방 모드</b>로 바꿔요. 그림은 첫 화면인 밤하늘 지도처럼 <b>별자리 모양</b>이에요.</p>
+    </div>
+  </section>
+
+  <!-- ===================== B ===================== -->
+  <section class="opt chosen">
+    <h2><span class="tag">구성 B</span>탭 없이 한 길 따라 오르기<span class="status">첫 버전 · 채택</span></h2>
+    <p class="shape">그림 모양: 오름 단면 지도 — 산 아래에서 정상까지 한 길</p>
+    <div class="scroll">
+    <svg viewBox="0 0 560 900" role="img" aria-labelledby="tb db" font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif">
+      <title id="tb">구성 B: 탭 없이 한 길 따라 오르기</title>
+      <desc id="db">아래 탭이 없어요. 홈은 가족 코스로 고른 오늘의 오름 한 곳이고, 출발 준비, 탐방 화면, 탐방로 이탈 알림을 거쳐 정상에서 GPS로 별을 켜요. 내 별자리는 오른쪽 위 메뉴 안에 있어요. 혼잡도 배지, 오프라인 지도, 여행 사이 이어 채우기는 점선이에요.</desc>
+
+      <g fill="#fff" opacity=".35"><circle cx="40" cy="120" r="1.2"/><circle cx="150" cy="220" r="1"/><circle cx="230" cy="110" r="1.3"/><circle cx="520" cy="260" r="1"/><circle cx="90" cy="330" r="1"/></g>
+      <g stroke="#ffd36b" stroke-width="1" opacity=".35" fill="none"><polyline points="440,40 485,70 530,52 512,104"/></g>
+      <g fill="#ffd36b" opacity=".45"><circle cx="440" cy="40" r="3"/><circle cx="485" cy="70" r="3"/><circle cx="530" cy="52" r="3"/><circle cx="512" cy="104" r="3"/></g>
+
+      <text x="20" y="40" font-size="17" font-weight="700" fill="#eef1fb">밤하늘 (메뉴 ☰ 안)</text>
+      <text x="20" y="60" font-size="13" fill="#aab5da">별을 켜면 하늘에 쌓여요</text>
+
+      <path d="M0,900 L0,850 C110,720 220,430 300,392 C380,430 470,560 560,640 L560,900 Z" fill="#1b2a5c"/>
+      <text x="20" y="880" font-size="13" fill="#aab5da">산 아래</text>
+
+      <polyline points="75,810 134,700 193,590 244,495 300,395 300,265" fill="none" stroke="#7f93cf" stroke-width="2.2" stroke-linejoin="round"/>
+      <g stroke="#9fb0e0" stroke-width="2" stroke-dasharray="6 6">
+        <line x1="88" y1="810" x2="360" y2="810"/>
+        <line x1="146" y1="700" x2="380" y2="700"/>
+        <line x1="300" y1="255" x2="300" y2="175"/>
+      </g>
+
+      <g fill="#ffd36b">
+        <circle cx="75" cy="810" r="22" opacity=".25"/><circle cx="75" cy="810" r="13"/>
+        <circle cx="134" cy="700" r="10"/>
+        <circle cx="193" cy="590" r="22" opacity=".25"/><circle cx="193" cy="590" r="13"/>
+        <circle cx="244" cy="495" r="10"/>
+        <circle cx="300" cy="395" r="22" opacity=".25"/><circle cx="300" cy="395" r="13"/>
+        <circle cx="300" cy="265" r="10"/>
+      </g>
+      <g fill="#131f45" stroke="#9fb0e0" stroke-width="2" stroke-dasharray="4 4">
+        <circle cx="370" cy="810" r="10"/><circle cx="390" cy="700" r="10"/><circle cx="300" cy="165" r="10"/>
+      </g>
+
+      <g fill="#eef1fb" font-weight="700">
+        <text x="105" y="802" font-size="16">오늘의 오름 (홈) [1·4]</text>
+        <text x="158" y="692" font-size="15">출발 준비</text>
+        <text x="223" y="582" font-size="16">탐방 화면</text>
+        <text x="268" y="487" font-size="15">탐방로 이탈 알림 [5]</text>
+        <text x="330" y="387" font-size="16">정상: 별 켜기 [6]</text>
+        <text x="320" y="257" font-size="15">내 별자리</text>
+      </g>
+      <g fill="#aab5da" font-size="12.5">
+        <text x="105" y="828">가족 코스로 고른 한 곳을 크게</text>
+        <text x="105" y="845">[다른 오름] → 밤하늘 지도</text>
+        <text x="158" y="718">주차장·화장실 · 걸리는 시간</text>
+        <text x="223" y="608">내 위치 · 남은 거리 · 길 하나만</text>
+        <text x="268" y="513">벗어나면 진동·소리 · 항상 켜짐</text>
+        <text x="330" y="413">GPS로 저절로 · QR은 보조</text>
+        <text x="320" y="283">켠 별과 남은 별 (오름 3~5곳)</text>
+      </g>
+      <g font-size="15" font-weight="700" fill="#cfd8f5">
+        <text x="390" y="802">혼잡도 배지 [2]</text>
+        <text x="410" y="692">오프라인 [7]</text>
+        <text x="320" y="157">이어 채우기 [3]</text>
+      </g>
+      <g font-size="12.5" fill="#aab5da">
+        <text x="390" y="828">"지금 한산해요"</text>
+        <text x="410" y="718">미리 받기</text>
+        <text x="320" y="183">다음 여행에도 켠 별이 남아요</text>
+      </g>
+
+      <rect x="330" y="852" width="214" height="34" rx="12" fill="#0c1530" stroke="#2b3a6e"/>
+      <text x="437" y="874" font-size="13" fill="#eef1fb" text-anchor="middle">아래 탭 없음 · 버튼 하나씩</text>
+    </svg>
+    </div>
+    <div class="why">
+      <p>앱을 열면 <b>가족 코스로 고른 오름 한 곳</b>만 크게 보여요. 그 뒤로는 화면마다 <b>다음 버튼 하나</b>만 눌러 산 아래에서 정상까지 올라가요.</p>
+      <p>오름이 처음인 가족(44%)은 지도에서 직접 고르는 것부터 어려워해요. 그래서 고르는 일을 앱이 대신 하고, 그림도 실제로 걷는 <b>오름 단면</b>으로 그렸어요.</p>
+    </div>
+  </section>
+  </div>
+
+  <section class="cmp">
+    <h2>두 구성 비교</h2>
+    <div class="tblwrap">
+    <table>
+      <thead><tr><th></th><th>구성 A · 탭 2개 + 탐방 모드 (다음 버전)</th><th>구성 B · 탭 없이 한 길 (첫 버전 · 채택)</th></tr></thead>
+      <tbody>
+        <tr><th>한 줄로</th><td>지도에서 직접 골라서 떠나요</td><td>앱이 골라 준 한 곳을 따라 올라가요</td></tr>
+        <tr><th>장점</th>
+          <td><ul><li>여러 오름을 지도에서 비교하며 고를 수 있어요</li><li>별자리(오름 3~5곳)를 모으는 재미가 탭에 늘 보여요</li><li>혼잡도·이어 채우기처럼 기능이 늘어도 넣을 자리가 있어요</li><li>서윤·도현처럼 직접 고르고 싶은 사람에게도 맞아요</li></ul></td>
+          <td><ul><li>처음 여는 사람도 고민 없이 바로 출발해요</li><li>화면마다 버튼이 하나라 한 손으로 쓰기 쉬워요</li><li>안전(이탈 알림)이 길 한가운데 있어 빠뜨릴 일이 없어요</li><li>첫 버전 목표 "쉬운 오름 하나를 끝까지"와 그대로 맞아요</li></ul></td></tr>
+        <tr><th>단점</th>
+          <td><ul><li>오름이 처음인 가족은 지도에서 고르는 데서 망설일 수 있어요</li><li>지도·필터·카드로 첫 화면이 B보다 복잡해요</li><li>필터를 끄면 가족에게 어려운 오름도 보여요</li></ul></td>
+          <td><ul><li>다른 오름을 보려면 한 번 더 들어가야 해요</li><li>별자리 모으기가 메뉴(☰) 안에 숨어 다시 오게 만드는 힘이 약해요</li><li>기능이 늘면 한 길에 다 끼워 넣기 어려워 결국 탭이 필요해요</li><li>추천이 마음에 안 들면 답답할 수 있어요</li></ul></td></tr>
+        <tr><th>지훈에게</th><td>두 번째 여행부터 편해요</td><td>첫 여행에 더 편해요</td></tr>
+        <tr><th>잘 맞는 때</th><td>쓰는 사람이 늘고 '있으면 좋음' 기능을 넣을 때</td><td>첫 버전, '꼭 필요' 기능 4개만 있을 때</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="pick"><b>결정:</b> 첫 버전은 <b>구성 B</b>로 시작해 가족이 처음 한 번을 끝까지 해내게 하고, '있으면 좋음' 기능을 넣는 다음 버전에서 <b>구성 A</b>로 넓히는 것이 좋아요. B의 홈에 있는 [다른 오름] 버튼이 그대로 A의 밤하늘 지도 탭이 되니, 옮기기도 쉬워요.</p>
+  </section>
+
+  <section class="cmp" id="rain">
+    <h2>이용 흐름도 — 여행 둘째 날 아침, 비가 와요</h2>
+    <p class="lead">지훈이 숙소에서 앱을 열어 <b>오늘 일정을 정할 때까지</b>의 흐름이에요. 채택한 <b>구성 B</b>(탭 없이 한 길) 기준으로 그렸어요.</p>
+    <div class="legend" aria-hidden="true">
+      <span><svg width="30" height="18"><rect x="1" y="1" width="28" height="16" rx="4" fill="#1b2a5c" stroke="#7f93cf" stroke-width="1.5"/></svg>화면</span>
+      <span><svg width="22" height="22"><polygon points="11,1 21,11 11,21 1,11" fill="#1b2a5c" stroke="#7f93cf" stroke-width="1.5"/></svg>선택 지점</span>
+      <span><svg width="30" height="18"><rect x="1" y="1" width="28" height="16" rx="8" fill="rgba(255,211,107,.15)" stroke="#ffd36b" stroke-width="1.5"/></svg>일정 확정</span>
+      <span><svg width="30" height="18"><rect x="1" y="1" width="28" height="16" rx="4" fill="rgba(255,107,107,.14)" stroke="#ff6b6b" stroke-width="2"/></svg><b style="color:#ff8a8a">빨간색 = 헤맬 만한 지점</b></span>
+    </div>
+    <div class="scroll">
+    <svg viewBox="0 0 1180 620" role="img" aria-labelledby="tr dr" font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif" style="min-width:900px">
+      <title id="tr">둘째 날 아침 비 오는 날의 이용 흐름도</title>
+      <desc id="dr">숙소에서 앱을 열면 홈에 오늘의 오름이 그대로 나와요. 비가 그칠지 정하려면 날씨 앱을 따로 열어야 해요. 오후에 그치면 출발 준비를 보고, 비 온 뒤 아이와 걸어도 될지 정해 오후에 쉬운 오름 한 곳으로 일정을 확정해요. 종일 오면 다른 오름을 밤하늘 지도에서 찾아보지만 모두 실외라 오름을 내일로 미루고, 메뉴 안 내 별자리에서 남은 오름을 확인해 일정을 확정해요. 홈, 비가 그칠지 정하는 곳, 아이와 걸어도 될지 정하는 곳, 밤하늘 지도, 내 별자리 찾기가 헤맬 만한 지점이에요.</desc>
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#9fb0e0"/></marker>
+      </defs>
+
+      <!-- arrows -->
+      <g stroke="#9fb0e0" stroke-width="2" fill="none" marker-end="url(#ar)">
+        <line x1="200" y1="120" x2="238" y2="120"/>
+        <line x1="460" y1="120" x2="518" y2="120"/>
+        <polyline points="620,170 620,205 330,205 330,248"/>
+        <polyline points="620,205 880,205 880,248"/>
+        <line x1="330" y1="310" x2="330" y2="346"/>
+        <line x1="330" y1="452" x2="330" y2="500"/>
+        <line x1="440" y1="400" x2="748" y2="468"/>
+        <line x1="880" y1="310" x2="880" y2="343"/>
+        <line x1="880" y1="401" x2="880" y2="438"/>
+        <line x1="880" y1="500" x2="880" y2="538"/>
+      </g>
+      <g font-size="13" font-weight="700" fill="#eef1fb">
+        <text x="470" y="196" text-anchor="middle">오후에 그쳐요</text>
+        <text x="760" y="196" text-anchor="middle">종일 와요</text>
+        <text x="342" y="482">예</text>
+        <text x="585" y="422" text-anchor="middle">아니요, 불안해요</text>
+      </g>
+
+      <!-- start -->
+      <rect x="30" y="95" width="170" height="50" rx="25" fill="#0c1530" stroke="#7f93cf" stroke-width="1.5"/>
+      <text x="115" y="116" font-size="14" font-weight="700" fill="#eef1fb" text-anchor="middle">둘째 날 아침 7시</text>
+      <text x="115" y="134" font-size="12.5" fill="#aab5da" text-anchor="middle">숙소 · 밖에 비가 와요</text>
+
+      <!-- red: home -->
+      <rect x="240" y="90" width="220" height="60" rx="8" fill="rgba(255,107,107,.14)" stroke="#ff6b6b" stroke-width="2"/>
+      <text x="350" y="115" font-size="15" font-weight="700" fill="#eef1fb" text-anchor="middle">앱 열기 → 홈 '오늘의 오름'</text>
+      <text x="350" y="135" font-size="12.5" fill="#aab5da" text-anchor="middle">어제 고른 가족 코스 그대로</text>
+      <text x="240" y="76" font-size="12.5" font-weight="700" fill="#ff8a8a">⚠ 비가 와도 오름을 그대로 권해요</text>
+
+      <!-- red: decision rain -->
+      <polygon points="520,120 620,70 720,120 620,170" fill="rgba(255,107,107,.14)" stroke="#ff6b6b" stroke-width="2"/>
+      <text x="620" y="117" font-size="15" font-weight="700" fill="#eef1fb" text-anchor="middle">비가 그칠까?</text>
+      <text x="620" y="135" font-size="12" fill="#aab5da" text-anchor="middle">선택</text>
+      <text x="738" y="110" font-size="12.5" font-weight="700" fill="#ff8a8a">⚠ 앱에 날씨가 없어서, 날씨 앱을 따로 열어</text>
+      <text x="738" y="128" font-size="12.5" font-weight="700" fill="#ff8a8a">   비 그치는 시간을 보고 다시 돌아와요</text>
+
+      <!-- left branch -->
+      <rect x="200" y="250" width="260" height="60" rx="8" fill="#1b2a5c" stroke="#7f93cf" stroke-width="1.5"/>
+      <text x="330" y="275" font-size="15" font-weight="700" fill="#eef1fb" text-anchor="middle">출발 준비</text>
+      <text x="330" y="295" font-size="12.5" fill="#aab5da" text-anchor="middle">주차장·화장실 · 걸리는 시간</text>
+
+      <polygon points="220,400 330,348 440,400 330,452" fill="rgba(255,107,107,.14)" stroke="#ff6b6b" stroke-width="2"/>
+      <text x="330" y="396" font-size="14" font-weight="700" fill="#eef1fb" text-anchor="middle">비 온 뒤 아이와</text>
+      <text x="330" y="414" font-size="14" font-weight="700" fill="#eef1fb" text-anchor="middle">걸어도 될까?</text>
+      <g font-size="12.5" font-weight="700" fill="#ff8a8a">
+        <text x="20" y="382">⚠ 길이 미끄러운지,</text>
+        <text x="20" y="400">탐방로가 닫혔는지</text>
+        <text x="20" y="418">앱에서 알 수 없어요</text>
+      </g>
+
+      <rect x="200" y="502" width="260" height="56" rx="28" fill="rgba(255,211,107,.15)" stroke="#ffd36b" stroke-width="2"/>
+      <text x="330" y="525" font-size="15" font-weight="700" fill="#ffd36b" text-anchor="middle">일정 확정 ①</text>
+      <text x="330" y="544" font-size="12.5" fill="#eef1fb" text-anchor="middle">오후 2시 · 쉬운 오름 1곳</text>
+
+      <!-- right branch -->
+      <rect x="750" y="250" width="260" height="60" rx="8" fill="rgba(255,107,107,.14)" stroke="#ff6b6b" stroke-width="2"/>
+      <text x="880" y="275" font-size="15" font-weight="700" fill="#eef1fb" text-anchor="middle">[다른 오름] → 밤하늘 지도</text>
+      <text x="880" y="295" font-size="12.5" fill="#aab5da" text-anchor="middle">비 와도 갈 만한 곳 찾기</text>
+      <g font-size="12.5" font-weight="700" fill="#ff8a8a">
+        <text x="1022" y="266">⚠ 다른 오름도 모두</text>
+        <text x="1022" y="284">실외라, 비 올 때</text>
+        <text x="1022" y="302">갈 곳이 안 나와요</text>
+      </g>
+
+      <polygon points="880,345 1000,373 880,401 760,373" fill="#1b2a5c" stroke="#7f93cf" stroke-width="1.5"/>
+      <text x="880" y="370" font-size="14" font-weight="700" fill="#eef1fb" text-anchor="middle">오름은 내일로?</text>
+      <text x="880" y="388" font-size="12" fill="#aab5da" text-anchor="middle">선택 → 예</text>
+
+      <rect x="750" y="440" width="260" height="60" rx="8" fill="rgba(255,107,107,.14)" stroke="#ff6b6b" stroke-width="2"/>
+      <text x="880" y="465" font-size="15" font-weight="700" fill="#eef1fb" text-anchor="middle">☰ 메뉴 → 내 별자리</text>
+      <text x="880" y="485" font-size="12.5" fill="#aab5da" text-anchor="middle">켠 별 1개 · 남은 오름 확인</text>
+      <g font-size="12.5" font-weight="700" fill="#ff8a8a">
+        <text x="1022" y="456">⚠ 남은 오름을</text>
+        <text x="1022" y="474">보려면 메뉴 안을</text>
+        <text x="1022" y="492">찾아야 해요</text>
+      </g>
+
+      <rect x="750" y="540" width="260" height="56" rx="28" fill="rgba(255,211,107,.15)" stroke="#ffd36b" stroke-width="2"/>
+      <text x="880" y="563" font-size="15" font-weight="700" fill="#ffd36b" text-anchor="middle">일정 확정 ②</text>
+      <text x="880" y="582" font-size="12.5" fill="#eef1fb" text-anchor="middle">오름은 내일 1곳 · 오늘은 실내</text>
+    </svg>
+    </div>
+
+    <h2 style="font-size:18px;margin:20px 0 8px">헤맬 만한 지점과 고칠 방법</h2>
+    <div class="tblwrap">
+    <table>
+      <thead><tr><th>지점</th><th>왜 헤매나요</th><th>고칠 방법 (제안)</th></tr></thead>
+      <tbody>
+        <tr><th>홈 '오늘의 오름'</th><td>비가 오는데 어제처럼 오름을 권해서, 앱이 상황을 모른다고 느껴요</td><td>홈 맨 위에 "오늘 오전 비" 한 줄과 [오후로 미루기]·[내일로 미루기] 버튼</td></tr>
+        <tr><th>비가 그칠까?</th><td>앱에 날씨가 없어 다른 앱을 열었다가 돌아와야 해요</td><td>위의 한 줄에 비 그치는 시간을 함께 보여 주기</td></tr>
+        <tr><th>아이와 걸어도 될까?</th><td>가족의 63%가 걱정하는 '다칠까 봐'가 비 온 뒤에 더 커지는데, 길 상태를 알 수 없어요</td><td>오름 카드에 "비 온 뒤 미끄러움 주의"·"탐방로 통제" 표시</td></tr>
+        <tr><th>밤하늘 지도</th><td>다른 오름도 모두 실외라 찾아봐도 답이 없어요</td><td>비 오는 날에는 지도 대신 [내일로 미루기]를 먼저 권하기</td></tr>
+        <tr><th>☰ → 내 별자리</th><td>구성 B의 단점대로, 남은 오름이 메뉴 안에 숨어 있어요</td><td>홈에 "별자리까지 오름 2곳 남았어요" 한 줄 두기</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="pick"><b>알게 된 점:</b> 빨간 지점 5곳 중 2곳(홈, 비가 그칠까?)이 날씨 때문이에요. '날씨에 따라 갈 만한 오름 추천'은 주관식 1명뿐이라 <a href="기능후보.html" style="color:var(--soft)">기능 후보</a>에서 뺐지만, 제주는 비가 잦아서 <b>홈의 날씨 한 줄과 미루기 버튼</b>만큼은 첫 버전에 넣을지 다시 볼 만해요.</p>
+  </section>
+
+  <p class="note">근거 숫자는 AI를 사용한 가상의 응답 50건에서 나왔어요. 실제 여행객의 의견이 아니에요.</p>
+</div>
+</body>
+</html>
