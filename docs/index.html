@@ -9,9 +9,12 @@
 :root{color-scheme:light;
   --bg:#f9f9f9;--surface:#ffffff;--ink:#191919;--ink2:#666666;--line:#e7e7e7;--axis:#c2c2c2;--track:#f0f2f5;
   --accent:#257de0;--note:#fff4d6;--noteink:#5c4300}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;
   --bg:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#303030;--axis:#474747;--track:#242424;
   --accent:#84b9f3;--note:#2b2515;--noteink:#f2d28a}}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#303030;--axis:#474747;--track:#242424;
+  --accent:#84b9f3;--note:#2b2515;--noteink:#f2d28a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif}
 .wrap{max-width:880px;margin:0 auto;padding:48px 20px 64px}
