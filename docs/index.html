@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오름 별자리 — 기획 자료</title>
+<meta name="description" content="제주 오름 여행 앱 '오름 별자리'의 설문 리포트, 기획서, 내려받을 파일을 모은 첫 화면입니다.">
+<style>
+:root{color-scheme:light;
+  --bg:#f9f9f9;--surface:#ffffff;--ink:#191919;--ink2:#666666;--line:#e7e7e7;--axis:#c2c2c2;--track:#f0f2f5;
+  --accent:#257de0;--note:#fff4d6;--noteink:#5c4300}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+  --bg:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#303030;--axis:#474747;--track:#242424;
+  --accent:#84b9f3;--note:#2b2515;--noteink:#f2d28a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:48px 20px 64px}
+h1{font-size:34px;line-height:1.2;margin:0 0 8px;letter-spacing:-.5px}
+.lead{color:var(--ink2);margin:0}
+.note{margin:20px 0 0;padding:12px 16px;border-radius:10px;background:var(--note);color:var(--noteink);font-size:14px}
+h2{font-size:18px;margin:40px 0 12px}
+.main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;color:inherit;text-decoration:none}
+a.card:hover{border-color:var(--axis)}
+a.card:focus-visible,.list a:focus-visible,.jump a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card .kind{font-size:13px;font-weight:700;color:var(--accent);margin:0 0 4px}
+.card h3{font-size:20px;margin:0 0 6px}
+.card p{font-size:14px;color:var(--ink2);margin:0}
+.card .go{margin-top:auto;padding-top:14px;font-size:14px;font-weight:700;color:var(--accent)}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump a{font-size:14px;color:var(--ink);text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.jump a:hover{border-color:var(--axis)}
+.list{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.list li+li{border-top:1px solid var(--line)}
+.list a{display:flex;justify-content:space-between;gap:12px;padding:14px 18px;color:inherit;text-decoration:none}
+.list a:hover{background:var(--track)}
+.list b{font-weight:700}
+.list span{font-size:14px;color:var(--ink2)}
+footer{margin-top:44px;font-size:13px;color:var(--ink2)}
+footer a{color:inherit}
+@media (max-width:640px){.main{grid-template-columns:1fr}h1{font-size:28px}.list a{flex-direction:column;gap:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>오름 별자리</h1>
+  <p class="lead">오름에 오를 때마다 밤하늘 지도에 별을 켜고, 별자리를 완성하면 제주 신화 이야기가 열리는 오름 여행 앱의 기획 자료예요.</p>
+  <p class="note"><b>테스트용 가상 응답이에요.</b> 설문 결과는 AI를 사용해 만든 가상의 응답 50건이에요. 실제 여행객의 의견이 아니니, 숫자를 그대로 판단에 쓰지 마세요.</p>
+
+  <h2>먼저 보세요</h2>
+  <div class="main">
+    <a class="card" href="report.html">
+      <p class="kind">웹 리포트</p>
+      <h3>설문 리포트</h3>
+      <p>문항별 그래프와 분석, 핵심 인사이트 5가지, 대표 응답자 그룹 4가지, 여행자 유형별 비교를 담았어요.</p>
+      <span class="go">리포트 열기 →</span>
+    </a>
+    <a class="card" href="기획서.html">
+      <p class="kind">기획 문서</p>
+      <h3>기획서 (초안)</h3>
+      <p>서비스 소개, 대상, 문제, 해결 방법, 하고 싶은 기능, 기대 효과, 설문조사 요약을 담았어요.</p>
+      <span class="go">기획서 열기 →</span>
+    </a>
+  </div>
+
+  <h2>리포트에서 바로 가기</h2>
+  <nav class="jump" aria-label="리포트 바로 가기">
+    <a href="report.html#ins">핵심 인사이트</a>
+    <a href="report.html#per">대표 그룹</a>
+    <a href="report.html#s3">원하는 기능</a>
+    <a href="report.html#s4">가격</a>
+    <a href="report.html#s5">이용 의향</a>
+    <a href="report.html#seg">유형별 비교</a>
+    <a href="report.html#s6">주관식</a>
+  </nav>
+
+  <h2>파일 받기</h2>
+  <ul class="list">
+    <li><a href="report.docx" download="오름별자리_설문리포트.docx"><b>Word 리포트</b><span>분석 결과·인사이트·대표 그룹·페르소나를 표로 정리 (.docx)</span></a></li>
+    <li><a href="report.xlsx" download="오름별자리_설문집계.xlsx"><b>Excel 집계</b><span>문항별 시트에 집계 표와 연결된 차트 (.xlsx)</span></a></li>
+    <li><a href="설문결과.xlsx" download="오름별자리_설문응답.xlsx"><b>설문 응답 원본</b><span>가상 응답 50건 (.xlsx)</span></a></li>
+  </ul>
+
+  <footer>
+    <p>원본 파일은 <a href="https://github.com/kimjunbeom4/day1-planning">GitHub 저장소</a>의 docs 폴더에 있어요.</p>
+  </footer>
+</div>
+</body>
+</html>
