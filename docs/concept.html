@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오름 별자리 — 콘셉트 보드</title>
 <style>
-:root{color-scheme:dark;--sky:#0c1530;--card:#16224c;--card2:#1a2654;--star:#ffd36b;--warn:#ff8a7a;--ink:#eef1fb;--ink2:#aab5da;--line:#26325e}
+:root{color-scheme:dark;--sel:#cfd9f7;--sky:#0c1530;--card:#16224c;--card2:#1a2654;--star:#ffd36b;--warn:#ff8a7a;--ink:#eef1fb;--ink2:#aab5da;--line:#26325e}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:radial-gradient(1200px 600px at 80% -10%,#1b2a5e 0,var(--sky) 60%);color:var(--ink);font:15px/1.5 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;min-height:100vh}
-.board{max-width:1280px;margin:0 auto;padding:18px 22px 20px;display:grid;gap:14px;grid-template-columns:1fr 1.15fr 1.15fr;grid-template-rows:auto 1fr}
+.board{max-width:1280px;margin:0 auto;padding:16px 22px 14px;display:grid;gap:14px;grid-template-columns:1fr 1.15fr 1.15fr;grid-template-rows:auto 1fr}
 .foot a{color:var(--ink2)}
 /* 머리 */
 .head{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:14px 18px;border-radius:20px;background:rgba(255,255,255,.035)}
@@ -20,13 +20,13 @@ body{background:radial-gradient(1200px 600px at 80% -10%,#1b2a5e 0,var(--sky) 60
 .chips{margin-left:auto;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .chips .row{display:flex;gap:6px}
 .kw{border-radius:20px;padding:4px 14px;font-weight:700;font-size:14px;background:var(--card2);border:1px solid #33447e}
-.kw b{color:var(--star);margin-right:4px}
+.kw b{color:var(--sel);margin-right:4px}
 .meta{font-size:12px;color:var(--ink2)}
 /* 칸 */
 .col{display:flex;flex-direction:column;gap:14px}
 .box{border-radius:18px;background:rgba(255,255,255,.035);padding:14px 16px}
 .box h2{margin:0 0 10px;font-size:14px;color:var(--ink2);font-weight:700;letter-spacing:.02em}
-.box h2 i{font-style:normal;color:var(--star);margin-right:6px}
+.box h2 i{font-style:normal;color:var(--sel);margin-right:6px}
 /* 색 */
 .sw{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .c{border-radius:14px;overflow:hidden;border:1px solid #2a376a}
@@ -43,28 +43,33 @@ body{background:radial-gradient(1200px 600px at 80% -10%,#1b2a5e 0,var(--sky) 60
 /* 캐릭터 */
 .char{display:flex;gap:12px;align-items:center}
 .char p{margin:0;font-size:13px}
-.char b{color:var(--star)}
+.char b{color:var(--ink)}
 /* 버튼 */
 .btn{min-height:52px;border-radius:16px;background:var(--star);color:#0c1530;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;border:0;width:100%;font-family:inherit}
 .btn2{min-height:44px;border-radius:14px;border:1.5px solid #3b4a80;background:transparent;color:var(--ink);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;width:100%;font-family:inherit}
-.btn2.on{border-color:var(--star);color:var(--star)}
+.btn2.on{border-color:var(--sel);color:#fff;background:rgba(159,176,224,.18)}
 .btn3{min-height:44px;background:none;border:0;color:#9fb0e0;font-weight:700;font-size:14px;width:100%;font-family:inherit}
-.btns{display:grid;gap:8px}
+.btns{display:grid;gap:6px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lab{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2);margin:-2px 2px 0}
 /* 카드 */
 .ocard{border-radius:18px;background:var(--card);overflow:hidden}
-.ocard svg{display:block;width:100%;height:64px}
+.ocard svg{display:block;width:100%;height:38px}
 .ocard .in{padding:9px 12px 11px}
 .ocard .top{display:flex;justify-content:space-between;align-items:center}
 .ocard .top b{font-size:17px}
-.tag{border-radius:12px;padding:2px 9px;font-size:11.5px;font-weight:700;background:rgba(255,211,107,.16);color:var(--star)}
-.nums{display:flex;gap:14px;color:var(--ink2);font-size:12.5px}
+.tag{border-radius:12px;padding:3px 10px;font-size:13px;font-weight:700;background:rgba(159,176,224,.16);color:var(--sel)}
+.tag.hard{background:rgba(255,138,122,.16);color:var(--warn)}
+.nums{display:flex;gap:14px;color:var(--ink2);font-size:14px}
 .nums b{color:var(--ink)}
-.toast{border-radius:14px;padding:9px 11px;display:flex;gap:10px;align-items:center;font-size:13px;background:var(--card2)}
+.toast{border-radius:14px;padding:8px 11px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700;background:var(--card2)}
 .toast.w{background:rgba(255,138,122,.14)}
 .toast .ic{flex:none}
-.toast small{display:block;color:var(--ink2);font-size:12px}
+.toast small{display:block;color:var(--ink2);font-size:13px;font-weight:400}
+/* 아래 탭 */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-top:1px solid #1f2b57;background:#0a1229;border-radius:14px;padding:4px}
+.tabs span{min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:13px;font-weight:700;color:#8e9ac4}
+.tabs span.on{color:#fff;font-weight:800;background:rgba(159,176,224,.16)}
 .wtitle{color:var(--warn);font-weight:700}
 /* 문구 */
 .say{display:flex;flex-direction:column;gap:8px}
@@ -116,7 +121,7 @@ body{background:radial-gradient(1200px 600px at 80% -10%,#1b2a5e 0,var(--sky) 60
         <div class="c"><div class="chip" style="background:#ff8a7a;color:#0c1530">주의</div><div class="t"><b>부드러운 주황빨강</b><code>#ff8a7a</code><br>길 이탈·미끄러움</div></div>
       </div>
       <div class="ratio" aria-label="색 쓰는 비율: 남색 가장 많이, 파랑, 노랑 조금, 주황빨강 아주 조금"><span></span><span></span><span></span><span></span></div>
-      <p class="note">쓰는 양: 남색 ≫ 파랑 ＞ 노랑 ＞ 주황빨강. 노랑을 아껴야 정상의 별이 빛나요. 글자는 흰색 <code>#eef1fb</code>, 보조 글자는 <code>#aab5da</code>.</p>
+      <p class="note">쓰는 양: 남색 ≫ 파랑 ＞ 노랑 ＞ 주황빨강. 노랑을 아껴야 정상의 별이 빛나요. 글자는 흰색 <code>#eef1fb</code>, 보조 글자는 <code>#aab5da</code>. 선택된 탭·칩·태그는 노랑 대신 연한 하늘색 <code>#cfd9f7</code>.</p>
     </section>
     <section class="box">
       <h2><i>★</i>안내 캐릭터</h2>
@@ -132,25 +137,26 @@ body{background:radial-gradient(1200px 600px at 80% -10%,#1b2a5e 0,var(--sky) 60
     <section class="box">
       <h2><i>▢</i>버튼</h2>
       <div class="btns">
-        <button class="btn" type="button">출발 준비</button>
+        <button class="btn" type="button">출발 준비하기</button>
         <div class="lab"><span>큰 버튼 · 화면마다 하나, 엄지 닿는 아래쪽 · 높이 52px</span></div>
-        <div class="row2"><button class="btn2" type="button">오후로 미루기</button><button class="btn2 on" type="button">✓ 내일</button></div>
-        <div class="lab"><span>보조 버튼 · 44px 이상</span><span>고른 상태</span></div>
-        <button class="btn3" type="button">다른 오름 고르기</button>
+        <div class="row2"><button class="btn2" type="button">오후에 갈게요</button><button class="btn2 on" type="button">✓ 내일</button></div>
+        <div class="lab"><span>보조 버튼·칩·탭 · 44px 이상</span><span>고른 상태 · 노랑 아님</span></div>
+        <button class="btn3" type="button">다른 오름 볼래요</button>
+        <div class="tabs" aria-label="아래 탭 예시"><span class="on">오름</span><span>밤하늘 지도</span><span>우리 별자리</span></div>
       </div>
     </section>
     <section class="box">
       <h2><i>▤</i>카드와 안내 칸</h2>
       <div class="btns">
         <div class="ocard">
-          <svg viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><rect width="300" height="64" fill="#1d2b5c"/><path d="M0 64 Q80 14 150 18 Q220 22 300 64Z" fill="#2c3f7a"/><path d="M60 64 Q140 34 240 64Z" fill="#37508f"/><circle cx="150" cy="14" r="4" fill="#ffd36b"/></svg>
+          <svg viewBox="0 10 300 54" preserveAspectRatio="none" aria-hidden="true"><rect width="300" height="64" fill="#1d2b5c"/><path d="M0 64 Q80 14 150 18 Q220 22 300 64Z" fill="#2c3f7a"/><path d="M60 64 Q140 34 240 64Z" fill="#37508f"/><circle cx="150" cy="14" r="4" fill="#ffd36b"/></svg>
           <div class="in">
             <div class="top"><b>아부오름</b><span class="tag">👪 가족 코스</span></div>
             <div class="nums"><span>높이 <b>51m</b></span><span>왕복 <b>30분</b></span><span>쉬운 길</span></div>
           </div>
         </div>
-        <div class="toast"><svg class="ic" width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><use href="#bj"/></svg><span>🌧 오늘 오전엔 비가 와요.<small>오후 2시쯤 그쳐요.</small></span></div>
-        <div class="toast w"><span class="ic" style="font-size:18px">⚠</span><span><span class="wtitle">비 온 뒤 미끄러움 주의</span><small>흙길 구간 200m · 천천히 걸어요</small></span></div>
+        <div class="toast"><svg class="ic" width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><use href="#bj"/></svg><span>🌧 오늘 오전엔 비가 와요.<small>오후 2시쯤 그치니 오후로 미뤄 볼까요?</small></span></div>
+        <div class="toast w"><span class="ic" style="font-size:18px">📍</span><span><span class="wtitle">지금은 위치를 못 잡고 있어요.</span><small>나무 표지판을 따라 길 하나로만 걸어 주세요.</small></span></div>
       </div>
     </section>
   </div>
@@ -171,14 +177,16 @@ body{background:radial-gradient(1200px 600px at 80% -10%,#1b2a5e 0,var(--sky) 60
       <ul class="avoid">
         <li>하루 여러 곳 코스, "얼른 채우세요" 같은 재촉</li>
         <li>날씨·길이 나쁜데 [출발] 버튼만 크게</li>
-        <li>노랑과 화려한 효과를 모든 화면에</li>
+        <li>노랑을 탭·칩·태그에까지 (큰 버튼과 켜진 별에만)</li>
         <li>큰 버튼 여러 개, 탭 4개 이상, 걷는 화면의 탭</li>
         <li>안전 안내를 반말·농담으로</li>
+        <li>13px보다 작은 글씨, 44px보다 작은 버튼, 눌리지 않는 버튼 모양</li>
+        <li>위치·날씨를 못 받았는데 괜찮은 척하기</li>
       </ul>
     </section>
   </div>
 
-  <p class="foot"><a href="./">← 첫 화면</a> · <a href="콘셉트.html">콘셉트 한 장 (글)</a> · <a href="mobile.html">모바일 화면 그림</a> · 숫자 근거는 AI를 사용한 가상의 응답 50건 (테스트용)</p>
+  <p class="foot"><a href="./">← 첫 화면</a> · <a href="콘셉트.html">콘셉트 한 장 (글)</a> · <a href="app/">눌러 보는 앱 화면</a> · <a href="mobile.html">모바일 화면 그림</a> · 숫자 근거는 AI를 사용한 가상의 응답 50건 (테스트용)</p>
 </main>
 </body>
 </html>
