@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오름 별자리 설문 리포트</title>
+<meta name="claude:search" content="제주 오름 여행 콘텐츠 '오름 별자리' 사전 설문 50건을 문항별로 정리한 웹 리포트입니다. 문항마다 막대, 원형, 누적 막대, 점수 분포 그래프와 두세 줄 분석이 있고, 주관식 답은 주제별로 묶어 보여 줍니다. 설문 결과 보고서, 조사 대시보드에 해당합니다.">
+<style>
+:root{color-scheme:light;
+  --bg:#f9f9f9;--surface:#ffffff;--ink:#191919;--ink2:#666666;--line:#e7e7e7;--axis:#c2c2c2;--track:#f0f2f5;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;
+  --bar:#257de0;--q1:#1b64be;--q2:#519ced;--q3:#b6d5f8;
+  --pos2:#1757ac;--pos1:#6aabf1;--neu:#d9d9d9;--neg1:#f39a9a;--neg2:#dc3c3d;--note:#fff4d6;--noteink:#5c4300}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;
+  --bg:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#303030;--axis:#474747;--track:#242424;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;
+  --bar:#338ced;--q1:#84b9f3;--q2:#2370cd;--q3:#0f4a96;
+  --pos2:#84b9f3;--pos1:#2370cd;--neu:#4a4a4a;--neg1:#a83a3b;--neg2:#eb6263;--note:#2b2515;--noteink:#f2d28a}}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#303030;--axis:#474747;--track:#242424;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;
+  --bar:#338ced;--q1:#84b9f3;--q2:#2370cd;--q3:#0f4a96;
+  --pos2:#84b9f3;--pos1:#2370cd;--neu:#4a4a4a;--neg1:#a83a3b;--neg2:#eb6263;--note:#2b2515;--noteink:#f2d28a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding:36px 20px 64px}
+h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.5px}
+.meta{color:var(--ink2);font-size:14px;margin:0}
+.note{margin:18px 0 0;padding:12px 16px;border-radius:10px;background:var(--note);color:var(--noteink);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile b{display:block;font-size:30px;line-height:1.2;margin:2px 0}
+.tile span{font-size:13px;color:var(--ink2)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 0}
+nav a{font-size:14px;color:var(--ink);text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+nav a:hover{border-color:var(--axis)}
+h2{font-size:22px;margin:44px 0 14px;scroll-margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column}
+.card.wide{grid-column:1/-1}
+.card h3{font-size:16px;margin:0 0 2px;line-height:1.4}
+.card .sub{font-size:13px;color:var(--ink2);margin:0 0 12px}
+.chart{flex:1}
+.analysis{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:var(--track);font-size:14px;line-height:1.65}
+.analysis::before{content:"분석";display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:2px}
+.row{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr) 78px;gap:10px;align-items:center;padding:3px 4px;border-radius:6px}
+.row:hover{background:var(--track)}
+.row .nm{font-size:13px;color:var(--ink2);line-height:1.35}
+.row .tr{height:14px}
+.row .fl{height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.row .v{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v small{color:var(--ink2)}
+.donut{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.donut svg{width:150px;height:150px}
+.lg{display:flex;flex-direction:column;gap:6px}
+.lg div{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;padding:2px 4px;border-radius:6px}
+.lg div:hover{background:var(--track)}
+.lg i{width:12px;height:12px;border-radius:3px}
+.lg em{font-style:normal;color:var(--ink2);font-variant-numeric:tabular-nums}
+.stk{display:flex;height:28px;gap:2px;margin:4px 0 10px}
+.stk span{height:100%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;overflow:hidden}
+.stk span:first-child{border-radius:4px 0 0 4px}.stk span:last-child{border-radius:0 4px 4px 0}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2);margin-bottom:6px}
+.keys i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.srow{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr) 64px;gap:10px;align-items:center;padding:3px 4px;border-radius:6px}
+.srow:hover{background:var(--track)}
+.srow .stk{margin:0;height:16px}
+.srow .nm{font-size:13px;color:var(--ink2)}
+.srow .v{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.cols{display:flex;align-items:flex-end;gap:6px;height:170px;border-bottom:1px solid var(--axis);padding:0 2px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;border-radius:6px 6px 0 0}
+.col:hover{background:var(--track)}
+.col b{font-size:12px;font-weight:600;margin-bottom:3px;font-variant-numeric:tabular-nums}
+.col i{width:68%;max-width:46px;border-radius:4px 4px 0 0;min-height:2px;background:var(--bar)}
+.xl{display:flex;gap:6px;padding:4px 2px 0}
+.xl span{flex:1;text-align:center;font-size:12px;color:var(--ink2);line-height:1.3}
+.themes{display:flex;flex-direction:column;gap:12px}
+.theme{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.theme .hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.theme .hd b{font-size:15px}
+.theme .hd em{font-style:normal;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.theme .tr{height:8px;background:var(--track);border-radius:4px;margin:6px 0 8px}
+.theme .fl{height:100%;background:var(--bar);border-radius:4px}
+.theme ul{margin:0;padding-left:18px;font-size:13px;color:var(--ink2)}
+.theme li{margin:2px 0}
+.ins{display:grid;gap:12px}
+.insc{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.insc .no{width:36px;height:36px;border-radius:50%;background:var(--s1);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+.insc h3{font-size:17px;margin:4px 0 8px;line-height:1.4}
+.insc p{margin:4px 0;font-size:14px;line-height:1.6}
+.insc p b{display:inline-block;min-width:62px;margin-right:6px;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--track);color:var(--ink2);text-align:center}
+.insc p:last-child b{background:var(--s1);color:#fff}
+.pershare{display:flex;height:34px;gap:2px;margin:0 0 6px}
+.pershare span{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden}
+.pershare span:first-child{border-radius:6px 0 0 6px}.pershare span:last-child{border-radius:0 6px 6px 0}
+#gper{margin-top:12px}
+.per .ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;margin-bottom:10px}
+.per .ph h3{font-size:18px;margin:0}
+.per .ph .tag{font-size:12px;color:var(--ink2)}
+.per .big{font-size:26px;font-weight:700;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+.per .big small{display:block;font-size:12px;font-weight:400;color:var(--ink2);margin-top:4px}
+.per .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:0}
+.per dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;font-size:14px;line-height:1.55}
+.per dt{color:var(--ink2);font-size:13px;padding-top:1px;white-space:nowrap}
+.per dd{margin:0}
+.per dd small{color:var(--ink2)}
+.per .na{color:var(--ink2)}
+.segtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.segtabs button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.segtabs button[aria-selected=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.segtabs button:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.segnote{font-size:14px;color:var(--ink2);margin:0 0 14px}
+.segkeys{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-bottom:10px}
+.segkeys i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mgroup{padding:8px 0;border-top:1px solid var(--line)}
+.mgroup:first-of-type{border-top:0}
+.mgroup .mt{font-size:14px;font-weight:600;margin-bottom:4px}
+.mgroup .mt span{font-weight:400;font-size:12px;color:var(--ink2);margin-left:6px}
+.sb{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr) 96px;gap:8px;align-items:center;padding:1px 4px;border-radius:5px}
+.sb:hover{background:var(--track)}
+.sb .nm{font-size:12px;color:var(--ink2)}
+.sb .tr{height:11px;position:relative}
+.sb .fl{height:100%;border-radius:0 3px 3px 0;min-width:2px}
+.sb .avgln{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px dashed var(--axis)}
+.sb .v{font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.heat{width:100%;border-collapse:separate;border-spacing:2px;font-size:12px}
+.heat th{font-weight:600;color:var(--ink2);text-align:left;padding:4px}
+.heat th.c{text-align:center}
+.heat td{text-align:center;padding:7px 4px;border-radius:4px;font-variant-numeric:tabular-nums}
+.heat td.l{text-align:left;color:var(--ink2);background:none}
+.scroll{overflow-x:auto}
+footer{margin-top:44px;font-size:13px;color:var(--ink2)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12px;padding:6px 9px;border-radius:6px;opacity:0;z-index:9;white-space:nowrap}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.pdfbtn{flex:none;display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--s1);color:#fff;cursor:pointer}
+.pdfbtn:hover{filter:brightness(1.08)}
+.pdfbtn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.dlbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.dlbtn{flex:none;display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--s1);background:var(--surface);color:var(--s1);text-decoration:none;box-sizing:border-box}
+.dlbtn:hover{background:var(--track)}
+.dlbtn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.printhint{margin:8px 0 0;font-size:13px;color:var(--ink2);text-align:right}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+  :root{color-scheme:light;
+    --bg:#ffffff !important;--surface:#ffffff !important;--ink:#191919 !important;--ink2:#555555 !important;--line:#d9d9d9 !important;--axis:#b0b0b0 !important;--track:#f2f4f7 !important;
+    --s1:#257de0 !important;--s2:#f47230 !important;--s3:#00b894 !important;--s4:#f2a600 !important;--s5:#ee7fac !important;
+    --bar:#257de0 !important;--q1:#1b64be !important;--q2:#519ced !important;--q3:#b6d5f8 !important;
+    --pos2:#1757ac !important;--pos1:#6aabf1 !important;--neu:#d9d9d9 !important;--neg1:#f39a9a !important;--neg2:#dc3c3d !important;--note:#fff4d6 !important;--noteink:#5c4300 !important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-size:13px;background:#fff}
+  .wrap{max-width:none;padding:0}
+  .dlbar,.pdfbtn,.dlbtn,.printhint,nav,#tip{display:none !important}
+  h1{font-size:26px}
+  h2{font-size:18px;margin:22px 0 10px;break-after:avoid;page-break-after:avoid}
+  .segnote,.pershare,.keys{break-after:avoid;page-break-after:avoid;break-inside:avoid}
+  .segtabs{display:none}
+  .mgroup{padding:4px 0}.mgroup .mt{margin-bottom:1px}.sb{padding:0 4px}.sb .tr{height:8px}.sb .nm,.sb .v{font-size:11px;line-height:1.35}
+  .grid{display:block}
+  .grid>.card{margin-bottom:10px}
+  .card,.insc,.tile,.theme,.note,.tiles,.pershare,.row,.srow,.sb,.mgroup,.heat tr{break-inside:avoid;page-break-inside:avoid}
+  .card{padding:12px 14px}
+  .card .analysis{margin-top:8px}
+  .ins{gap:8px}
+  .insc{padding:10px 14px}
+  .tiles{margin-top:14px}
+  footer{margin-top:18px}
+}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}.donut{grid-template-columns:120px minmax(0,1fr)}.donut svg{width:120px;height:120px}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>오름 별자리 설문 리포트</h1>
+      <p class="meta" id="meta">docs/설문결과.xlsx · 응답 50건</p>
+    </div>
+    <div class="dlbar">
+      <a class="dlbtn" href="report.docx" download="오름별자리_설문리포트.docx" aria-label="Word 파일로 받기 (report.docx)">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>
+        Word로 받기
+      </a>
+      <a class="dlbtn" href="report.xlsx" download="오름별자리_설문집계.xlsx" aria-label="Excel 파일로 받기 (report.xlsx)">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>
+        Excel로 받기
+      </a>
+      <button type="button" class="pdfbtn" id="pdfbtn" aria-label="PDF로 저장 (인쇄 화면 열기)">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg>
+        PDF로 저장
+      </button>
+    </div>
+  </header>
+  <p class="printhint">Word·Excel 파일은 이 리포트와 같은 docs 폴더에 있어야 받을 수 있어요. PDF는 인쇄 화면에서 <b>대상</b>을 <b>'PDF로 저장'</b>으로 고르세요(A4).</p>
+  <p class="note"><b>테스트용 가상 응답이에요.</b> 설문 → 엑셀 → 리포트 흐름을 시험하려고 프로그램이 만들어 제출한 응답 50건입니다. 실제 여행객의 의견이 아니니, 숫자를 기획 판단에 그대로 쓰지 마세요.</p>
+  <div class="tiles" id="tiles"></div>
+  <nav>
+    <a href="#ins">핵심 인사이트</a><a href="#per">대표 그룹</a><a href="#s1">여행 경험</a><a href="#s2">콘셉트 반응</a><a href="#s3">기능</a><a href="#s4">가격</a><a href="#s5">이용 의향</a><a href="#seg">유형별 비교</a><a href="#s6">주관식</a><a href="#s7">응답자</a>
+  </nav>
+  <h2 id="ins">핵심 인사이트 5가지</h2>
+  <div class="ins">
+    <section class="insc"><span class="no">1</span><div>
+      <h3>오름을 몰라서 못 가요. 골라 주는 지도가 핵심이에요</h3>
+      <p><b>근거</b>오름에 안 가는 이유 1위 '어떤 오름이 있는지 몰라서' 44%, '고르기 어려워서' 28% · 끌리는 점 1위 '숨은 오름' 50% · 꼭 필요한 기능 1위 밤하늘 지도 56%</p>
+      <p><b>앱 반영</b>첫 화면을 밤하늘 지도로 열고, 지금 한산한 숨은 오름을 바로 추천해 주세요(혼잡도 알림 '꼭 필요' 46%).</p>
+    </div></section>
+    <section class="insc"><span class="no">2</span><div>
+      <h3>많이 걷게 하면 떠나요. 별자리는 짧게 만들어요</h3>
+      <p><b>근거</b>걱정 1위 '오름을 여러 곳 다녀야 하는 것' 36% · 알맞은 오름 수 2~3곳 42%, 4~5곳 44%, 6곳 이상은 14%</p>
+      <p><b>앱 반영</b>별자리 하나를 오름 3~5곳으로 묶고, 여러 번의 여행에 나눠 채워도 켠 별이 그대로 남게 해 주세요.</p>
+    </div></section>
+    <section class="insc"><span class="no">3</span><div>
+      <h3>가장 반기는 고객은 가족이고, 열쇠는 안전이에요</h3>
+      <p><b>근거</b>가족 여행객 호감 81%, 이용 의향 88%, NPS +19(전체 -4) · 그런데 가족의 63%가 '길을 잃거나 다칠까 봐' 걱정(다른 유형은 20% 안팎)</p>
+      <p><b>앱 반영</b>가족 코스에서는 탐방로 이탈 알림, 걸리는 시간, 주차장·화장실 정보를 기본으로 켜 두세요.</p>
+    </div></section>
+    <section class="insc"><span class="no">4</span><div>
+      <h3>수익은 앱 이용료보다 별 관측과 굿즈에서 나와요</h3>
+      <p><b>근거</b>별 관측 참여 의향 52%지만 3만 원 이상 낼 사람은 30%(3만 원 미만 54%) · 프리미엄 패스 '사지 않음' 40% · 사고 싶은 기념품 1위 패치·배지 44%</p>
+      <p><b>앱 반영</b>기본 기능은 무료로 두고, 별 관측은 2만 원대(3만 원 이상은 가족 묶음 상품)로, 별자리 완성 보상은 패치·배지 구매로 이어 주세요.</p>
+    </div></section>
+    <section class="insc"><span class="no">5</span><div>
+      <h3>좋아하지만 추천까지는 아직이에요. 다시 오고 자랑할 이유가 필요해요</h3>
+      <p><b>근거</b>추천 점수 평균 7.0점, NPS -4 · 7~8점 중립층 44% · 친구·연인 NPS -21 · 주관식 기대 1위는 신화·별 관측·계절 별자리(6명)</p>
+      <p><b>앱 반영</b>별자리를 완성하면 다음 계절 별자리와 신화 이야기를 미리 보여 주고, 친구와 함께 채우기로 함께 올 이유를 만들어 주세요.</p>
+    </div></section>
+  </div>
+  <h2 id="per">대표 응답자 그룹 4가지</h2>
+  <p class="segnote">응답 태도를 가장 크게 가른 특징인 <b>동행(Q2)</b>을 기준으로 묶었어요. 나이대(Q21)와 제주·오름 경험(Q1·Q3)은 동행과 뚜렷하게 겹치지 않아서, 그룹마다 많이 나온 값을 특징으로 적었어요. 비율은 모두 그 그룹 안에서의 비율이에요.</p>
+  <div class="pershare" id="pershare"></div>
+  <div class="grid" id="gper"></div>
+  <p class="note" style="margin-top:14px"><b>이동 수단은 이번 설문에 문항이 없어요.</b> 렌터카·대중교통·택시·투어 중 무엇으로 오름에 가는지 물어보지 않아서 그룹별로 정리할 수 없었어요. 다음 설문에 "오름까지 주로 무엇을 타고 가시나요?" 문항을 넣으면 주차장 안내와 버스 정류장 안내 중 무엇을 먼저 만들지 정할 수 있어요.</p>
+  <h2 id="s1">1. 제주 여행 경험</h2><div class="grid" id="g1"></div>
+  <h2 id="s2">2. 오름 별자리 콘셉트 반응</h2><div class="grid" id="g2"></div>
+  <h2 id="s3">3. 원하는 기능</h2><div class="grid" id="g3"></div>
+  <h2 id="s4">4. 유료 프로그램과 가격</h2><div class="grid" id="g4"></div>
+  <h2 id="s5">5. 이용 의향</h2><div class="grid" id="g5"></div>
+  <h2 id="seg">6. 여행자 유형별 비교</h2>
+  <div class="segtabs" role="tablist" aria-label="여행자 유형 나누는 기준">
+    <button type="button" role="tab" id="tab-q2" aria-selected="true">누구와 여행하나요 (Q2)</button>
+    <button type="button" role="tab" id="tab-q1" aria-selected="false">제주 방문 경험 (Q1)</button>
+  </div>
+  <p class="segnote" id="segnote"></p>
+  <div class="grid" id="gseg"></div>
+  <h2 id="s6">7. 주관식 답변</h2><div class="grid" id="g6"></div>
+  <h2 id="s7">8. 응답자 정보</h2><div class="grid" id="g7"></div>
+  <footer id="foot">자료: docs/설문결과.xlsx (구글폼 「오름 별자리 사전 설문」 응답 시트) · 비율은 전체 50명 기준이며, Q4만 오름에 올라 본 사람 기준입니다. 여러 개 고르는 문항은 비율 합이 100%를 넘을 수 있어요.</footer>
+</div>
+<div id="tip"></div>
+<script>
+{
+const RAW = [["타임스탬프","Q1. 제주를 몇 번 여행해 보셨나요?","Q2. 주로 누구와 제주를 여행하시나요?","Q3. 제주에서 오름에 올라 보신 적이 있나요?","Q4. 올라 본 오름을 모두 골라 주세요. (여러 개 선택 가능)","Q5. 오름에 가지 않았거나 더 가지 않은 이유는 무엇인가요? (최대 2개)","Q6. 이 설명을 듣고 어떤 느낌이 드시나요?","Q7. 가장 끌리는 점은 무엇인가요? (최대 2개)","Q8. 걱정되거나 불편할 것 같은 점이 있나요? (최대 2개)","Q9. 별자리 하나를 완성하려면 오름 몇 곳이 알맞다고 생각하시나요?","Q10. 별자리를 하나 완성하면, 다른 별자리를 채우러 제주에 다시 올 마음이 생길 것 같나요?","Q11. 아래 기능이 얼마나 필요한지 골라 주세요. [밤하늘 지도 (오름을 별자리처럼 보여 주는 지도)]","Q11. 아래 기능이 얼마나 필요한지 골라 주세요. [혼잡도 알림 (붐비면 한산한 오름 추천)]","Q11. 아래 기능이 얼마나 필요한지 골라 주세요. [신화 오디오 가이드 (오름마다 1~2분)]","Q11. 아래 기능이 얼마나 필요한지 골라 주세요. [지형·생태 해설]","Q11. 아래 기능이 얼마나 필요한지 골라 주세요. [탐방로 이탈 알림]","Q11. 아래 기능이 얼마나 필요한지 골라 주세요. [통신이 안 돼도 쓰는 오프라인 모드]","Q11. 아래 기능이 얼마나 필요한지 골라 주세요. [완성 공유 카드 (SNS용)]","Q11. 아래 기능이 얼마나 필요한지 골라 주세요. [가족용 쉬운 코스 (30분 안 오름)]","Q12. 위에 없는 기능 중 있었으면 하는 것이 있다면 적어 주세요.","Q13. 오름 정상에서 \u0027별 켜기\u0027(체크인)를 어떤 방법으로 하고 싶으신가요?","Q14. \u0027야간 별 관측 프로그램\u0027에 참여해 보고 싶으신가요?","Q15. 야간 별 관측 프로그램에 1인당 얼마까지 낼 수 있나요?","Q16. 시즌 한정 별자리와 심화 오디오가 들어 있는 \u0027프리미엄 패스\u0027를 산다면, 1년에 얼마가 알맞을까요?","Q17. 별자리를 완성한 기념으로 사고 싶은 물건이 있나요? (여러 개 선택 가능)","Q18. 오름 별자리가 출시되면 이용해 보실 건가요?","Q19. 친구나 가족에게 오름 별자리를 추천할 마음이 있나요?","Q20. 오름 별자리에 바라는 점이나 하고 싶은 말을 자유롭게 적어 주세요.","Q21. 나이대를 골라 주세요.","Q22. 사는 곳을 골라 주세요."],["12-15-2026 17:07:34","2~3번","회사·학교 등 단체","1~2곳","금오름, 용눈이오름","어떤 오름이 있는지 몰라서","해 보고 싶어요","제주 신화 이야기를 듣는 것, 사람이 적은 숨은 오름을 알게 되는 것","길을 잃거나 다칠까 봐, 앱을 새로 설치해야 하는 것","2~3곳","그래요","꼭 필요해요","꼭 필요해요","있으면 좋아요","없어도 돼요","없어도 돼요","있으면 좋아요","있으면 좋아요","있으면 좋아요","","둘 다 있으면 좋아요","그래요","2만 원 미만","사지 않을 거예요","오름 색감의 소품 (컵, 에코백 등)","잘 모르겠어요","7","","30대","그 밖의 국내 지역"],["12-15-2026 17:08:02","4번 이상","회사·학교 등 단체","1~2곳","용눈이오름","어떤 오름이 있는지 몰라서","해 보고 싶어요","배지와 공유 카드로 기록을 남기는 것, 사람이 적은 숨은 오름을 알게 되는 것","걱정되는 점이 없어요","2~3곳","그래요","꼭 필요해요","꼭 필요해요","있으면 좋아요","꼭 필요해요","꼭 필요해요","꼭 필요해요","없어도 돼요","없어도 돼요","","둘 다 있으면 좋아요","그래요","2만~3만 원","5천~1만 원","사고 싶은 것이 없어요","꼭 이용할 거예요","8","","20대","서울·경기·인천"],["12-15-2026 17:08:31","1번","부모님 등 어른이 있는 가족","3~5곳","성산일출봉, 용눈이오름, 새별오름","체력이나 안전이 걱정돼서","해 보고 싶어요","제주 신화 이야기를 듣는 것, 별을 모아 별자리를 완성하는 재미","결국 \u0027도장 깨기\u0027처럼 바쁘게 다닐 것 같아서","2~3곳","그래요","있으면 좋아요","있으면 좋아요","없어도 돼요","없어도 돼요","꼭 필요해요","있으면 좋아요","없어도 돼요","있으면 좋아요","근처 맛집 추천","둘 다 있으면 좋아요","그래요","4만~5만 원","사지 않을 거예요","별자리 패치·배지","이용해 볼 것 같아요","7","","20대","그 밖의 국내 지역"],["12-15-2026 17:08:59","제주에 살고 있어요 (한 달 살기 포함)","친구·연인","1~2곳","성산일출봉","한 번 보면 다시 갈 이유가 없어서, 유명한 곳은 사람이 너무 많아서","해 보고 싶어요","사람이 적은 숨은 오름을 알게 되는 것, 제주 신화 이야기를 듣는 것","앱을 새로 설치해야 하는 것","2~3곳","매우 그래요","꼭 필요해요","있으면 좋아요","있으면 좋아요","꼭 필요해요","꼭 필요해요","꼭 필요해요","있으면 좋아요","없어도 돼요","","휴대폰 위치(GPS)로 자동 체크인","매우 그래요","3만~4만 원","사지 않을 거예요","오름 스탬프북","잘 모르겠어요","8","","20대","제주"],["12-15-2026 17:09:27","4번 이상","회사·학교 등 단체","6곳 이상","새별오름, 용눈이오름, 다랑쉬오름, 금오름","체력이나 안전이 걱정돼서","보통이에요","제주 신화 이야기를 듣는 것, 배지와 공유 카드로 기록을 남기는 것","오름을 여러 곳 다녀야 하는 것, 앱을 새로 설치해야 하는 것","6곳 이상","보통이에요","꼭 필요해요","꼭 필요해요","있으면 좋아요","있으면 좋아요","꼭 필요해요","꼭 필요해요","꼭 필요해요","있으면 좋아요","","상관없어요","그래요","2만 원 미만","사지 않을 거예요","오름 스탬프북, 별자리 패치·배지","잘 모르겠어요","8","","20대","서울·경기·인천"],["12-15-2026 17:09:54","2~3번","회사·학교 등 단체","없어요","","어떤 오름이 있는지 몰라서","매우 해 보고 싶어요","제주 신화 이야기를 듣는 것, 주변 가게 할인 쿠폰","휴대폰 통신이 잘 안 될까 봐, 결국 \u0027도장 깨기\u0027처럼 바쁘게 다닐 것 같아서","2~3곳","매우 그래요","있으면 좋아요","없어도 돼요","꼭 필요해요","없어도 돼요","있으면 좋아요","없어도 돼요","있으면 좋아요","꼭 필요해요","","둘 다 있으면 좋아요","매우 그래요","2만~3만 원","5천~1만 원","오름 스탬프북","꼭 이용할 거예요","10","","20대","서울·경기·인천"],["12-15-2026 17:10:24","4번 이상","친구·연인","1~2곳","새별오름, 성산일출봉","한 번 보면 다시 갈 이유가 없어서, 유명한 곳은 사람이 너무 많아서","별로 끌리지 않아요","별을 모아 별자리를 완성하는 재미, 사람이 적은 숨은 오름을 알게 되는 것","오름을 여러 곳 다녀야 하는 것","4~5곳","아니에요","꼭 필요해요","꼭 필요해요","있으면 좋아요","꼭 필요해요","꼭 필요해요","꼭 필요해요","있으면 좋아요","없어도 돼요","","휴대폰 위치(GPS)로 자동 체크인","전혀 아니에요","돈을 내고는 참여하지 않을 거예요","사지 않을 거예요","오름 스탬프북","이용하지 않을 것 같아요","6","신화 이야기가 정말 기대돼요","30대","서울·경기·인천"],["12-15-2026 17:10:54","4번 이상","친구·연인","1~2곳","새별오름, 성산일출봉","한 번 보면 다시 갈 이유가 없어서","해 보고 싶어요","사람이 적은 숨은 오름을 알게 되는 것, 배지와 공유 카드로 기록을 남기는 것","결국 \u0027도장 깨기\u0027처럼 바쁘게 다닐 것 같아서","4~5곳","그래요","있으면 좋아요","꼭 필요해요","없어도 돼요","꼭 필요해요","꼭 필요해요","꼭 필요해요","있으면 좋아요","없어도 돼요","근처 맛집 추천","둘 다 있으면 좋아요","그래요","4만~5만 원","사지 않을 거예요","사고 싶은 것이 없어요","이용해 볼 것 같아요","9","","30대","서울·경기·인천"],["12-15-2026 17:11:23","2~3번","혼자","3~5곳","다랑쉬오름, 용눈이오름, 금오름, 새별오름","어떤 오름이 있는지 몰라서, 한 번 보면 다시 갈 이유가 없어서","해 보고 싶어요","제주 신화 이야기를 듣는 것, 별을 모아 별자리를 완성하는 재미","오름을 여러 곳 다녀야 하는 것","2~3곳","매우 그래요","없어도 돼요","꼭 필요해요","있으면 좋아요","꼭 필요해요","있으면 좋아요","있으면 좋아요","있으면 좋아요","없어도 돼요","오름 높이와 걸리는 시간 표시","상관없어요","그래요","2만~3만 원","5천~1만 원","별자리 패치·배지, 엽서·포스터","잘 모르겠어요","8","","30대","서울·경기·인천"],["12-15-2026 17:11:53","1번","아이가 있는 가족","3~5곳","금오름, 성산일출봉, 새별오름","어떤 오름이 있는지 몰라서, 체력이나 안전이 걱정돼서","보통이에요","사람이 적은 숨은 오름을 알게 되는 것, 별을 모아 별자리를 완성하는 재미","길을 잃거나 다칠까 봐","4~5곳","보통이에요","꼭 필요해요","있으면 좋아요","꼭 필요해요","꼭 필요해요","꼭 필요해요","꼭 필요해요","없어도 돼요","있으면 좋아요","","휴대폰 위치(GPS)로 자동 체크인","아니에요","2만 원 미만","5천~1만 원","오름 스탬프북","이용해 볼 것 같아요","7","밤하늘 관측 프로그램이 제일 끌려요","40대","그 밖의 국내 지역"],["12-15-2026 17:12:26","1번","친구·연인","1~2곳","성산일출봉","유명한 곳은 사람이 너무 많아서, 어디가 좋은지 고르기 어려워서","매우 해 보고 싶어요","사람이 적은 숨은 오름을 알게 되는 것, 제주 신화 이야기를 듣는 것","휴대폰 통신이 잘 안 될까 봐","4~5곳","매우 그래요","꼭 필요해요","있으면 좋아요","없어도 돼요","있으면 좋아요","있으면 좋아요","꼭 필요해요","없어도 돼요","없어도 돼요","","둘 다 있으면 좋아요","매우 그래요","2만 원 미만","5천 원 미만","별자리 패치·배지","꼭 이용할 거예요","8","외국인 친구에게 소개하고 싶어요","30대","그 밖의 국내 지역"],["12-15-2026 17:12:54","4번 이상","아이가 있는 가족","없어요","","체력이나 안전이 걱정돼서, 어디가 좋은지 고르기 어려워서","해 보고 싶어요","사람이 적은 숨은 오름을 알게 되는 것, 배지와 공유 카드로 기록을 남기는 것","길을 잃거나 다칠까 봐, 휴대폰 통신이 잘 안 될까 봐","4~5곳","그래요","있으면 좋아요","꼭 필요해요","꼭 필요해요","있으면 좋아요","있으면 좋아요","있으면 좋아요","있으면 좋아요","있으면 좋아요","날씨에 따라 갈 만한 오름 추천","휴대폰 위치(GPS)로 자동 체크인","그래요","3만~4만 원","5천 원 미만","별자리 패치·배지","이용해 볼 것 같아요","7","","30대","서울·경기·인천"],["12-15-2026 17:13:57","2~3번","친구·연인","1~2곳","성산일출봉, 사라오름","유명한 곳은 사람이 너무 많아서","해 보고 싶어요","주변 가게 할인 쿠폰, 별을 모아 별자리를 완성하는 재미","앱을 새로 설치해야 하는 것, 결국 \u0027도장 깨기\u0027처럼 바쁘게 다닐 것 같아서","4~5곳","그래요","있으면 좋아요","있으면 좋아요","있으면 좋아요","꼭 필요해요","있으면 좋아요","꼭 필요해요","꼭 필요해요","있으면 좋아요","","정상 표지석의 QR 코드 찍기","그래요","3만~4만 원","5천~1만 원","별자리 패치·배지, 오름 색감의 소품 (컵, 에코백 등)","이용해 볼 것 같아요","8","","20대","서울·경기·인천"],["12-15-2026 17:14:28","2~3번","아이가 있는 가족","1~2곳","성산일출봉, 새별오름","어떤 오름이 있는지 몰라서, 어디가 좋은지 고르기 어려워서","매우 해 보고 싶어요","배지와 공유 카드로 기록을 남기는 것, 별을 모아 별자리를 완성하는 재미","길을 잃거나 다칠까 봐","4~5곳","매우 그래요","꼭 필요해요","있으면 좋아요","없어도 돼요","있으면 좋아요","있으면 좋아요","있으면 좋아요","꼭 필요해요","꼭 필요해요","","휴대폰 위치(GPS)로 자동 체크인","그래요","2만 원 미만","사지 않을 거예요","오름 색감의 소품 (컵, 에코백 등)","꼭 이용할 거예요","10","","30대","서울·경기·인천"],["12-15-2026 17:14:30","1번","친구·연인","1~2곳","사라오름","한 번 보면 다시 갈 이유가 없어서, 어디가 좋은지 고르기 어려워서","매우 해 보고 싶어요","별을 모아 별자리를 완성하는 재미, 제주 신화 이야기를 듣는 것","길을 잃거나 다칠까 봐","6곳 이상","매우 그래요","있으면 좋아요","없어도 돼요","없어도 돼요","없어도 돼요","있으면 좋아요","있으면 좋아요","없어도 돼요","있으면 좋아요","","정상 표지석의 QR 코드 찍기","매우 그래요","2만 원 미만","5천 원 미만","별자리 패치·배지","이용해 볼 것 같아요","9","","30대","그 밖의 국내 지역"],["12-15-2026 17:14:33","1번","친구·연인","3~5곳","다랑쉬오름, 새별오름, 성산일출봉, 금오름","유명한 곳은 사람이 너무 많아서, 어떤 오름이 있는지 몰라서","해 보고 싶어요","주변 가게 할인 쿠폰, 별을 모아 별자리를 완성하는 재미","길을 잃거나 다칠까 봐, 오름을 여러 곳 다녀야 하는 것","2~3곳","매우 그래요","꼭 필요해요","없어도 돼요","있으면 좋아요","있으면 좋아요","없어도 돼요","있으면 좋아요","있으면 좋아요","있으면 좋아요","","둘 다 있으면 좋아요","보통이에요","2만~3만 원","사지 않을 거예요","엽서·포스터","꼭 이용할 거예요","7","가격이 너무 비싸지 않았으면 해요","50대","서울·경기·인천"],["12-15-2026 17:14:35","아직 없어요 (1년 안에 갈 계획이 있어요)","부모님 등 어른이 있는 가족","없어요","","어떤 오름이 있는지 몰라서","해 보고 싶어요","주변 가게 할인 쿠폰, 제주 신화 이야기를 듣는 것","오름을 여러 곳 다녀야 하는 것, 길을 잃거나 다칠까 봐","4~5곳","보통이에요","있으면 좋아요","있으면 좋아요","없어도 돼요","있으면 좋아요","있으면 좋아요","꼭 필요해요","없어도 돼요","있으면 좋아요","","휴대폰 위치(GPS)로 자동 체크인","보통이에요","4만~5만 원","사지 않을 거예요","사고 싶은 것이 없어요","꼭 이용할 거예요","9","","30대","그 밖의 국내 지역"],["12-15-2026 17:14:37","2~3번","아이가 있는 가족","1~2곳","새별오름","어떤 오름이 있는지 몰라서, 체력이나 안전이 걱정돼서","해 보고 싶어요","사람이 적은 숨은 오름을 알게 되는 것, 별을 모아 별자리를 완성하는 재미","길을 잃거나 다칠까 봐","6곳 이상","그래요","없어도 돼요","꼭 필요해요","있으면 좋아요","있으면 좋아요","없어도 돼요","꼭 필요해요","없어도 돼요","꼭 필요해요","","둘 다 있으면 좋아요","보통이에요","3만~4만 원","5천~1만 원","별자리 패치·배지, 오름 색감의 소품 (컵, 에코백 등)","이용해 볼 것 같아요","7","","20대","서울·경기·인천"],["12-15-2026 17:14:40","2~3번","친구·연인","3~5곳","성산일출봉, 용눈이오름, 새별오름, 사라오름","유명한 곳은 사람이 너무 많아서, 어떤 오름이 있는지 몰라서","별로 끌리지 않아요","끌리는 점이 없어요","오름을 여러 곳 다녀야 하는 것","4~5곳","아니에요","꼭 필요해요","꼭 필요해요","있으면 좋아요","없어도 돼요","있으면 좋아요","꼭 필요해요","있으면 좋아요","있으면 좋아요","","둘 다 있으면 좋아요","보통이에요","2만 원 미만","5천~1만 원","사고 싶은 것이 없어요","잘 모르겠어요","6","","20대","서울·경기·인천"],["12-15-2026 17:14:42","2~3번","혼자","1~2곳","성산일출봉, 새별오름","어떤 오름이 있는지 몰라서, 어디가 좋은지 고르기 어려워서","전혀 끌리지 않아요","끌리는 점이 없어요","결국 \u0027도장 깨기\u0027처럼 바쁘게 다닐 것 같아서","2~3곳","전혀 아니에요","있으면 좋아요","있으면 좋아요","꼭 필요해요","없어도 돼요","있으면 좋아요","있으면 좋아요","있으면 좋아요","없어도 돼요","같이 간 친구와 별자리 함께 채우기","정상 표지석의 QR 코드 찍기","전혀 아니에요","돈을 내고는 참여하지 않을 거예요","사지 않을 거예요","오름 색감의 소품 (컵, 에코백 등)","이용하지 않을 것 같아요","4","가족 코스가 많아졌으면 좋겠어요","20대","서울·경기·인천"],["12-15-2026 17:14:44","제주에 살고 있어요 (한 달 살기 포함)","아이가 있는 가족","1~2곳","다랑쉬오름, 금오름","한 번 보면 다시 갈 이유가 없어서, 어디가 좋은지 고르기 어려워서","매우 해 보고 싶어요","사람이 적은 숨은 오름을 알게 되는 것, 아이와 함께 배울 수 있는 것","길을 잃거나 다칠까 봐, 결국 \u0027도장 깨기\u0027처럼 바쁘게 다닐 것 같아서","2~3곳","매우 그래요","꼭 필요해요","꼭 필요해요","있으면 좋아요","있으면 좋아요","없어도 돼요","있으면 좋아요","있으면 좋아요","없어도 돼요","","휴대폰 위치(GPS)로 자동 체크인","그래요","5만 원 이상","사지 않을 거예요","엽서·포스터","꼭 이용할 거예요","8","","60대 이상","제주"],["12-15-2026 17:14:47","2~3번","친구·연인","1~2곳","다랑쉬오름, 용눈이오름","어떤 오름이 있는지 몰라서, 유명한 곳은 사람이 너무 많아서","전혀 끌리지 않아요","사람이 적은 숨은 오름을 알게 되는 것, 제주 신화 이야기를 듣는 것","앱을 새로 설치해야 하는 것, 결국 \u0027도장 깨기\u0027처럼 바쁘게 다닐 것 같아서","6곳 이상","전혀 아니에요","꼭 필요해요","있으면 좋아요","있으면 좋아요","있으면 좋아요","꼭 필요해요","있으면 좋아요","꼭 필요해요","없어도 돼요","","둘 다 있으면 좋아요","전혀 아니에요","돈을 내고는 참여하지 않을 거예요","5천~1만 원","별자리 패치·배지, 오름 스탬프북","이용하지 않을 것 같아요","0","","10대","서울·경기·인천"],["12-15-2026 17:14:49","제주에 살고 있어요 (한 달 살기 포함)","혼자","3~5곳","새별오름, 금오름, 다랑쉬오름","유명한 곳은 사람이 너무 많아서","매우 해 보고 싶어요","별을 모아 별자리를 완성하는 재미, 사람이 적은 숨은 오름을 알게 되는 것","길을 잃거나 다칠까 봐, 결국 \u0027도장 깨기\u0027처럼 바쁘게 다닐 것 같아서","4~5곳","매우 그래요","없어도 돼요","꼭 필요해요","있으면 좋아요","있으면 좋아요","꼭 필요해요","있으면 좋아요","있으면 좋아요","있으면 좋아요","주차장 위치와 화장실 정보도 지도에 있으면 좋겠어요","정상 표지석의 QR 코드 찍기","매우 그래요","2만~3만 원","5천~1만 원","사고 싶은 것이 없어요","꼭 이용할 거예요","10","신화 이야기가 정말 기대돼요","40대","제주"],["12-15-2026 17:14:52","2~3번","친구·연인","1~2곳","사라오름, 새별오름","어떤 오름이 있는지 몰라서, 어디가 좋은지 고르기 어려워서","해 보고 싶어요","제주 신화 이야기를 듣는 것, 사람이 적은 숨은 오름을 알게 되는 것","오름을 여러 곳 다녀야 하는 것","6곳 이상","그래요","있으면 좋아요","있으면 좋아요","없어도 돼요","꼭 필요해요","꼭 필요해요","있으면 좋아요","있으면 좋아요","있으면 좋아요","오름 높이와 걸리는 시간 표시","휴대폰 위치(GPS)로 자동 체크인","매우 그래요","2만 원 미만","5천 원 미만","오름 스탬프북, 별자리 패치·배지","이용해 볼 것 같아요","9","","50대","그 밖의 국내 지역"],["12-15-2026 17:14:54","1번","혼자","없어요","","어떤 오름이 있는지 몰라서","해 보고 싶어요","사람이 적은 숨은 오름을 알게 되는 것, 배지와 공유 카드로 기록을 남기는 것","오름을 여러 곳 다녀야 하는 것, 앱을 새로 설치해야 하는 것","6곳 이상","그래요","있으면 좋아요","있으면 좋아요","꼭 필요해요","있으면 좋아요","있으면 좋아요","꼭 필요해요","없어도 돼요","꼭 필요해요","","휴대폰 위치(GPS)로 자동 체크인","그래요","2만~3만 원","사지 않을 거예요","별자리 패치·배지, 엽서·포스터","이용해 볼 것 같아요","7","","40대","그 밖의 국내 지역"],["12-15-2026 17:14:56","제주에 살고 있어요 (한 달 살기 포함)","친구·연인","없어요","","어디가 좋은지 고르기 어려워서","별로 끌리지 않아요","끌리는 점이 없어요","길을 잃거나 다칠까 봐","4~5곳","전혀 아니에요","꼭 필요해요","있으면 좋아요","있으면 좋아요","꼭 필요해요","있으면 좋아요","있으면 좋아요","없어도 돼요","꼭 필요해요","아이 눈높이에 맞춘 신화 이야기","정상 표지석의 QR 코드 찍기","아니에요","2만 원 미만","5천 원 미만","엽서·포스터, 별자리 패치·배지","이용하지 않을 것 같아요","4","외국인 친구에게 소개하고 싶어요","50대","제주"],["12-15-2026 17:14:59","2~3번","혼자","없어요","","어떤 오름이 있는지 몰라서, 어디가 좋은지 고르기 어려워서","전혀 끌리지 않아요","끌리는 점이 없어요","오름을 여러 곳 다녀야 하는 것, 결국 \u0027도장 깨기\u0027처럼 바쁘게 다닐 것 같아서","4~5곳","아니에요","꼭 필요해요","꼭 필요해요","있으면 좋아요","있으면 좋아요","없어도 돼요","없어도 돼요","있으면 좋아요","있으면 좋아요","","둘 다 있으면 좋아요","전혀 아니에요","돈을 내고는 참여하지 않을 거예요","1만~2만 원","별자리 패치·배지, 오름 색감의 소품 (컵, 에코백 등)","이용하지 않을 것 같아요","3","가족 코스가 많아졌으면 좋겠어요","30대","서울·경기·인천"],["12-15-2026 17:15:01","4번 이상","친구·연인","3~5곳","성산일출봉, 금오름, 용눈이오름","특별한 이유는 없어요","보통이에요","사람이 적은 숨은 오름을 알게 되는 것, 별을 모아 별자리를 완성하는 재미","오름을 여러 곳 다녀야 하는 것, 휴대폰 통신이 잘 안 될까 봐","2~3곳","아니에요","있으면 좋아요","없어도 돼요","있으면 좋아요","없어도 돼요","있으면 좋아요","있으면 좋아요","꼭 필요해요","있으면 좋아요","아이 눈높이에 맞춘 신화 이야기","휴대폰 위치(GPS)로 자동 체크인","아니에요","돈을 내고는 참여하지 않을 거예요","사지 않을 거예요","사고 싶은 것이 없어요","잘 모르겠어요","5","앱 없이 스탬프북으로도 할 수 있으면 좋겠어요","30대","해외"],["12-15-2026 17:15:03","1번","아이가 있는 가족","1~2곳","다랑쉬오름","어떤 오름이 있는지 몰라서","별로 끌리지 않아요","별을 모아 별자리를 완성하는 재미, 아이와 함께 배울 수 있는 것","길을 잃거나 다칠까 봐","4~5곳","전혀 아니에요","있으면 좋아요","꼭 필요해요","있으면 좋아요","있으면 좋아요","꼭 필요해요","꼭 필요해요","있으면 좋아요","꼭 필요해요","근처 맛집 추천","둘 다 있으면 좋아요","전혀 아니에요","돈을 내고는 참여하지 않을 거예요","5천 원 미만","사고 싶은 것이 없어요","잘 모르겠어요","4","","30대","서울·경기·인천"],["12-15-2026 17:15:06","아직 없어요 (1년 안에 갈 계획이 있어요)","부모님 등 어른이 있는 가족","없어요","","어떤 오름이 있는지 몰라서","해 보고 싶어요","사람이 적은 숨은 오름을 알게 되는 것, 제주 신화 이야기를 듣는 것","걱정되는 점이 없어요","2~3곳","그래요","꼭 필요해요","꼭 필요해요","있으면 좋아요","꼭 필요해요","없어도 돼요","있으면 좋아요","없어도 돼요","꼭 필요해요","근처 맛집 추천","정상 표지석의 QR 코드 찍기","그래요","2만~3만 원","1만~2만 원","별자리 패치·배지","꼭 이용할 거예요","9","","20대","그 밖의 국내 지역"],["12-15-2026 17:15:08","4번 이상","회사·학교 등 단체","1~2곳","다랑쉬오름, 금오름","유명한 곳은 사람이 너무 많아서","별로 끌리지 않아요","별을 모아 별자리를 완성하는 재미, 사람이 적은 숨은 오름을 알게 되는 것","휴대폰 통신이 잘 안 될까 봐, 결국 \u0027도장 깨기\u0027처럼 바쁘게 다닐 것 같아서","2~3곳","전혀 아니에요","꼭 필요해요","없어도 돼요","있으면 좋아요","없어도 돼요","없어도 돼요","꼭 필요해요","꼭 필요해요","꼭 필요해요","","정상 표지석의 QR 코드 찍기","아니에요","돈을 내고는 참여하지 않을 거예요","사지 않을 거예요","사고 싶은 것이 없어요","이용하지 않을 것 같아요","4","","40대","서울·경기·인천"],["12-15-2026 17:15:10","4번 이상","아이가 있는 가족","3~5곳","성산일출봉, 금오름, 새별오름, 용눈이오름","체력이나 안전이 걱정돼서","별로 끌리지 않아요","끌리는 점이 없어요","휴대폰 통신이 잘 안 될까 봐, 길을 잃거나 다칠까 봐","2~3곳","아니에요","꼭 필요해요","꼭 필요해요","있으면 좋아요","꼭 필요해요","꼭 필요해요","없어도 돼요","꼭 필요해요","꼭 필요해요","","휴대폰 위치(GPS)로 자동 체크인","아니에요","돈을 내고는 참여하지 않을 거예요","5천 원 미만","별자리 패치·배지, 오름 색감의 소품 (컵, 에코백 등)","잘 모르겠어요","3","밤하늘 관측 프로그램이 제일 끌려요","50대","서울·경기·인천"],["12-15-2026 17:15:13","아직 없어요 (1년 안에 갈 계획이 있어요)","친구·연인","없어요","","한 번 보면 다시 갈 이유가 없어서, 유명한 곳은 사람이 너무 많아서","보통이에요","사람이 적은 숨은 오름을 알게 되는 것, 제주 신화 이야기를 듣는 것","결국 \u0027도장 깨기\u0027처럼 바쁘게 다닐 것 같아서, 오름을 여러 곳 다녀야 하는 것","2~3곳","보통이에요","꼭 필요해요","없어도 돼요","있으면 좋아요","있으면 좋아요","꼭 필요해요","있으면 좋아요","없어도 돼요","없어도 돼요","","상관없어요","보통이에요","3만~4만 원","5천~1만 원","오름 색감의 소품 (컵, 에코백 등), 별자리 패치·배지","이용해 볼 것 같아요","8","","30대","그 밖의 국내 지역"],["12-15-2026 17:15:15","4번 이상","친구·연인","1~2곳","새별오름, 사라오름","어디가 좋은지 고르기 어려워서","해 보고 싶어요","주변 가게 할인 쿠폰, 제주 신화 이야기를 듣는 것","결국 \u0027도장 깨기\u0027처럼 바쁘게 다닐 것 같아서, 오름을 여러 곳 다녀야 하는 것","4~5곳","보통이에요","있으면 좋아요","있으면 좋아요","꼭 필요해요","꼭 필요해요","꼭 필요해요","꼭 필요해요","있으면 좋아요","꼭 필요해요","","둘 다 있으면 좋아요","그래요","3만~4만 원","사지 않을 거예요","오름 스탬프북","이용해 볼 것 같아요","8","","40대","서울·경기·인천"],["12-15-2026 17:15:17","2~3번","혼자","3~5곳","금오름, 다랑쉬오름, 성산일출봉, 용눈이오름","유명한 곳은 사람이 너무 많아서","보통이에요","별을 모아 별자리를 완성하는 재미, 제주 신화 이야기를 듣는 것","오름을 여러 곳 다녀야 하는 것","4~5곳","아니에요","꼭 필요해요","있으면 좋아요","있으면 좋아요","있으면 좋아요","꼭 필요해요","있으면 좋아요","없어도 돼요","있으면 좋아요","","휴대폰 위치(GPS)로 자동 체크인","아니에요","2만 원 미만","5천~1만 원","엽서·포스터, 오름 스탬프북","이용해 볼 것 같아요","7","","30대","그 밖의 국내 지역"],["12-15-2026 17:15:20","2~3번","혼자","1~2곳","성산일출봉, 다랑쉬오름","어떤 오름이 있는지 몰라서, 유명한 곳은 사람이 너무 많아서","해 보고 싶어요","주변 가게 할인 쿠폰, 사람이 적은 숨은 오름을 알게 되는 것","앱을 새로 설치해야 하는 것","4~5곳","보통이에요","있으면 좋아요","없어도 돼요","꼭 필요해요","있으면 좋아요","없어도 돼요","꼭 필요해요","없어도 돼요","없어도 돼요","오름 높이와 걸리는 시간 표시","둘 다 있으면 좋아요","보통이에요","2만~3만 원","5천~1만 원","오름 색감의 소품 (컵, 에코백 등)","꼭 이용할 거예요","9","","60대 이상","서울·경기·인천"],["12-15-2026 17:15:22","4번 이상","친구·연인","1~2곳","금오름, 용눈이오름","어디가 좋은지 고르기 어려워서","보통이에요","별을 모아 별자리를 완성하는 재미, 제주 신화 이야기를 듣는 것","앱을 새로 설치해야 하는 것","4~5곳","그래요","있으면 좋아요","꼭 필요해요","꼭 필요해요","있으면 좋아요","있으면 좋아요","없어도 돼요","꼭 필요해요","꼭 필요해요","","정상 표지석의 QR 코드 찍기","아니에요","2만 원 미만","사지 않을 거예요","엽서·포스터","잘 모르겠어요","6","계절마다 새 별자리가 열리면 꼭 다시 갈 것 같아요","20대","그 밖의 국내 지역"],["12-15-2026 17:15:25","4번 이상","혼자","3~5곳","성산일출봉, 용눈이오름, 새별오름","한 번 보면 다시 갈 이유가 없어서, 어떤 오름이 있는지 몰라서","보통이에요","제주 신화 이야기를 듣는 것, 별을 모아 별자리를 완성하는 재미","휴대폰 통신이 잘 안 될까 봐, 길을 잃거나 다칠까 봐","2~3곳","보통이에요","꼭 필요해요","꼭 필요해요","꼭 필요해요","있으면 좋아요","꼭 필요해요","꼭 필요해요","꼭 필요해요","없어도 돼요","아이 눈높이에 맞춘 신화 이야기","상관없어요","보통이에요","2만~3만 원","5천~1만 원","별자리 패치·배지","이용하지 않을 것 같아요","5","외국인 친구에게 소개하고 싶어요","50대","서울·경기·인천"],["12-15-2026 17:15:27","4번 이상","아이가 있는 가족","3~5곳","용눈이오름, 성산일출봉, 다랑쉬오름, 새별오름","체력이나 안전이 걱정돼서, 어디가 좋은지 고르기 어려워서","해 보고 싶어요","주변 가게 할인 쿠폰, 별을 모아 별자리를 완성하는 재미","길을 잃거나 다칠까 봐, 오름을 여러 곳 다녀야 하는 것","2~3곳","그래요","있으면 좋아요","있으면 좋아요","꼭 필요해요","있으면 좋아요","있으면 좋아요","없어도 돼요","있으면 좋아요","꼭 필요해요","","둘 다 있으면 좋아요","그래요","5만 원 이상","5천 원 미만","별자리 패치·배지","꼭 이용할 거예요","8","외국인 친구에게 소개하고 싶어요","40대","서울·경기·인천"],["12-15-2026 17:15:29","아직 없어요 (1년 안에 갈 계획이 있어요)","친구·연인","없어요","","어떤 오름이 있는지 몰라서, 한 번 보면 다시 갈 이유가 없어서","별로 끌리지 않아요","끌리는 점이 없어요","앱을 새로 설치해야 하는 것","4~5곳","아니에요","있으면 좋아요","있으면 좋아요","없어도 돼요","꼭 필요해요","있으면 좋아요","꼭 필요해요","꼭 필요해요","있으면 좋아요","근처 맛집 추천","상관없어요","전혀 아니에요","2만 원 미만","사지 않을 거예요","사고 싶은 것이 없어요","이용하지 않을 것 같아요","6","","40대","서울·경기·인천"],["12-15-2026 17:15:31","4번 이상","혼자","1~2곳","성산일출봉, 새별오름","한 번 보면 다시 갈 이유가 없어서","보통이에요","배지와 공유 카드로 기록을 남기는 것, 별을 모아 별자리를 완성하는 재미","걱정되는 점이 없어요","2~3곳","보통이에요","꼭 필요해요","꼭 필요해요","있으면 좋아요","꼭 필요해요","없어도 돼요","없어도 돼요","없어도 돼요","있으면 좋아요","","정상 표지석의 QR 코드 찍기","보통이에요","2만~3만 원","1만~2만 원","별자리 패치·배지","이용해 볼 것 같아요","6","","20대","그 밖의 국내 지역"],["12-15-2026 17:15:34","2~3번","부모님 등 어른이 있는 가족","1~2곳","성산일출봉","체력이나 안전이 걱정돼서","매우 해 보고 싶어요","사람이 적은 숨은 오름을 알게 되는 것, 배지와 공유 카드로 기록을 남기는 것","앱을 새로 설치해야 하는 것, 오름을 여러 곳 다녀야 하는 것","4~5곳","매우 그래요","꼭 필요해요","있으면 좋아요","있으면 좋아요","없어도 돼요","꼭 필요해요","꼭 필요해요","있으면 좋아요","없어도 돼요","","정상 표지석의 QR 코드 찍기","매우 그래요","2만~3만 원","사지 않을 거예요","사고 싶은 것이 없어요","꼭 이용할 거예요","10","","20대","서울·경기·인천"],["12-15-2026 17:15:36","4번 이상","아이가 있는 가족","없어요","","체력이나 안전이 걱정돼서","해 보고 싶어요","사람이 적은 숨은 오름을 알게 되는 것, 아이와 함께 배울 수 있는 것","길을 잃거나 다칠까 봐, 오름을 여러 곳 다녀야 하는 것","4~5곳","보통이에요","꼭 필요해요","있으면 좋아요","있으면 좋아요","있으면 좋아요","있으면 좋아요","꼭 필요해요","있으면 좋아요","꼭 필요해요","","휴대폰 위치(GPS)로 자동 체크인","매우 그래요","4만~5만 원","사지 않을 거예요","사고 싶은 것이 없어요","이용해 볼 것 같아요","9","","30대","서울·경기·인천"],["12-15-2026 17:15:38","4번 이상","혼자","3~5곳","금오름, 새별오름, 사라오름","특별한 이유는 없어요","매우 해 보고 싶어요","주변 가게 할인 쿠폰, 사람이 적은 숨은 오름을 알게 되는 것","앱을 새로 설치해야 하는 것, 결국 \u0027도장 깨기\u0027처럼 바쁘게 다닐 것 같아서","2~3곳","매우 그래요","꼭 필요해요","꼭 필요해요","없어도 돼요","있으면 좋아요","꼭 필요해요","있으면 좋아요","없어도 돼요","없어도 돼요","","둘 다 있으면 좋아요","그래요","3만~4만 원","5천 원 미만","오름 스탬프북, 엽서·포스터","꼭 이용할 거예요","9","","40대","그 밖의 국내 지역"],["12-15-2026 17:15:41","1번","친구·연인","1~2곳","새별오름","유명한 곳은 사람이 너무 많아서","전혀 끌리지 않아요","배지와 공유 카드로 기록을 남기는 것, 사람이 적은 숨은 오름을 알게 되는 것","길을 잃거나 다칠까 봐","6곳 이상","전혀 아니에요","있으면 좋아요","있으면 좋아요","꼭 필요해요","있으면 좋아요","있으면 좋아요","있으면 좋아요","꼭 필요해요","있으면 좋아요","","휴대폰 위치(GPS)로 자동 체크인","아니에요","2만 원 미만","사지 않을 거예요","엽서·포스터, 오름 스탬프북","이용하지 않을 것 같아요","1","계절마다 새 별자리가 열리면 꼭 다시 갈 것 같아요","20대","그 밖의 국내 지역"],["12-15-2026 17:15:43","2~3번","부모님 등 어른이 있는 가족","없어요","","유명한 곳은 사람이 너무 많아서, 어디가 좋은지 고르기 어려워서","해 보고 싶어요","배지와 공유 카드로 기록을 남기는 것, 별을 모아 별자리를 완성하는 재미","앱을 새로 설치해야 하는 것","4~5곳","매우 그래요","꼭 필요해요","있으면 좋아요","있으면 좋아요","있으면 좋아요","꼭 필요해요","있으면 좋아요","있으면 좋아요","있으면 좋아요","","휴대폰 위치(GPS)로 자동 체크인","보통이에요","3만~4만 원","5천 원 미만","별자리 패치·배지","이용해 볼 것 같아요","8","","30대","그 밖의 국내 지역"],["12-15-2026 17:15:45","4번 이상","부모님 등 어른이 있는 가족","없어요","","어떤 오름이 있는지 몰라서, 한 번 보면 다시 갈 이유가 없어서","매우 해 보고 싶어요","사람이 적은 숨은 오름을 알게 되는 것, 배지와 공유 카드로 기록을 남기는 것","휴대폰 통신이 잘 안 될까 봐, 오름을 여러 곳 다녀야 하는 것","4~5곳","매우 그래요","있으면 좋아요","꼭 필요해요","있으면 좋아요","있으면 좋아요","꼭 필요해요","꼭 필요해요","있으면 좋아요","없어도 돼요","주차장 위치와 화장실 정보도 지도에 있으면 좋겠어요","휴대폰 위치(GPS)로 자동 체크인","매우 그래요","2만~3만 원","5천 원 미만","오름 색감의 소품 (컵, 에코백 등), 별자리 패치·배지","꼭 이용할 거예요","8","가격이 너무 비싸지 않았으면 해요","20대","그 밖의 국내 지역"],["12-15-2026 17:15:47","4번 이상","친구·연인","없어요","","유명한 곳은 사람이 너무 많아서","매우 해 보고 싶어요","아이와 함께 배울 수 있는 것, 주변 가게 할인 쿠폰","결국 \u0027도장 깨기\u0027처럼 바쁘게 다닐 것 같아서","2~3곳","그래요","꼭 필요해요","꼭 필요해요","없어도 돼요","꼭 필요해요","꼭 필요해요","꼭 필요해요","있으면 좋아요","없어도 돼요","","휴대폰 위치(GPS)로 자동 체크인","그래요","2만~3만 원","5천~1만 원","오름 색감의 소품 (컵, 에코백 등), 별자리 패치·배지","꼭 이용할 거예요","9","","50대","서울·경기·인천"],["12-15-2026 17:15:49","2~3번","친구·연인","1~2곳","용눈이오름","어디가 좋은지 고르기 어려워서, 체력이나 안전이 걱정돼서","보통이에요","제주 신화 이야기를 듣는 것, 사람이 적은 숨은 오름을 알게 되는 것","오름을 여러 곳 다녀야 하는 것","2~3곳","보통이에요","꼭 필요해요","꼭 필요해요","꼭 필요해요","꼭 필요해요","있으면 좋아요","없어도 돼요","있으면 좋아요","있으면 좋아요","","휴대폰 위치(GPS)로 자동 체크인","그래요","2만 원 미만","5천~1만 원","엽서·포스터","잘 모르겠어요","7","","10대","서울·경기·인천"],["12-15-2026 17:15:52","2~3번","아이가 있는 가족","없어요","","어떤 오름이 있는지 몰라서, 한 번 보면 다시 갈 이유가 없어서","해 보고 싶어요","배지와 공유 카드로 기록을 남기는 것, 아이와 함께 배울 수 있는 것","앱을 새로 설치해야 하는 것","2~3곳","매우 그래요","꼭 필요해요","꼭 필요해요","없어도 돼요","있으면 좋아요","없어도 돼요","꼭 필요해요","있으면 좋아요","꼭 필요해요","","휴대폰 위치(GPS)로 자동 체크인","보통이에요","3만~4만 원","5천~1만 원","사고 싶은 것이 없어요","이용해 볼 것 같아요","8","","30대","그 밖의 국내 지역"]];
+const H = RAW[0], R = RAW.slice(1), N = R.length;
+const col = q => H.findIndex(h => h.startsWith(q + '.') || h.startsWith(q + ' '));
+const gcol = f => H.findIndex(h => h.startsWith('Q11.') && h.includes('[' + f));
+const splitM = v => v ? v.split(/, (?![^()]*\))/) : [];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc = (a, b) => b ? a / b * 100 : 0;
+const p0 = (a, b) => Math.round(pc(a, b)) + '%';
+const cnt = (q, ch, multi) => { const i = col(q); return R.filter(r => multi ? splitM(r[i]).includes(ch) : r[i] === ch).length; };
+const items = (q, chs, multi) => chs.map(c => ({ c, n: cnt(q, c, multi) }));
+
+document.getElementById('pdfbtn').addEventListener('click', () => window.print());
+const tip = document.getElementById('tip');
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest('[data-tip]');
+  if (!t) { tip.style.opacity = 0; return; }
+  tip.textContent = t.dataset.tip; tip.style.opacity = 1;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
+  tip.style.top = (e.clientY + 14) + 'px';
+});
+
+function card(g, title, sub, body, text, wide) {
+  document.getElementById(g).insertAdjacentHTML('beforeend',
+    `<section class="card${wide ? ' wide' : ''}"><h3>${esc(title)}</h3><p class="sub">${esc(sub)}</p><div class="chart">${body}</div><p class="analysis">${text}</p></section>`);
+}
+function bars(its, base, sort) {
+  const a = sort ? [...its].sort((x, y) => y.n - x.n) : its;
+  const max = Math.max(1, ...a.map(x => x.n));
+  return a.map(x => `<div class="row" data-tip="${esc(x.c)} · ${x.n}명 · ${p0(x.n, base)}"><div class="nm">${esc(x.c)}</div><div class="tr"><div class="fl" style="width:${x.n / max * 100}%"></div></div><div class="v">${x.n}명 <small>${p0(x.n, base)}</small></div></div>`).join('');
+}
+function donut(its) {
+  const cs = ['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)'];
+  const tot = its.reduce((a, x) => a + x.n, 0), r = 60, C = 2 * Math.PI * r;
+  let off = 0;
+  const segs = its.map((x, i) => {
+    const len = x.n / tot * C; const s = `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${cs[i]}" stroke-width="26" stroke-dasharray="${Math.max(len - 2, 0)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 75 75)" data-tip="${esc(x.c)} · ${x.n}명 · ${p0(x.n, tot)}"></circle>`;
+    off += len; return s;
+  }).join('');
+  const lg = its.map((x, i) => `<div data-tip="${esc(x.c)} · ${x.n}명 · ${p0(x.n, tot)}"><i style="background:${cs[i]}"></i><span>${esc(x.c)}</span><em>${x.n}명 · ${p0(x.n, tot)}</em></div>`).join('');
+  return `<div class="donut"><svg viewBox="0 0 150 150" role="img" aria-label="원형 그래프">${segs}<text x="75" y="80" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${tot}명</text></svg><div class="lg">${lg}</div></div>`;
+}
+function likert(its, colors) {
+  const tot = its.reduce((a, x) => a + x.n, 0);
+  const st = its.map((x, i) => x.n ? `<span style="width:${pc(x.n, tot)}%;background:${colors[i]}" data-tip="${esc(x.c)} · ${x.n}명 · ${p0(x.n, tot)}">${pc(x.n, tot) >= 9 ? p0(x.n, tot) : ''}</span>` : '').join('');
+  const keys = its.map((x, i) => `<span><i style="background:${colors[i]}"></i>${esc(x.c)} ${x.n}명</span>`).join('');
+  return `<div class="stk">${st}</div><div class="keys">${keys}</div>`;
+}
+function columns(its, base, colorOf) {
+  const max = Math.max(1, ...its.map(x => x.n));
+  const cs = its.map((x, i) => `<div class="col" data-tip="${esc(x.c)} · ${x.n}명 · ${p0(x.n, base)}"><b>${x.n}</b><i style="height:${x.n / max * 140}px${colorOf ? ';background:' + colorOf(x, i) : ''}"></i></div>`).join('');
+  const xl = its.map(x => `<span>${esc(x.lab || x.c)}</span>`).join('');
+  return `<div class="cols">${cs}</div><div class="xl">${xl}</div>`;
+}
+const POS5 = ['var(--pos2)','var(--pos1)','var(--neu)','var(--neg1)','var(--neg2)'];
+
+// ---------- tiles ----------
+const sum = (q, chs) => chs.reduce((a, c) => a + cnt(q, c), 0);
+const sc = R.map(r => Number(r[col('Q19')]));
+const avg = sc.reduce((a, b) => a + b, 0) / N;
+const nps = Math.round(pc(sc.filter(x => x >= 9).length - sc.filter(x => x <= 6).length, N));
+document.getElementById('tiles').innerHTML = [
+  [N + '명', '총 응답'],
+  [p0(sum('Q6', ['매우 해 보고 싶어요','해 보고 싶어요']), N), '콘셉트 호감 (Q6)'],
+  [p0(sum('Q18', ['꼭 이용할 거예요','이용해 볼 것 같아요']), N), '이용 의향 (Q18)'],
+  [avg.toFixed(1) + '점 · NPS ' + (nps > 0 ? '+' : '') + nps, '추천 점수 (Q19)'],
+].map(t => `<div class="tile"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
+const ts = R.map(r => r[0]).filter(Boolean);
+document.getElementById('meta').textContent = `docs/설문결과.xlsx · 응답 ${N}건 · 응답 시각 ${ts[0]} ~ ${ts[ts.length - 1]}`;
+
+// ---------- 1. 여행 경험 ----------
+card('g1', 'Q1. 제주를 몇 번 여행해 보셨나요?', '한 개 선택 · 막대', bars(items('Q1', ['아직 없어요 (1년 안에 갈 계획이 있어요)','1번','2~3번','4번 이상','제주에 살고 있어요 (한 달 살기 포함)']), N),
+  '제주를 2번 이상 찾은 사람이 34명(68%)으로, 기획서의 주 타깃인 재방문 여행자가 대부분이에요. 아직 가 보지 않은 사람과 제주에 사는 사람은 각각 4명(8%)뿐이에요.');
+card('g1', 'Q2. 주로 누구와 제주를 여행하시나요?', '한 개 선택 · 원형', donut(items('Q2', ['친구·연인','혼자','아이가 있는 가족','부모님 등 어른이 있는 가족','회사·학교 등 단체'])),
+  '친구·연인과 함께 여행하는 사람이 38%로 가장 많아요. 아이가 있는 가족도 20%여서, 짧고 쉬운 가족용 코스(아기별 별자리)를 둘 이유가 충분해요.');
+card('g1', 'Q3. 제주에서 오름에 올라 보신 적이 있나요?', '한 개 선택 · 원형', donut(items('Q3', ['없어요','1~2곳','3~5곳','6곳 이상'])),
+  '오름에 올라 본 사람은 72%지만, 대부분이 1~2곳(46%)에 그쳐요. 6곳 이상 오른 사람은 1명뿐이라, 여러 오름을 잇는 \'별자리 모으기\'는 대부분에게 새로운 경험이 될 거예요.');
+const climbed = R.filter(r => r[col('Q4')]).length;
+card('g1', 'Q4. 올라 본 오름', `여러 개 선택 · 막대 · 오름에 올라 본 ${climbed}명 기준`, bars(items('Q4', ['성산일출봉','새별오름','금오름','다랑쉬오름','용눈이오름','사라오름'], true), climbed, true),
+  '오름에 올라 본 36명 중 절반 이상이 새별오름(56%)과 성산일출봉(53%)에 가 봤어요. 기획서가 짚은 \'유명 오름 쏠림\'이 응답에서도 그대로 보여요.');
+card('g1', 'Q5. 오름에 가지 않았거나 더 가지 않은 이유', '최대 2개 선택 · 막대', bars(items('Q5', ['어떤 오름이 있는지 몰라서','어디가 좋은지 고르기 어려워서','유명한 곳은 사람이 너무 많아서','체력이나 안전이 걱정돼서','한 번 보면 다시 갈 이유가 없어서','특별한 이유는 없어요'], true), N, true),
+  '가장 큰 이유는 \'어떤 오름이 있는지 몰라서\'(44%)예요. \'어디가 좋은지 고르기 어려워서\'(28%)까지 정보 부족이 상위에 있어, 오름을 지도로 보여 주고 골라 주는 기능이 핵심이에요. \'다시 갈 이유가 없어서\'(24%)는 별자리 수집으로 풀 수 있는 문제예요.', true);
+
+// ---------- 2. 콘셉트 ----------
+card('g2', 'Q6. 콘셉트 설명을 듣고 드는 느낌', '한 개 선택 · 100% 누적 막대', likert(items('Q6', ['매우 해 보고 싶어요','해 보고 싶어요','보통이에요','별로 끌리지 않아요','전혀 끌리지 않아요']), POS5),
+  '응답자 60%(매우 20% + 해 보고 싶어요 40%)가 해 보고 싶다고 답했어요. 끌리지 않는다는 사람도 22% 있어서, 이들이 무엇을 걱정하는지(Q8)를 함께 봐야 해요.');
+card('g2', 'Q10. 다른 별자리를 채우러 다시 올 마음', '한 개 선택 · 100% 누적 막대', likert(items('Q10', ['매우 그래요','그래요','보통이에요','아니에요','전혀 아니에요']), POS5),
+  '다시 올 마음이 있다는 응답이 54%예요. 다만 26%는 다시 오지 않겠다고 해서, 시즌 한정 별자리처럼 재방문할 이유를 더 만들어야 해요.');
+card('g2', 'Q7. 가장 끌리는 점', '최대 2개 선택 · 막대', bars(items('Q7', ['별을 모아 별자리를 완성하는 재미','제주 신화 이야기를 듣는 것','사람이 적은 숨은 오름을 알게 되는 것','배지와 공유 카드로 기록을 남기는 것','주변 가게 할인 쿠폰','아이와 함께 배울 수 있는 것','끌리는 점이 없어요'], true), N, true),
+  '\'사람이 적은 숨은 오름을 알게 되는 것\'(50%)이 가장 끌리는 점이에요. 별자리 완성 재미(38%)와 신화 이야기(36%)도 높아서 수집과 이야기 모두 핵심 가치예요. 할인 쿠폰(18%)은 상대적으로 약해요.');
+card('g2', 'Q8. 걱정되거나 불편할 것 같은 점', '최대 2개 선택 · 막대', bars(items('Q8', ['앱을 새로 설치해야 하는 것','오름을 여러 곳 다녀야 하는 것','길을 잃거나 다칠까 봐','휴대폰 통신이 잘 안 될까 봐',"결국 '도장 깨기'처럼 바쁘게 다닐 것 같아서",'걱정되는 점이 없어요'], true), N, true),
+  '\'오름을 여러 곳 다녀야 하는 것\'(36%)과 \'길을 잃거나 다칠까 봐\'(34%)가 가장 큰 걱정이에요. 별자리 하나에 담는 오름 수를 늘리지 말고, 탐방로 안내와 안전 정보를 앞에 내세우는 것이 좋아요.');
+card('g2', 'Q9. 별자리 하나에 알맞은 오름 수', '한 개 선택 · 원형', donut(items('Q9', ['2~3곳','4~5곳','6곳 이상'])),
+  '4~5곳(44%)과 2~3곳(42%)이 거의 같아요. 6곳 이상은 14%뿐이라, 별자리 하나에 오름 3~5곳이 알맞아 보여요.', true);
+
+// ---------- 3. 기능 ----------
+{
+  const feats = ['밤하늘 지도','혼잡도 알림','신화 오디오 가이드','지형·생태 해설','탐방로 이탈 알림','통신이 안 돼도 쓰는 오프라인 모드','완성 공유 카드','가족용 쉬운 코스'];
+  const ans = ['꼭 필요해요','있으면 좋아요','없어도 돼요'], cs = ['var(--q1)','var(--q2)','var(--q3)'];
+  const d = feats.map(f => { const i = gcol(f); return { f, v: ans.map(a => R.filter(r => r[i] === a).length) }; }).sort((a, b) => b.v[0] - a.v[0]);
+  const keys = ans.map((a, j) => `<span><i style="background:${cs[j]}"></i>${a}</span>`).join('');
+  const rows = d.map(x => `<div class="srow" data-tip="${esc(x.f)} · 꼭 ${x.v[0]} / 있으면 ${x.v[1]} / 없어도 ${x.v[2]}"><div class="nm">${esc(x.f)}</div><div class="stk">${x.v.map((n, j) => n ? `<span style="width:${pc(n, N)}%;background:${cs[j]}"></span>` : '').join('')}</div><div class="v">${p0(x.v[0], N)}</div></div>`).join('');
+  card('g3', 'Q11. 기능별 필요도', "표 형식 · 100% 누적 막대 · '꼭 필요해요' 비율이 높은 순, 오른쪽 숫자가 그 비율", `<div class="keys">${keys}</div>${rows}`,
+    '밤하늘 지도(56%)가 가장 \'꼭 필요한\' 기능이고, 혼잡도 알림과 오프라인 모드(각 46%)가 뒤를 이어요. 신화 오디오 가이드는 \'있으면 좋아요\'(54%)가 많아 필수보다는 즐길 거리로 받아들여져요. 완성 공유 카드는 \'없어도 돼요\'가 30%라 출시 우선순위를 낮춰도 돼요.', true);
+}
+card('g3', "Q13. '별 켜기'(체크인) 방법", '한 개 선택 · 원형', donut(items('Q13', ['휴대폰 위치(GPS)로 자동 체크인','둘 다 있으면 좋아요','정상 표지석의 QR 코드 찍기','상관없어요'])),
+  'GPS 자동 체크인을 원하는 사람이 38%로 가장 많아요. \'둘 다\'(32%)까지 더하면 70%가 GPS를 원하므로, GPS를 기본으로 하고 QR은 통신이 약한 곳의 보조 수단으로 두면 좋아요.', true);
+
+// ---------- 4. 가격 ----------
+card('g4', 'Q14. 야간 별 관측 프로그램 참여 의향', '한 개 선택 · 100% 누적 막대', likert(items('Q14', ['매우 그래요','그래요','보통이에요','아니에요','전혀 아니에요']), POS5),
+  '응답자 52%(매우 18% + 그래요 34%)가 야간 별 관측에 참여하고 싶다고 했어요. 유료 프로그램 수요는 있지만, 낼 수 있는 금액(Q15)과 함께 봐야 해요.', true);
+{
+  const its = items('Q15', ['2만 원 미만','2만~3만 원','3만~4만 원','4만~5만 원','5만 원 이상','돈을 내고는 참여하지 않을 거예요']);
+  its[5].lab = '참여 안 함';
+  card('g4', 'Q15. 별 관측에 낼 수 있는 금액 (1인)', '한 개 선택 · 세로 막대 · 회색은 참여하지 않겠다는 응답', columns(its, N, (x, i) => i === 5 ? 'var(--neu)' : 'var(--bar)'),
+    '2만 원 미만(28%)과 2만~3만 원(26%)이 가장 많아요. 3만 원 이상을 고른 사람은 30%뿐이라, 기획서의 가안 35,000원보다 2만~3만 원대 가격이나 할인 묶음을 검토해 볼 만해요.');
+}
+{
+  const its = items('Q16', ['5천 원 미만','5천~1만 원','1만~2만 원','2만 원 이상','사지 않을 거예요']);
+  its[4].lab = '사지 않음';
+  card('g4', 'Q16. 프리미엄 패스 알맞은 가격 (1년)', '한 개 선택 · 세로 막대 · 회색은 사지 않겠다는 응답', columns(its, N, (x, i) => i === 4 ? 'var(--neu)' : 'var(--bar)'),
+    '\'사지 않겠다\'가 40%로 가장 많아요. 가안 9,900원이 들어가는 5천~1만 원 구간은 32%여서, 무료 기능만으로 충분하다고 느끼는 사람이 많아 보여요.');
+}
+card('g4', 'Q17. 사고 싶은 기념품', '여러 개 선택 · 막대', bars(items('Q17', ['오름 스탬프북','별자리 패치·배지','엽서·포스터','오름 색감의 소품 (컵, 에코백 등)','사고 싶은 것이 없어요'], true), N, true),
+  '별자리 패치·배지(44%)가 가장 인기 있는 기념품이에요. 사고 싶은 것이 없다는 사람도 24%라서, 굿즈는 패치·배지처럼 작고 값싼 것부터 시작하는 편이 안전해요.', true);
+
+// ---------- 5. 이용 의향 ----------
+card('g5', 'Q18. 출시되면 이용할 마음', '한 개 선택 · 100% 누적 막대', likert(items('Q18', ['꼭 이용할 거예요','이용해 볼 것 같아요','잘 모르겠어요','이용하지 않을 것 같아요']), ['var(--pos2)','var(--pos1)','var(--neu)','var(--neg2)']),
+  '출시되면 이용하겠다는 응답이 62%(꼭 30% + 해 볼 것 같아요 32%)예요. \'잘 모르겠다\'는 20%는 무료 첫 별자리나 체험 후기로 설득할 수 있는 사람들이에요.');
+{
+  const its = Array.from({ length: 11 }, (_, s) => ({ c: s + '점', lab: String(s), n: sc.filter(x => x === s).length, s }));
+  const colorOf = x => x.s >= 9 ? 'var(--pos2)' : x.s >= 7 ? 'var(--neu)' : 'var(--neg2)';
+  const keys = `<div class="keys"><span><i style="background:var(--neg2)"></i>비추천 0~6점 ${sc.filter(x => x <= 6).length}명</span><span><i style="background:var(--neu)"></i>중립 7~8점 ${sc.filter(x => x === 7 || x === 8).length}명</span><span><i style="background:var(--pos2)"></i>추천 9~10점 ${sc.filter(x => x >= 9).length}명</span></div>`;
+  card('g5', 'Q19. 친구나 가족에게 추천할 마음 (0~10점)', `점수 분포 · 세로 막대 · 평균 ${avg.toFixed(1)}점, NPS ${nps}`, keys + columns(its, N, colorOf),
+    '평균은 7.0점이지만, 추천(9~10점) 26%보다 비추천(0~6점) 30%가 조금 많아 NPS는 -4예요. 7~8점 중립층(44%)이 가장 두꺼워서, 이들을 추천하는 사람으로 바꾸는 것이 과제예요.');
+}
+
+// ---------- 대표 응답자 그룹 ----------
+{
+  const PCOL = ['var(--s1)','var(--s2)','var(--s3)','var(--s4)'];
+  const q2i = col('Q2');
+  const P = [
+    { name: '숨은 오름을 찾는 친구·연인', tag: '친구·연인', f: r => r[q2i] === '친구·연인',
+      sum: '유명 오름의 인파를 피해 덜 알려진 오름과 신화 이야기를 찾는 그룹이에요.' },
+    { name: '안전이 먼저인 가족', tag: '아이가 있는 가족 + 부모님 등 어른이 있는 가족', f: r => r[q2i] === '아이가 있는 가족' || r[q2i] === '부모님 등 어른이 있는 가족',
+      sum: '반응은 가장 좋지만, 아이·어른과 함께라서 길과 체력, 안전을 먼저 따지는 그룹이에요.' },
+    { name: '별자리를 모으는 나 홀로 탐방가', tag: '혼자', f: r => r[q2i] === '혼자',
+      sum: '오름을 가장 많이 다녀 봤고, 한산한 오름을 골라 별자리 완성 자체를 즐기는 그룹이에요.' },
+    { name: '함께 움직이는 단체', tag: '회사·학교 등 단체', f: r => r[q2i] === '회사·학교 등 단체',
+      sum: '20대·수도권이 많고 제주를 여러 번 와 본 그룹이에요. 인원이 적어 참고용이에요.' },
+  ];
+  const FEATS = ['밤하늘 지도','혼잡도 알림','신화 오디오 가이드','지형·생태 해설','탐방로 이탈 알림','통신이 안 돼도 쓰는 오프라인 모드','완성 공유 카드','가족용 쉬운 코스'];
+  const fmt = (xs, n) => xs.map(x => `${esc(x.c)} <small>${p0(x.n, n)}</small>`).join(', ');
+  const tally = (G, q, multi) => { const m = new Map(); G.forEach(r => (multi ? splitM(r[col(q)]) : [r[col(q)]]).forEach(v => { if (v) m.set(v, (m.get(v) || 0) + 1); })); return [...m].map(([c, n]) => ({ c, n })); };
+  const short = s => s.replace(/ \(.*\)$/, '');
+  const stats = P.map(p => {
+    const G = R.filter(p.f), n = G.length;
+    const ages = tally(G, 'Q21'), a2030 = G.filter(r => r[col('Q21')] === '20대' || r[col('Q21')] === '30대').length;
+    const rep = G.filter(r => r[col('Q1')] === '2~3번' || r[col('Q1')] === '4번 이상').length;
+    const ore = tally(G, 'Q3').map(x => ({ c: x.c === '없어요' ? '오름 경험 없음' : '오름 ' + x.c, n: x.n }));
+    const worry = tally(G, 'Q8', true).filter(x => x.c !== '걱정되는 점이 없어요');
+    const reason = tally(G, 'Q5', true).filter(x => x.c !== '특별한 이유는 없어요');
+    const must = FEATS.map(f => { const i = gcol(f); return { c: f, n: G.filter(r => r[i] === '꼭 필요해요').length }; });
+    const attr = tally(G, 'Q7', true).filter(x => x.c !== '끌리는 점이 없어요');
+    return { p, n, ages, a2030, rep, ore, worry, reason, must, attr };
+  });
+  const cnt2 = (xs, k) => { const s = [...xs].sort((a, b) => b.n - a.n); if (!s.length) return [{ c: '없음', n: 0 }]; const cut = (s[k - 1] || s[s.length - 1]).n; return s.filter(x => x.n >= cut); };
+  document.getElementById('pershare').innerHTML = stats.map((s, i) => `<span style="width:${pc(s.n, N)}%;background:${PCOL[i]}" data-tip="${esc(s.p.name)} · ${s.n}명 · ${p0(s.n, N)}">${pc(s.n, N) >= 15 ? p0(s.n, N) : ''}</span>`).join('');
+  document.getElementById('pershare').insertAdjacentHTML('afterend', `<div class="keys" style="font-size:13px">${stats.map((s, i) => `<span><i style="background:${PCOL[i]}"></i>${esc(s.p.name)} ${s.n}명 · ${p0(s.n, N)}</span>`).join('')}</div>`);
+  document.getElementById('gper').innerHTML = stats.map((s, i) => `<section class="card per">
+    <div class="ph"><div><h3><span class="dot" style="background:${PCOL[i]}"></span>${esc(s.p.name)}</h3><div class="tag">동행: ${esc(s.p.tag)}${s.n < 10 ? ' · 적은 수' : ''}</div></div><div class="big">${p0(s.n, N)}<small>${s.n}명 / ${N}명</small></div></div>
+    <dl>
+      <dt>한 줄 요약</dt><dd>${esc(s.p.sum)}</dd>
+      <dt>연령</dt><dd>${fmt(cnt2(s.ages, 2), s.n)} <small>· 20~30대 ${p0(s.a2030, s.n)}</small></dd>
+      <dt>여행 경험</dt><dd>제주 2번 이상 <small>${p0(s.rep, s.n)}</small> · ${fmt(cnt2(s.ore, 1), s.n)}</dd>
+      <dt>이동 수단</dt><dd class="na">설문에 문항 없음</dd>
+      <dt>가장 큰 불편</dt><dd><b>${fmt(cnt2(s.worry, 1), s.n)}</b><br><small>오름에 안 가는 이유: </small>${fmt(cnt2(s.reason, 1), s.n)}</dd>
+      <dt>가장 원하는 기능</dt><dd><b>${fmt(cnt2(s.must, 1), s.n)}</b> <small>('꼭 필요해요')</small><br><small>가장 끌리는 점: </small>${fmt(cnt2(s.attr, 1).map(x => ({ c: short(x.c), n: x.n })), s.n)}</dd>
+    </dl></section>`).join('');
+}
+
+// ---------- 6. 여행자 유형별 비교 ----------
+{
+  const SEGCOL = ['var(--s1)','var(--s2)','var(--s3)','var(--s4)'];
+  const q1 = r => r[col('Q1')], q2 = r => r[col('Q2')];
+  const SEGS = {
+    q2: {
+      groups: [
+        { k: '친구·연인', f: r => q2(r) === '친구·연인' },
+        { k: '가족', f: r => q2(r) === '아이가 있는 가족' || q2(r) === '부모님 등 어른이 있는 가족' },
+        { k: '혼자', f: r => q2(r) === '혼자' },
+        { k: '단체', f: r => q2(r) === '회사·학교 등 단체' },
+      ],
+      note: "Q2(주로 누구와 여행하나요)로 나눴어요. '가족'은 아이가 있는 가족과 부모님 등 어른이 있는 가족을 합친 거예요.",
+      t: [
+        '가족 여행객은 콘셉트 호감 81%, 재방문 의향 69%, 이용 의향 88%로 가장 높아요. 친구·연인은 응답자가 가장 많지만(19명) 호감·재방문·이용 의향이 모두 47%로 전체보다 낮아요. 별 관측에 3만 원 이상 낼 사람도 가족(56%)에 몰려 있어서, 유료 프로그램은 가족을 먼저 겨냥하는 편이 좋아요.',
+        '가족의 추천 점수가 평균 7.6점, NPS +19로 가장 높고, 친구·연인은 6.5점, NPS -21로 가장 낮아요. 단체는 5명뿐이라 참고만 하세요.',
+        "가족은 숨은 오름(50%), 별자리 완성 재미(44%), 배지·공유 카드(38%)에 끌렸고, 친구·연인은 숨은 오름(53%)과 신화 이야기(47%)에 끌렸어요. 가족에게는 '모으는 재미'를, 친구·연인에게는 '이야기'를 앞세워 홍보할 수 있어요.",
+        "가족의 63%가 '길을 잃거나 다칠까 봐'를 걱정해, 다른 유형(20% 안팎)보다 훨씬 높아요. 친구·연인은 '여러 곳을 다녀야 하는 것'(42%)과 '도장 깨기'(32%)를 걱정해요. 가족에게는 안전 안내를, 친구·연인에게는 여유 있는 코스를 보여 주면 좋아요.",
+      ],
+    },
+    q1: {
+      groups: [
+        { k: '재방문', f: r => q1(r) === '2~3번' || q1(r) === '4번 이상' },
+        { k: '첫 방문·예정', f: r => q1(r) === '1번' || q1(r).startsWith('아직 없어요') },
+        { k: '제주 거주', f: r => q1(r).startsWith('제주에 살고 있어요') },
+      ],
+      note: "Q1(제주 여행 횟수)로 나눴어요. '재방문'은 2번 이상, '첫 방문·예정'은 1번 또는 아직 없는 사람, '제주 거주'는 한 달 살기를 포함해 제주에 사는 사람이에요.",
+      t: [
+        '재방문 여행자(34명)는 다섯 지표 모두 전체 평균과 거의 같아요. 첫 방문·예정(12명)은 이용 의향이 75%로 가장 높지만 별 관측 참여 의향은 42%로 낮아요. 제주 거주자는 4명뿐이라 비율 차이를 크게 해석하면 안 돼요.',
+        '재방문 여행자는 평균 7.0점, NPS -6으로 전체와 거의 같고, 첫 방문·예정은 6.8점, NPS 0이에요. 세 유형 모두 9~10점을 준 사람이 25% 안팎이라, 추천하고 싶게 만드는 장치가 더 필요해요.',
+        '재방문 여행자는 숨은 오름(47%)과 별자리 완성 재미(38%)에 가장 끌렸어요. 첫 방문·예정은 신화 이야기와 숨은 오름(각 50%)이 함께 1위예요. 처음 오는 사람에게는 제주 신화를 소개하는 입문 콘텐츠가 잘 맞을 수 있어요.',
+        "재방문 여행자는 '여러 곳을 다녀야 하는 것'(41%)을, 첫 방문·예정은 '길을 잃거나 다칠까 봐'(50%)를 가장 걱정해요. 제주를 잘 모르는 사람일수록 길 안내와 안전 정보가 중요해요.",
+      ],
+    },
+  };
+  const METRICS = [
+    { t: '콘셉트 호감', s: "Q6 '해 보고 싶어요' 이상", q: 'Q6', ok: ['매우 해 보고 싶어요','해 보고 싶어요'] },
+    { t: '재방문 의향', s: "Q10 '그래요' 이상", q: 'Q10', ok: ['매우 그래요','그래요'] },
+    { t: '이용 의향', s: "Q18 '이용해 볼 것 같아요' 이상", q: 'Q18', ok: ['꼭 이용할 거예요','이용해 볼 것 같아요'] },
+    { t: '별 관측 참여 의향', s: "Q14 '그래요' 이상", q: 'Q14', ok: ['매우 그래요','그래요'] },
+    { t: '별 관측에 3만 원 이상', s: 'Q15 3만 원 이상 구간', q: 'Q15', ok: ['3만~4만 원','4만~5만 원','5만 원 이상'] },
+  ];
+  const ATTR = ['사람이 적은 숨은 오름을 알게 되는 것','별을 모아 별자리를 완성하는 재미','제주 신화 이야기를 듣는 것','배지와 공유 카드로 기록을 남기는 것','주변 가게 할인 쿠폰','아이와 함께 배울 수 있는 것','끌리는 점이 없어요'];
+  const WORRY = ['오름을 여러 곳 다녀야 하는 것','길을 잃거나 다칠까 봐',"결국 '도장 깨기'처럼 바쁘게 다닐 것 같아서",'앱을 새로 설치해야 하는 것','휴대폰 통신이 잘 안 될까 봐','걱정되는 점이 없어요'];
+  const small = n => n < 10 ? ' · 적은 수' : '';
+
+  function heat(gs, q, chs) {
+    const head = `<tr><th></th>${gs.map((g, i) => `<th class="c"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${SEGCOL[i]};margin-right:4px"></i>${esc(g.k)}</th>`).join('')}</tr>`;
+    const body = chs.map(c => `<tr><td class="l">${esc(c)}</td>${gs.map(g => {
+      const k = g.rows.filter(r => splitM(r[col(q)]).includes(c)).length, p = pc(k, g.rows.length);
+      const fg = p >= 45 ? '#fff' : 'var(--ink)';
+      return `<td style="background:color-mix(in srgb, var(--s1) ${Math.round(p * 0.9)}%, var(--surface));color:${fg}" data-tip="${esc(g.k)} · ${esc(c)} · ${k}/${g.rows.length}명 · ${p0(k, g.rows.length)}">${p0(k, g.rows.length)}</td>`;
+    }).join('')}</tr>`).join('');
+    return `<div class="scroll"><table class="heat">${head}${body}</table></div>`;
+  }
+
+  function render(key) {
+    const S = SEGS[key];
+    const gs = S.groups.map(g => ({ ...g, rows: R.filter(g.f) }));
+    document.getElementById('segnote').textContent = S.note + ' 점선은 전체 평균이고, 10명이 안 되는 유형에는 \'적은 수\'라고 표시했어요. 숫자가 적으면 한두 명만 달라도 비율이 크게 바뀌어요.';
+    const keys = `<div class="segkeys">${gs.map((g, i) => `<span><i style="background:${SEGCOL[i]}"></i>${esc(g.k)} ${g.rows.length}명${small(g.rows.length)}</span>`).join('')}</div>`;
+    const el = document.getElementById('gseg'); el.innerHTML = '';
+    const g = 'gseg';
+    // A. 지표 비교
+    const groupsHtml = METRICS.map(m => {
+      const all = pc(R.filter(r => m.ok.includes(r[col(m.q)])).length, N);
+      return `<div class="mgroup"><div class="mt">${esc(m.t)}<span>${esc(m.s)} · 전체 ${Math.round(all)}%</span></div>${gs.map((x, i) => {
+        const k = x.rows.filter(r => m.ok.includes(r[col(m.q)])).length, p = pc(k, x.rows.length);
+        return `<div class="sb" data-tip="${esc(x.k)} · ${esc(m.t)} · ${k}/${x.rows.length}명 · ${p0(k, x.rows.length)}"><div class="nm">${esc(x.k)}</div><div class="tr"><div class="fl" style="width:${p}%;background:${SEGCOL[i]}"></div><div class="avgln" style="left:${all}%"></div></div><div class="v">${p0(k, x.rows.length)} <small style="color:var(--ink2)">${k}/${x.rows.length}명</small></div></div>`;
+      }).join('')}</div>`;
+    }).join('');
+    card(g, '유형별 핵심 지표 비교', '막대 길이 = 그 유형 안에서의 비율 (0~100%) · 점선 = 전체 평균', keys + groupsHtml, S.t[0], true);
+    // B. 추천 점수
+    const allAvg = avg;
+    const rec = gs.map((x, i) => {
+      const s = x.rows.map(r => Number(r[col('Q19')])), n = s.length;
+      const a = s.reduce((p, c) => p + c, 0) / n, pr = s.filter(v => v >= 9).length, de = s.filter(v => v <= 6).length;
+      const np = Math.round(pc(pr - de, n));
+      return `<div class="sb" data-tip="${esc(x.k)} · 평균 ${a.toFixed(1)}점 · 추천 ${pr}명 · 비추천 ${de}명 · ${n}명"><div class="nm">${esc(x.k)}</div><div class="tr"><div class="fl" style="width:${a * 10}%;background:${SEGCOL[i]}"></div><div class="avgln" style="left:${allAvg * 10}%"></div></div><div class="v">${a.toFixed(1)}점 <small style="color:var(--ink2)">NPS ${np > 0 ? '+' : ''}${np}</small></div></div>`;
+    }).join('');
+    card(g, '유형별 추천 점수 (Q19)', `막대 = 평균 점수 (0~10점) · 점선 = 전체 평균 ${allAvg.toFixed(1)}점`, keys + `<div class="mgroup">${rec}</div>`, S.t[1]);
+    // C, D. 끌리는 점 / 걱정
+    card(g, '유형별 끌리는 점 (Q7)', '각 유형 안에서 고른 비율 · 진할수록 높음', heat(gs, 'Q7', ATTR), S.t[2]);
+    card(g, '유형별 걱정되는 점 (Q8)', '각 유형 안에서 고른 비율 · 진할수록 높음', heat(gs, 'Q8', WORRY), S.t[3], true);
+    for (const b of document.querySelectorAll('.segtabs button')) b.setAttribute('aria-selected', String(b.id === 'tab-' + key));
+  }
+  document.getElementById('tab-q2').addEventListener('click', () => render('q2'));
+  document.getElementById('tab-q1').addEventListener('click', () => render('q1'));
+  render('q2');
+}
+
+// ---------- 6. 주관식 ----------
+function themes(q, groups) {
+  const i = col(q); const ans = R.map(r => r[i]).filter(Boolean);
+  const used = new Set();
+  const out = groups.map(g => {
+    const hit = ans.filter(a => g.m.some(k => a.includes(k)));
+    hit.forEach(a => used.add(a));
+    const m = new Map(); hit.forEach(a => m.set(a, (m.get(a) || 0) + 1));
+    return { t: g.t, n: hit.length, list: [...m.entries()].sort((a, b) => b[1] - a[1]) };
+  });
+  const rest = ans.filter(a => !groups.some(g => g.m.some(k => a.includes(k))));
+  if (rest.length) { const m = new Map(); rest.forEach(a => m.set(a, (m.get(a) || 0) + 1)); out.push({ t: '기타', n: rest.length, list: [...m.entries()] }); }
+  out.sort((a, b) => b.n - a.n);
+  const max = Math.max(1, ...out.map(x => x.n));
+  return { total: ans.length, html: `<div class="themes">${out.filter(x => x.n).map(x => `<div class="theme"><div class="hd"><b>${esc(x.t)}</b><em>${x.n}명 · ${p0(x.n, ans.length)}</em></div><div class="tr"><div class="fl" style="width:${x.n / max * 100}%"></div></div><ul>${x.list.map(([a, n]) => `<li>${esc(a)} <span>(${n}명)</span></li>`).join('')}</ul></div>`).join('')}</div>` };
+}
+{
+  const t = themes('Q12', [
+    { t: '주변·상황 맞춤 추천 (맛집, 날씨)', m: ['맛집', '날씨'] },
+    { t: '탐방 정보 (높이·소요 시간, 주차장·화장실)', m: ['오름 높이', '주차장', '화장실'] },
+    { t: '아이·가족용 콘텐츠', m: ['아이'] },
+    { t: '함께하기 기능', m: ['같이', '함께'] },
+  ]);
+  card('g6', 'Q12. 더 있었으면 하는 기능', `주관식 · ${t.total}명 응답 · 비슷한 답끼리 묶어 많은 순`, t.html,
+    `${t.total}명이 답했어요. 맛집·날씨에 맞춘 \'추천\'과 오름 높이·소요 시간·주차장 같은 \'탐방 정보\'를 원하는 답이 가장 많아요. 둘 다 밤하늘 지도 안에 넣기 쉬운 기능이에요.`);
+}
+{
+  const t = themes('Q20', [
+    { t: '콘텐츠에 대한 기대 (신화, 별 관측, 계절 별자리)', m: ['신화', '밤하늘', '계절'] },
+    { t: '다른 사람에게 소개하고 싶음', m: ['소개'] },
+    { t: '참여 방법 넓히기 (가족 코스, 스탬프북)', m: ['가족', '스탬프북'] },
+    { t: '가격 부담', m: ['가격', '비싸'] },
+  ]);
+  card('g6', 'Q20. 바라는 점', `주관식 · ${t.total}명 응답 · 비슷한 답끼리 묶어 많은 순`, t.html,
+    `${t.total}명이 답했어요. 신화·별 관측·계절 별자리 같은 콘텐츠에 대한 기대가 가장 많고, 외국인 친구에게 소개하고 싶다는 답도 4명이에요. 가격 부담을 말한 답(2명)은 Q15·Q16 결과와 같은 흐름이에요.`);
+}
+
+// ---------- 7. 응답자 ----------
+card('g7', 'Q21. 나이대', '한 개 선택 · 세로 막대', columns(items('Q21', ['10대','20대','30대','40대','50대','60대 이상']), N),
+  '20~30대가 64%로 기획서의 주 타깃(2030)과 잘 맞아요. 40대 이상도 32%(40대 16%, 50대 12%, 60대 이상 4%) 있어요.');
+card('g7', 'Q22. 사는 곳', '한 개 선택 · 원형', donut(items('Q22', ['서울·경기·인천','그 밖의 국내 지역','제주','해외'])),
+  '수도권 응답자가 54%로 절반을 넘어요. 해외 응답은 1명뿐이라, 외국인 수요는 이 설문만으로는 판단하기 어려워요.');
+}
+</script>
+</body>
+</html>
