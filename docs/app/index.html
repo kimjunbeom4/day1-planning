@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1530">
+<title>오름 별자리 — 앱 시제품</title>
+<style>
+:root{color-scheme:dark;--sky:#0c1530;--card:#16224c;--card2:#1a2654;--star:#ffd36b;--warn:#ff8a7a;--ink:#eef1fb;--ink2:#aab5da;--line:#26325e;--soft:#9fb0e0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#060a18;color:var(--ink);font:15px/1.5 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;display:flex;align-items:center;justify-content:center;gap:28px;padding:16px}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* ---------- 휴대폰 틀 (PC에서만) ---------- */
+.device{flex:none;width:390px;height:min(844px,calc(100vh - 32px));border-radius:48px;padding:10px;background:#02040b;box-shadow:0 0 0 2px #2a355e,0 30px 60px rgba(0,0,0,.5)}
+.app{position:relative;height:100%;border-radius:38px;overflow:hidden;background:linear-gradient(#101b3c,#0b1430 70%);display:flex;flex-direction:column}
+.sbar{flex:none;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font-size:13px;font-weight:700}
+.sbar i{width:96px;height:26px;border-radius:14px;background:#000}
+
+/* ---------- 화면 ---------- */
+.view{position:relative;flex:1;overflow:hidden}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateX(16px);transition:opacity .22s,transform .22s,visibility 0s .22s}
+.scr.on{opacity:1;visibility:visible;transform:none;transition:opacity .22s,transform .22s}
+.top{flex:none;min-height:52px;display:flex;align-items:center;gap:6px;padding:0 10px 0 16px}
+.top h1{flex:1;margin:0;font-size:20px;line-height:1.2}
+.top.sub{padding-left:4px}
+.top.sub h1{font-size:17px}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:none;font-size:24px;display:inline-flex;align-items:center;justify-content:center}
+.body{flex:1;overflow-y:auto;padding:4px 16px 12px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.foot{flex:none;padding:8px 16px 14px;display:flex;flex-direction:column;gap:6px}
+
+/* ---------- 부품 ---------- */
+.btn{min-height:54px;width:100%;border:0;border-radius:16px;background:var(--star);color:#0c1530;font-weight:800;font-size:17px;transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn2{min-height:44px;width:100%;border-radius:14px;border:1.5px solid #3b4a80;background:none;font-weight:700;font-size:14px}
+.btn2.on{border-color:var(--star);color:var(--star)}
+.btn3{min-height:44px;width:100%;border:0;background:none;color:var(--soft);font-weight:700;font-size:15px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{border-radius:18px;background:var(--card);overflow:hidden}
+.tag{flex:none;border-radius:12px;padding:2px 9px;font-size:12px;font-weight:700;background:rgba(255,211,107,.16);color:var(--star)}
+.tag.hard{background:rgba(255,138,122,.16);color:var(--warn)}
+.nums{display:flex;gap:14px;color:var(--ink2);font-size:13px}
+.nums b{color:var(--ink)}
+.muted{color:var(--ink2)}
+.small{font-size:12.5px}
+.say{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border-radius:16px;padding:12px}
+.say .tx{flex:1;font-size:14.5px;font-weight:700}
+.say .tx small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px;margin-top:2px}
+.bj{flex:none;width:34px;height:34px}
+.line{min-height:48px;width:100%;border:0;border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:14px;text-align:left}
+.line b{color:var(--star)}
+.warn{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:11px 12px;background:rgba(255,138,122,.14);font-size:13.5px}
+.warn b{color:var(--warn);display:block}
+.ok{display:flex;gap:10px;align-items:center;border-radius:14px;padding:11px 12px;background:var(--card2);font-size:13.5px}
+.list{border-radius:16px;background:var(--card);padding:0 14px}
+.li{min-height:50px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);font-size:14px}
+.li:last-child{border-bottom:0}
+.li span{flex:1}
+.li small{color:var(--ink2);font-size:12.5px}
+.dot{flex:none;width:11px;height:11px;border-radius:50%;background:#4a5992}
+.dot.lit{background:var(--star);box-shadow:0 0 8px var(--star)}
+.dot.next{background:none;outline:2px solid var(--star);outline-offset:1px}
+.h3{margin:4px 0 -4px;font-size:14px;font-weight:700}
+
+/* 홈 카드 */
+.hero svg{display:block;width:100%;height:110px}
+.hero .in{padding:10px 14px 14px}
+.hero .nm{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hero .nm b{font-size:20px}
+.when{font-size:12px;color:var(--star);font-weight:700}
+
+/* 지도 */
+.chips{display:flex;gap:6px;padding:0 16px 6px;flex-wrap:wrap}
+.chip{min-height:34px;border-radius:17px;padding:0 13px;border:1.5px solid #3b4a80;background:none;font-size:13px;font-weight:700;color:var(--ink2)}
+.chip.on{border-color:var(--star);color:var(--star);background:rgba(255,211,107,.1)}
+.mapwrap{flex:1;position:relative;overflow:hidden}
+.mapwrap svg{display:block;width:100%;height:100%}
+.ostar{cursor:pointer}
+.ostar:focus{outline:none}
+.ostar:focus-visible .ring{stroke:#fff}
+.sheet{flex:none;background:#18244f;border-radius:22px 22px 0 0;padding:8px 16px 14px;box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+.grab{width:40px;height:4px;border-radius:2px;background:#4a5992;margin:0 auto 10px}
+.sheet .nm{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.sheet .nm b{font-size:18px}
+
+/* 출발 준비 숫자 */
+.big3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:14px 6px}
+.big3 b{display:block;font-size:24px;line-height:1.2}
+.big3 small{color:var(--ink2);font-size:12px}
+
+/* 탐방 */
+.walk{background:#0d1734}
+.walk .map{position:absolute;inset:0}
+.walk .map svg{width:100%;height:100%;display:block}
+.alert{position:absolute;left:12px;right:12px;top:10px;z-index:3;transform:translateY(-130%);opacity:0;transition:transform .25s,opacity .25s}
+.alert.show{transform:none;opacity:1}
+.alert.say{box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.alert .tx b{color:var(--warn)}
+.alert.good .tx b{color:var(--star)}
+.walk .sheet{position:absolute;left:0;right:0;bottom:0}
+.dist{display:flex;align-items:baseline;gap:8px}
+.dist b{font-size:26px}
+.walkhint{font-size:11.5px;color:var(--ink2);text-align:center;margin-top:6px}
+
+/* 정상 */
+.summit{background:radial-gradient(circle at 50% 36%,#34427e 0,#101b3c 46%,#070d22 100%)}
+.summit .body{align-items:center;justify-content:center;text-align:center;gap:16px}
+.glow{position:relative;width:190px;height:190px}
+.glow svg{position:absolute;inset:0;width:100%;height:100%}
+.rays{transform-origin:50% 50%;opacity:0;transform:scale(.6) rotate(-20deg)}
+.bigbj{transform-origin:50% 50%;opacity:.35;transform:scale(.7);filter:grayscale(.8)}
+.summit.on .rays{animation:rays 1.2s .3s forwards}
+.summit.on .bigbj{animation:light 1s .2s forwards}
+@keyframes light{to{opacity:1;transform:scale(1);filter:none}}
+@keyframes rays{to{opacity:1;transform:none}}
+.bubble{position:relative;background:#fff6dc;color:#2b2208;border-radius:18px;padding:10px 18px;font-weight:800;font-size:16px;line-height:1.4;opacity:0;transform:translateY(8px)}
+.summit.on .bubble{animation:up .4s 1s forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.bubble::before{content:"";position:absolute;left:50%;top:-8px;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#fff6dc}
+.ttl{font-size:23px;font-weight:800;line-height:1.25}
+
+/* 별자리 */
+.cons svg{display:block;width:100%;height:auto}
+.cons .hd{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px 0}
+.cons .hd small{color:var(--ink2)}
+
+/* ---------- 아래 탭 ---------- */
+.tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #1f2b57;background:#0a1229;padding:4px 6px 12px;transition:margin .2s}
+.tabs.hide{display:none}
+.tab{min-height:56px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:700;color:#7381ad;border-radius:12px}
+.tab svg{width:24px;height:24px}
+.tab[aria-selected="true"]{color:var(--star)}
+.homebar{position:absolute;left:50%;bottom:5px;width:120px;height:4px;margin-left:-60px;border-radius:2px;background:#cfd6ee;opacity:.6;pointer-events:none;z-index:9}
+
+/* 알림 토스트 */
+.toast{position:absolute;left:16px;right:16px;top:58px;z-index:8;background:#fff6dc;color:#2b2208;font-weight:700;font-size:14px;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+
+/* ---------- 체험 패널 (앱 밖) ---------- */
+.demo{width:250px;font-size:13px;color:var(--ink2)}
+.demo h2{margin:0 0 4px;font-size:18px;color:var(--ink)}
+.demo p{margin:0 0 12px}
+.demo fieldset{border:0;margin:0 0 12px;padding:0}
+.demo legend{font-weight:700;color:var(--ink);margin-bottom:6px;font-size:13px}
+.demo .seg{display:flex;gap:6px}
+.demo .seg button{flex:1;min-height:38px;border-radius:10px;border:1.5px solid #3b4a80;background:none;font-weight:700;font-size:13px;color:var(--ink2)}
+.demo .seg button[aria-pressed="true"]{border-color:var(--star);color:var(--star)}
+.demo .reset{width:100%;min-height:40px;border-radius:10px;border:0;background:#1c2752;font-weight:700}
+.demo a{color:var(--soft)}
+.demo ol{margin:0 0 12px;padding-left:18px}
+.demo li{margin-bottom:3px}
+
+/* ---------- 실제 휴대폰에서는 틀 없이 전체 화면 ---------- */
+@media (max-width:560px){
+  body{display:block;padding:0;background:var(--sky)}
+  .device{width:100%;height:100vh;height:100dvh;border-radius:0;padding:0;box-shadow:none}
+  .app{border-radius:0}
+  .sbar,.homebar{display:none}
+  .app{padding-top:env(safe-area-inset-top)}
+  .tabs{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  .demo{width:auto;padding:20px 18px 40px;background:#0a1229}
+}
+@media (max-width:900px) and (min-width:561px){body{flex-direction:column}.demo{width:390px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bj" viewBox="0 0 100 100">
+    <path d="M50 14 L61.2 38.6 L88 41.6 L68.1 59.9 L73.5 86.4 L50 73 L26.5 86.4 L31.9 59.9 L12 41.6 L38.8 38.6Z" fill="#ffd36b" stroke="#ffd36b" stroke-width="9" stroke-linejoin="round"/>
+    <circle cx="42" cy="53" r="3.6" fill="#3b2c06"/><circle cx="58" cy="53" r="3.6" fill="#3b2c06"/>
+    <circle cx="36" cy="61" r="3.4" fill="#ff9e7a" opacity=".7"/><circle cx="64" cy="61" r="3.4" fill="#ff9e7a" opacity=".7"/>
+    <path d="M44 61 Q50 67 56 61" fill="none" stroke="#3b2c06" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div class="device">
+ <div class="app" id="app">
+  <div class="sbar" aria-hidden="true"><span id="clock">8:12</span><i></i><span>▮▮▮ 🔋</span></div>
+
+  <div class="view">
+   <!-- 1 오늘의 오름 -->
+   <section class="scr" id="home" aria-label="오늘의 오름">
+    <div class="top"><h1 id="homeTitle">오늘의 오름</h1></div>
+    <div class="body" id="homeBody"></div>
+    <div class="foot">
+     <button class="btn" data-go="prep">출발 준비하기</button>
+     <button class="btn3" data-tab="map">다른 오름 볼래요</button>
+    </div>
+   </section>
+
+   <!-- 2 밤하늘 지도 -->
+   <section class="scr" id="map" aria-label="밤하늘 지도">
+    <div class="top"><h1>밤하늘 지도</h1></div>
+    <div class="chips">
+     <button class="chip on" id="famChip" aria-pressed="true">✓ 가족 코스만</button>
+     <span class="chip" style="display:inline-flex;align-items:center;border-style:dashed">덜 알려진 곳부터</span>
+    </div>
+    <div class="mapwrap" id="mapwrap"></div>
+    <div class="sheet" id="mapSheet"></div>
+   </section>
+
+   <!-- 3 출발 준비 -->
+   <section class="scr" id="prep" aria-label="출발 준비">
+    <div class="top sub"><button class="ib" data-back aria-label="뒤로">‹</button><h1 id="prepTitle">출발 준비</h1></div>
+    <div class="body" id="prepBody"></div>
+    <div class="foot" id="prepFoot"></div>
+   </section>
+
+   <!-- 4-1 오르는 길 -->
+   <section class="scr walk" id="walk" aria-label="오르는 길">
+    <div class="map" id="walkMap"></div>
+    <div class="alert say" id="walkAlert" role="alert">
+     <svg class="bj" aria-hidden="true"><use href="#bj"/></svg>
+     <div class="tx" id="walkAlertTx"></div>
+    </div>
+    <div class="sheet">
+     <div class="grab"></div>
+     <div class="dist"><b id="distTx">정상까지 400m</b><span class="muted" id="minTx">· 10분쯤</span></div>
+     <div class="muted small" id="walkName"></div>
+     <div class="row2" style="margin-top:10px">
+      <button class="btn2" id="stopBtn">오늘은 여기까지</button>
+      <button class="btn2" id="pauseBtn">잠깐 쉬기</button>
+     </div>
+     <div class="walkhint">체험용: 걷는 모습을 빠르게 보여 줘요. 중간에 한 번 길을 벗어나요.</div>
+    </div>
+   </section>
+
+   <!-- 4-2 정상 -->
+   <section class="scr summit" id="summit" aria-label="별이 켜졌어요">
+    <div class="body">
+     <div class="glow" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+       <g class="rays" stroke="#ffd36b" stroke-opacity=".45" stroke-width="2" stroke-linecap="round">
+        <line x1="100" y1="8" x2="100" y2="34"/><line x1="100" y1="166" x2="100" y2="192"/><line x1="8" y1="100" x2="34" y2="100"/><line x1="166" y1="100" x2="192" y2="100"/>
+        <line x1="35" y1="35" x2="53" y2="53"/><line x1="147" y1="147" x2="165" y2="165"/><line x1="165" y1="35" x2="147" y2="53"/><line x1="53" y1="147" x2="35" y2="165"/>
+        <circle cx="100" cy="100" r="62" fill="#ffd36b" fill-opacity=".14" stroke="none"/>
+       </g>
+       <use class="bigbj" href="#bj" x="40" y="40" width="120" height="120"/>
+      </svg>
+     </div>
+     <div class="bubble">끝까지 올라왔구나!<br>덕분에 내가 반짝 켜졌어.</div>
+     <div class="ttl" id="sumTitle">아부오름 별이 켜졌어요</div>
+     <div class="muted" id="sumSub"></div>
+    </div>
+    <div class="foot"><button class="btn" data-tab="stars">우리 별자리 보기</button></div>
+   </section>
+
+   <!-- 5 우리 별자리 -->
+   <section class="scr" id="stars" aria-label="우리 별자리">
+    <div class="top"><h1>우리 별자리</h1></div>
+    <div class="body" id="starsBody"></div>
+    <div class="foot" id="starsFoot"></div>
+   </section>
+
+   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="아래 메뉴">
+   <button class="tab" role="tab" data-tab="home" aria-selected="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 20 L9 9 L13 14 L16 10 L22 20Z"/><path d="M16 3.5l.8 1.7 1.8.2-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.2Z" fill="currentColor" stroke="none"/></svg>
+    오늘의 오름</button>
+   <button class="tab" role="tab" data-tab="map" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="8" r="1.3" fill="currentColor"/><circle cx="13" cy="15" r="1.3" fill="currentColor"/><path d="M8 9l7-1-2 7" stroke-width="1.2" stroke-dasharray="2 2"/></svg>
+    밤하늘 지도</button>
+   <button class="tab" role="tab" data-tab="stars" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 17l5-8 6 4 5-8" stroke-width="1.5"/><circle cx="4" cy="17" r="2" fill="currentColor"/><circle cx="9" cy="9" r="2" fill="currentColor"/><circle cx="15" cy="13" r="2" fill="currentColor"/><circle cx="20" cy="5" r="2"/></svg>
+    우리 별자리</button>
+  </nav>
+  <div class="homebar" aria-hidden="true"></div>
+ </div>
+</div>
+
+<aside class="demo" aria-label="체험 설정">
+ <h2>오름 별자리 · 앱 시제품</h2>
+ <p>아이와 오르는 첫 오름. 화면을 눌러서 실제로 움직여 보세요.</p>
+ <ol>
+  <li>오늘의 오름에서 <b>오후에 갈게요</b></li>
+  <li><b>출발 준비하기</b> → <b>출발할게요</b></li>
+  <li>걷다 보면 반짝이가 길을 알려 줘요</li>
+  <li>정상에서 별이 켜지고 → <b>우리 별자리</b></li>
+ </ol>
+ <fieldset>
+  <legend>날씨 바꿔 보기</legend>
+  <div class="seg" id="segWeather"><button data-w="rain" aria-pressed="true">🌧 비</button><button data-w="sun" aria-pressed="false">☀ 맑음</button></div>
+ </fieldset>
+ <fieldset>
+  <legend>탐방로 상태</legend>
+  <div class="seg" id="segRoad"><button data-r="open" aria-pressed="true">열림</button><button data-r="closed" aria-pressed="false">통제</button></div>
+ </fieldset>
+ <button class="reset" id="resetBtn">처음부터 다시</button>
+ <p style="margin-top:12px">근거: <a href="../콘셉트.html">콘셉트</a> · <a href="../스토리.html">화면 스토리</a> · <a href="../화면목록.html">화면 목록</a>. 오름 정보와 날씨는 체험용 예시예요.</p>
+</aside>
+
+<script>
+(function(){
+"use strict";
+/* ---------- 예시 데이터 ---------- */
+var O = {
+  sonji:    {name:"손지오름",   h:80,  t:40, lvl:"쉬운 길", fam:true,  mx:236, my:124, park:"입구 앞 · 30m",  wc:"주차장 옆", desc:"들판이 넓게 보이는 낮은 오름이에요."},
+  yongnuni: {name:"용눈이오름", h:88,  t:40, lvl:"쉬운 길", fam:true,  mx:262, my:104, park:"입구 앞 · 80m",  wc:"주차장 옆", desc:"부드러운 능선을 따라 걷는 오름이에요."},
+  abu:      {name:"아부오름",   h:51,  t:30, lvl:"쉬운 길", fam:true,  mx:228, my:162, park:"입구 앞 · 50m",  wc:"주차장 옆", desc:"아이와 천천히 다녀오기 좋은 숨은 오름이에요."},
+  baekyak:  {name:"백약이오름", h:132, t:50, lvl:"보통 길", fam:true,  mx:262, my:176, park:"입구 앞 · 20m",  wc:"입구 옆",   desc:"계단이 있지만 쉬어 갈 곳이 많아요."},
+  darangsi: {name:"다랑쉬오름", h:227, t:70, lvl:"어려운 길", fam:false, mx:284, my:136, park:"입구 앞 · 40m", wc:"주차장 옆", desc:"가파른 길이 길어 아이와는 어려워요."},
+  geomun:   {name:"거문오름",   h:112, t:60, lvl:"보통 길", fam:true,  mx:178, my:126, park:"탐방안내소",    wc:"안내소 안",  desc:"숲이 깊은 오름이에요. 예약하고 가요."}
+};
+var CONS = {name:"동쪽 들판 별자리", ids:["sonji","yongnuni","abu","baekyak"],
+  pos:{sonji:[46,92],yongnuni:[116,40],abu:[190,74],baekyak:[256,30]}};
+
+var S;
+function fresh(){
+  S = {tab:"home", screen:"home", weather:"rain", road:"open", plan:null, today:"abu", sel:"abu",
+       fam:true, lit:{sonji:"그저께", yongnuni:"어제"}, pick:"tomorrow", walking:null};
+}
+fresh();
+
+var $ = function(id){return document.getElementById(id);};
+function remain(){ return CONS.ids.filter(function(k){return !S.lit[k];}); }
+function bjIcon(){ return '<svg class="bj" aria-label="반짝이"><use href="#bj"/></svg>'; }
+
+/* ---------- 이동 ---------- */
+var TABBED = {home:1, map:1, stars:1};
+function show(id){
+  if(S.screen==="walk" && id!=="walk") stopWalk();
+  S.screen = id;
+  if(TABBED[id]) S.tab = id;
+  document.querySelectorAll(".scr").forEach(function(s){ s.classList.toggle("on", s.id===id); });
+  $("tabs").classList.toggle("hide", !TABBED[id]);
+  document.querySelectorAll(".tab").forEach(function(t){ t.setAttribute("aria-selected", t.dataset.tab===id ? "true":"false"); });
+  render(id);
+  var sc = $(id).querySelector(".body"); if(sc) sc.scrollTop = 0;
+  if(id==="walk") startWalk();
+  if(id==="summit"){ var el=$("summit"); el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }
+  $("clock").textContent = id==="stars" ? "19:40" : (id==="walk"||id==="summit"||id==="prep") ? "14:0"+(id==="prep"?"0":"5") : (S.plan==="afternoon"?"13:50":"8:12");
+}
+function render(id){ ({home:rHome, map:rMap, prep:rPrep, walk:rWalk, summit:rSummit, stars:rStars})[id](); }
+
+var tT;
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(tT); tT=setTimeout(function(){t.classList.remove("show");},2600);
+}
+
+/* ---------- 1 오늘의 오름 ---------- */
+function rHome(){
+  var o = O[S.today], h = "";
+  $("homeTitle").textContent = S.plan==="tomorrow" ? "내일의 오름" : "오늘의 오름";
+  if(S.weather==="rain" && !S.plan){
+    h += '<div class="say">'+bjIcon()+'<div class="tx">🌧 오늘 오전엔 비가 와요.<small>오후 2시쯤 그치니 오후로 미뤄 볼까요?</small>'+
+         '<div class="row2" style="margin-top:10px"><button class="btn2" data-plan="afternoon">오후에 갈게요</button><button class="btn2" data-plan="tomorrow">내일 갈게요</button></div></div></div>';
+  } else if(S.plan==="afternoon"){
+    h += '<div class="say">'+bjIcon()+'<div class="tx">오후 2시쯤 출발해요.<small>'+(S.weather==="rain"?"비가 그치면 다시 알려 드릴게요.":"비가 그쳤어요. 이제 출발해도 좋아요.")+'</small></div></div>';
+  } else if(S.plan==="tomorrow"){
+    h += '<div class="say">'+bjIcon()+'<div class="tx">오늘은 푹 쉬어요.<small>내일 아침에 날씨를 다시 알려 드릴게요.</small></div></div>';
+  } else {
+    h += '<div class="ok">☀ 오늘은 맑아요. 오르기 좋은 날이에요.</div>';
+  }
+  h += '<div class="card hero">'+heroArt()+'<div class="in">'+
+       (S.plan ? '<div class="when">'+(S.plan==="tomorrow"?"내일":"오늘 오후 2시")+'</div>' : '')+
+       '<div class="nm"><b>'+o.name+'</b>'+(o.fam?'<span class="tag">👪 가족 코스</span>':'<span class="tag hard">어려운 길</span>')+'</div>'+
+       '<div class="nums"><span>높이 <b>'+o.h+'m</b></span><span>왕복 <b>'+o.t+'분</b></span><span>'+o.lvl+'</span></div>'+
+       '<div class="muted small" style="margin-top:3px">'+o.desc+'</div></div></div>';
+  var r = remain().length;
+  h += '<button class="line" data-tab="stars"><span>✦ '+(r? '별자리까지 오름 <b>'+r+'곳</b> 남았어요' : '<b>별자리를 다 채웠어요!</b>')+'</span><span aria-hidden="true">›</span></button>';
+  $("homeBody").innerHTML = h;
+}
+function heroArt(){
+  return '<svg viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true"><rect width="300" height="110" fill="#1d2b5c"/>'+
+    '<g fill="#fff" opacity=".55"><circle cx="40" cy="20" r="1.2"/><circle cx="250" cy="16" r="1"/><circle cx="210" cy="30" r="1.2"/><circle cx="90" cy="12" r="1"/></g>'+
+    '<path d="M0 110 Q80 36 150 42 Q220 48 300 110Z" fill="#2c3f7a"/><path d="M60 110 Q140 64 240 110Z" fill="#37508f"/>'+
+    '<circle cx="150" cy="36" r="5" fill="'+(S.lit[S.today]?"#ffd36b":"none")+'" stroke="#ffd36b" stroke-width="2"/></svg>';
+}
+
+/* ---------- 2 밤하늘 지도 ---------- */
+function rMap(){
+  var g = '<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid meet" role="group" aria-label="제주 지도 위 오름 별">'+
+    '<rect width="360" height="300" fill="#0d1734"/>'+
+    '<g fill="#fff" opacity=".35"><circle cx="20" cy="30" r="1"/><circle cx="330" cy="40" r="1.2"/><circle cx="300" cy="260" r="1"/><circle cx="40" cy="250" r="1.2"/><circle cx="180" cy="24" r="1"/></g>'+
+    '<path d="M28 150 Q60 84 170 80 Q290 76 330 128 Q346 170 306 200 Q236 232 160 226 Q70 222 38 194 Q16 172 28 150Z" fill="#1a2858" stroke="#34478a" stroke-width="1.5"/>'+
+    '<circle cx="150" cy="150" r="3.5" fill="#6f80bb"/><text x="150" y="168" fill="#6f80bb" font-size="10" text-anchor="middle">한라산</text>'+
+    '<g stroke="#ffd36b" stroke-opacity=".35" stroke-dasharray="3 4" fill="none"><path d="M236 124 L262 104 M236 124 L228 162 L262 176"/></g>';
+  Object.keys(O).forEach(function(k){
+    var o=O[k]; if(S.fam && !o.fam) return;
+    var lit=!!S.lit[k], sel=S.sel===k;
+    g += '<g class="ostar" tabindex="0" role="button" data-o="'+k+'" aria-label="'+o.name+(lit?" (별을 켰어요)":"")+'">'+
+      '<circle cx="'+o.mx+'" cy="'+o.my+'" r="20" fill="transparent"/>'+
+      (sel?'<circle class="ring" cx="'+o.mx+'" cy="'+o.my+'" r="12" fill="none" stroke="#ffd36b" stroke-width="2"/>':'')+
+      '<circle cx="'+o.mx+'" cy="'+o.my+'" r="'+(lit?5.5:4.5)+'" fill="'+(lit?"#ffd36b":o.fam?"#c9d3f5":"#ff8a7a")+'"'+(lit?' filter="url(#gl)"':'')+'/></g>';
+  });
+  g += '<defs><filter id="gl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
+    '<text x="180" y="262" fill="#aab5da" font-size="11.5" text-anchor="middle">별 하나가 오름 하나예요</text>'+
+    '<text x="180" y="279" fill="#aab5da" font-size="11.5" text-anchor="middle">노란 별은 우리 가족이 켠 별이에요</text></svg>';
+  $("mapwrap").innerHTML = g;
+  $("famChip").classList.toggle("on", S.fam); $("famChip").setAttribute("aria-pressed", S.fam);
+  $("famChip").textContent = S.fam ? "✓ 가족 코스만" : "모든 오름";
+  var o=O[S.sel], lit=!!S.lit[S.sel];
+  $("mapSheet").innerHTML = '<div class="grab"></div><div class="nm"><b>'+o.name+'</b>'+(o.fam?'<span class="tag">👪 가족 코스</span>':'<span class="tag hard">어려운 길</span>')+'</div>'+
+    '<div class="nums" style="margin-bottom:4px"><span>높이 <b>'+o.h+'m</b></span><span>왕복 <b>'+o.t+'분</b></span><span>'+o.lvl+'</span></div>'+
+    '<div class="muted small" style="margin-bottom:10px">'+(lit?"✦ "+S.lit[S.sel]+" 별을 켠 오름이에요.":o.desc)+'</div>'+
+    (S.sel===S.today ? '<button class="btn2 on" data-tab="home">지금 고른 오늘의 오름이에요</button>'
+      : lit ? '<button class="btn2" disabled style="opacity:.6">이미 별을 켰어요</button>'
+      : '<button class="btn" data-choose="'+S.sel+'">이 오름으로 할게요</button>');
+}
+
+/* ---------- 3 출발 준비 ---------- */
+function rPrep(){
+  var o=O[S.today], h="", f="";
+  $("prepTitle").textContent = "출발 준비 · "+o.name;
+  h += '<div class="card big3"><div><b>'+o.h+'m</b><small>높이</small></div><div><b>'+o.t+'분</b><small>왕복</small></div><div><b>'+o.lvl.replace(" 길","")+'</b><small>길 난이도</small></div></div>';
+  if(S.road==="closed"){
+    h += '<div class="warn"><span aria-hidden="true">⛔</span><div><b>오늘은 탐방로가 닫혀 있어요.</b>다른 오름을 골라 볼까요?</div></div>';
+    f = '<button class="btn" data-tab="map">다른 오름 고르기</button>';
+  } else if(S.weather==="rain" && S.plan!=="afternoon" && S.plan!=="tomorrow"){
+    h += '<div class="warn"><span aria-hidden="true">🌧</span><div><b>지금은 비가 와요.</b>길이 미끄러우니 비가 그친 뒤에 출발해요.</div></div>';
+    f = '<button class="btn" data-plan="afternoon">오후에 갈게요</button><button class="btn3" data-go="walk">그래도 지금 갈래요</button>';
+  } else {
+    if(S.weather==="rain") h += '<div class="warn"><span aria-hidden="true">⚠</span><div><b>비 온 뒤라 길이 미끄러워요.</b>흙길 200m는 아이 손을 잡고 천천히 걸어요.</div></div>';
+    else h += '<div class="ok"><span aria-hidden="true">✓</span>길 상태가 좋아요. 탐방로가 열려 있어요.</div>';
+    f = '<button class="btn" data-go="walk">출발할게요</button>';
+  }
+  h += '<div class="list"><div class="li"><span>🅿 주차장</span><small>'+o.park+'</small></div><div class="li"><span>🚻 화장실</span><small>'+o.wc+'</small></div></div>';
+  h += '<div class="ok"><span aria-hidden="true">🛡</span>길을 벗어나면 바로 알려 드려요.</div>';
+  $("prepBody").innerHTML = h; $("prepFoot").innerHTML = f;
+}
+
+/* ---------- 4-1 오르는 길 ---------- */
+var PATH = "M120 470 C110 400 200 380 190 320 C182 270 120 260 150 210 C160 196 168 190 170 182";
+function rWalk(){
+  $("walkMap").innerHTML = '<svg viewBox="0 0 320 560" preserveAspectRatio="xMidYMin slice" aria-hidden="true">'+
+   '<rect width="320" height="560" fill="#13204a"/>'+
+   '<ellipse cx="170" cy="200" rx="160" ry="128" fill="#1a2a5c"/><ellipse cx="170" cy="190" rx="100" ry="78" fill="#21346d"/><ellipse cx="170" cy="182" rx="46" ry="36" fill="#28407f"/>'+
+   '<path id="wpath" d="'+PATH+'" fill="none" stroke="#ffd36b" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10"/>'+
+   '<path id="wdone" d="'+PATH+'" fill="none" stroke="#ffd36b" stroke-width="5" stroke-linecap="round"/>'+
+   '<circle cx="170" cy="182" r="10" fill="none" stroke="#ffd36b" stroke-width="2"/><text x="170" y="164" fill="#ffd36b" font-size="12" text-anchor="middle">정상 ★</text>'+
+   '<g id="me"><circle r="16" fill="#5fa8ff" opacity=".25"/><circle r="7" fill="#5fa8ff" stroke="#fff" stroke-width="2"/></g></svg>';
+  $("walkName").textContent = O[S.today].name+" · 길 하나만 따라가요";
+  $("walkAlert").classList.remove("show","good");
+  $("pauseBtn").textContent = "잠깐 쉬기";
+}
+var DUR = 11000;
+function startWalk(){
+  var path=$("wpath"), done=$("wdone"), me=$("me"), L=path.getTotalLength();
+  done.style.strokeDasharray = L; done.style.strokeDashoffset = L;
+  var W = S.walking = {p:0, last:null, paused:false, off:0, phase:0, raf:0};
+  function alertSay(html, good){ $("walkAlertTx").innerHTML=html; var a=$("walkAlert"); a.classList.toggle("good",!!good); a.classList.add("show"); }
+  function frame(ts){
+    if(S.walking!==W) return;
+    if(W.last===null) W.last=ts;
+    var dt=ts-W.last; W.last=ts;
+    if(!W.paused && W.phase!==1) W.p=Math.min(1, W.p+dt/DUR);
+    // 길 벗어나기 체험
+    if(W.phase===0 && W.p>=.42){ W.phase=1; W.t0=ts;
+      alertSay('<b>📳 길에서 벗어났어요.</b><small>왼쪽 길로 20m 돌아가요.</small>');
+      if(navigator.vibrate) try{navigator.vibrate([200,100,200]);}catch(e){} }
+    if(W.phase===1){ var k=(ts-W.t0)/3000; W.off = k<.35 ? k/.35 : Math.max(0,1-(k-.35)/.5);
+      if(k>=.9){ W.phase=2; W.off=0; alertSay('<b>다시 길로 왔어요.</b><small>이대로 천천히 올라가요.</small>', true);
+        setTimeout(function(){ if(S.walking===W && W.phase===2) $("walkAlert").classList.remove("show"); }, 2200);} }
+    if(W.phase===2 && W.p>=.78){ W.phase=3; alertSay('<b>거의 다 왔어요.</b><small>정상까지 100m예요.</small>', true);
+      setTimeout(function(){ if(S.walking===W) $("walkAlert").classList.remove("show"); }, 2200); }
+    var pt=path.getPointAtLength(L*W.p);
+    me.setAttribute("transform","translate("+(pt.x+W.off*34)+","+(pt.y+W.off*6)+")");
+    done.style.strokeDashoffset = L*(1-W.p);
+    var m = Math.round(400*(1-W.p)/10)*10;
+    $("distTx").textContent = m>0 ? "정상까지 "+m+"m" : "정상이에요!";
+    $("minTx").textContent = m>0 ? "· "+Math.max(1,Math.round(10*(1-W.p)))+"분쯤" : "";
+    if(W.p>=1){ S.walking=null; S.lit[S.today]="오늘"; setTimeout(function(){ show("summit"); }, 500); return; }
+    W.raf=requestAnimationFrame(frame);
+  }
+  W.raf=requestAnimationFrame(frame);
+}
+function stopWalk(){ if(S.walking){ cancelAnimationFrame(S.walking.raf); S.walking=null; } }
+
+/* ---------- 4-2 정상 ---------- */
+function rSummit(){
+  var r=remain().length;
+  $("sumTitle").textContent = O[S.today].name+" 별이 켜졌어요";
+  $("sumSub").innerHTML = (r? "별자리까지 오름 "+r+"곳 남았어요." : "동쪽 들판 별자리를 다 채웠어요!")+"<br>내려가는 길도 천천히 걸어요.";
+}
+
+/* ---------- 5 우리 별자리 ---------- */
+function rStars(){
+  var ids=CONS.ids, rem=remain(), nxt=(rem.indexOf(S.today)>=0 ? S.today : rem[0]), h="", f="";
+  var lines="", dots="", labels="";
+  for(var i=0;i<ids.length-1;i++){
+    var a=CONS.pos[ids[i]], b=CONS.pos[ids[i+1]], on=S.lit[ids[i]]&&S.lit[ids[i+1]];
+    lines+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+(on?"#ffd36b":"#5a6dab")+'" stroke-opacity="'+(on?.75:1)+'" stroke-width="1.6"'+(on?'':' stroke-dasharray="4 5"')+'/>';
+  }
+  ids.forEach(function(k){ var p=CONS.pos[k], lit=S.lit[k];
+    dots += lit ? '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="#ffd36b"/>' : '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6.5" fill="none" stroke="'+(k===nxt?"#ffd36b":"#6f80bb")+'" stroke-width="2"/>';
+    labels += '<text x="'+p[0]+'" y="'+(p[1]+22)+'" text-anchor="middle" font-size="11" fill="'+(lit?"#eef1fb":"#aab5da")+'">'+O[k].name.replace("오름","")+(lit==="오늘"?" (오늘)":"")+'</text>';
+  });
+  var litN = ids.length-rem.length;
+  h += '<div class="card cons"><div class="hd"><b>'+CONS.name+'</b><small>'+ids.length+'곳 중 '+litN+'곳 켰어요</small></div>'+
+       '<svg viewBox="0 0 300 130" role="img" aria-label="'+CONS.name+', '+litN+'곳 켬"><g fill="#fff" opacity=".35"><circle cx="280" cy="100" r="1"/><circle cx="20" cy="20" r="1"/><circle cx="150" cy="120" r="1"/></g>'+lines+dots+'<g>'+labels+'</g></svg></div>';
+  if(rem.length){
+    h += '<div class="h3">남은 오름</div><div class="list">';
+    rem.forEach(function(k){ h += '<div class="li"><i class="dot'+(k===nxt?" next":"")+'"></i><span>'+O[k].name+'</span><small>높이 '+O[k].h+'m · 왕복 '+O[k].t+'분</small></div>'; });
+    h += '</div><div class="muted small">다음 여행에 이어서 채워도 돼요.</div>';
+  }
+  h += '<div class="h3">켠 오름</div><div class="list">';
+  ids.filter(function(k){return S.lit[k];}).reverse().forEach(function(k){ h += '<div class="li"><i class="dot lit"></i><span>'+O[k].name+'</span><small>'+S.lit[k]+'</small></div>'; });
+  h += '</div>';
+  if(nxt){
+    f = '<div class="row2"><button class="btn2'+(S.pick==="today"?" on":"")+'" data-pick="today" aria-pressed="'+(S.pick==="today")+'">'+(S.pick==="today"?"✓ ":"")+'오늘</button>'+
+        '<button class="btn2'+(S.pick==="tomorrow"?" on":"")+'" data-pick="tomorrow" aria-pressed="'+(S.pick==="tomorrow")+'">'+(S.pick==="tomorrow"?"✓ ":"")+'내일</button></div>'+
+        '<button class="btn" data-next="'+nxt+'">'+(S.pick==="tomorrow"?"내일은 ":"오늘은 ")+O[nxt].name+'</button>';
+  } else {
+    f = '<button class="btn" data-tab="map">새 별자리 찾아보기</button>';
+  }
+  $("starsBody").innerHTML = h; $("starsFoot").innerHTML = f;
+}
+
+/* ---------- 누르기 ---------- */
+document.addEventListener("click", function(e){
+  var b = e.target.closest("button, .ostar"); if(!b) return;
+  var d = b.dataset;
+  if(d.tab){ show(d.tab); return; }
+  if(d.go){ show(d.go); return; }
+  if(b.hasAttribute("data-back")){ show(S.tab); return; }
+  if(d.plan){
+    S.plan = d.plan;
+    if(d.plan==="afternoon"){ toast("오후 2시에 다시 알려 드릴게요."); }
+    else { toast("내일 아침에 다시 알려 드릴게요."); }
+    show("home"); return;
+  }
+  if(d.o){ S.sel=d.o; rMap(); return; }
+  if(d.choose){ S.today=d.choose; S.sel=d.choose; toast("오늘의 오름을 "+O[d.choose].name+"으로 바꿨어요."); show("home"); return; }
+  if(d.pick){ S.pick=d.pick; rStars(); return; }
+  if(d.next){
+    S.today=d.next; S.sel=d.next;
+    S.plan = S.pick==="tomorrow" ? "tomorrow" : (S.weather==="rain" ? S.plan : null);
+    toast((S.pick==="tomorrow"?"내일은 ":"오늘은 ")+O[d.next].name+"으로 정했어요.");
+    show("home"); return;
+  }
+  if(b.id==="famChip"){ S.fam=!S.fam; if(S.fam && !O[S.sel].fam) S.sel=S.today; rMap(); return; }
+});
+document.addEventListener("keydown", function(e){
+  var g=e.target.closest && e.target.closest(".ostar");
+  if(g && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); S.sel=g.dataset.o; rMap(); var n=document.querySelector('.ostar[data-o="'+S.sel+'"]'); if(n) n.focus(); }
+});
+$("stopBtn").addEventListener("click", function(){ stopWalk(); toast("괜찮아요. 내려가는 길도 함께 알려 드릴게요."); show("home"); });
+$("pauseBtn").addEventListener("click", function(){ if(!S.walking) return; S.walking.paused=!S.walking.paused; this.textContent = S.walking.paused?"다시 걷기":"잠깐 쉬기"; });
+
+/* 체험 패널 */
+function seg(id, attr, key){
+  $(id).addEventListener("click", function(e){ var b=e.target.closest("button"); if(!b) return;
+    S[key]=b.dataset[attr]; this.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x===b); });
+    if(key==="weather" && S.weather==="sun" && S.plan==="afternoon") toast("비가 그쳤어요. 이제 출발해도 좋아요.");
+    render(S.screen); });
+}
+seg("segWeather","w","weather"); seg("segRoad","r","road");
+$("resetBtn").addEventListener("click", function(){ stopWalk(); fresh();
+  document.querySelectorAll(".seg button").forEach(function(x,i){ x.setAttribute("aria-pressed", i%2===0); });
+  show("home"); });
+
+show("home");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오름 별자리 — 모바일 화면 그림</title>
+<style>
+:root{color-scheme:dark;--sky:#0c1530;--sky2:#131f45;--ink:#eef1fb;--ink2:#aab5da;--star:#ffd36b;--soft:#9fb0e0;--line:#26325e;--warn:#ff8a7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.6 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all}
+.wrap{max-width:1220px;margin:0 auto;padding:28px 16px 48px}
+.crumb{margin:0 0 10px;font-size:14px}
+.crumb a{color:var(--soft)}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px}
+.lead{margin:0;color:var(--ink2)}
+.lead b{color:var(--ink)}
+.fake{margin:14px 0 0;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.04);font-size:13px;color:var(--ink2)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:16px 0 8px;font-size:14px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{display:inline-block;width:28px;height:16px;border-radius:5px}
+.sw.prop{border:2px dashed var(--star)}
+.sw.main{background:var(--star)}
+
+/* 흐름 요약 */
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 4px;font-size:14px}
+.path a{color:var(--ink);text-decoration:none;background:var(--sky2);border-radius:20px;padding:6px 12px;min-height:36px;display:inline-flex;align-items:center}
+.path i{color:var(--ink2);font-style:normal}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:28px 22px;margin-top:22px}
+.scr{scroll-margin-top:12px}
+.scr h2{font-size:19px;margin:0;display:flex;align-items:center;gap:8px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--star);color:#0c1530;font-size:15px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.purpose{margin:4px 0 12px;font-size:14px;color:var(--ink2);min-height:44px}
+.next{margin:12px 0 0;font-size:14px;color:var(--ink2)}
+.next a{color:var(--ink);background:var(--sky2);border-radius:14px;padding:3px 10px;text-decoration:none;display:inline-block;margin:3px 2px 0}
+.feat{margin:4px 0 0;font-size:13px;color:var(--ink2)}
+
+/* ---------- 휴대폰 ---------- */
+.phone{width:100%;max-width:340px;margin:0 auto;aspect-ratio:340/700;background:#05080f;border-radius:44px;padding:10px;box-shadow:0 0 0 2px #2a355e,0 18px 40px rgba(0,0,0,.45)}
+.screen{position:relative;height:100%;border-radius:35px;overflow:hidden;background:linear-gradient(#101b3c,#0b1430 60%);display:flex;flex-direction:column;font-size:13px;line-height:1.45}
+.status{flex:none;height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 26px;font-size:12px;font-weight:700;color:#dfe5f7}
+.status .isl{width:84px;height:22px;border-radius:12px;background:#000}
+.bar{flex:none;height:48px;display:flex;align-items:center;gap:8px;padding:0 10px}
+.bar b{font-size:16px;flex:1}
+.ib{width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;color:var(--ink)}
+.body{flex:1;overflow:visible;padding:4px 14px 0;display:flex;flex-direction:column;gap:9px}
+.foot{flex:none;padding:8px 14px 6px;display:flex;flex-direction:column;gap:8px}
+.home-ind{flex:none;height:18px;display:flex;justify-content:center;align-items:center}
+.home-ind::after{content:"";width:110px;height:4px;border-radius:2px;background:#cfd6ee;opacity:.7}
+
+.btn{min-height:52px;border-radius:16px;background:var(--star);color:#0c1530;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn2{min-height:44px;border-radius:14px;border:1.5px solid #3b4a80;color:var(--ink);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.row2{display:flex;gap:8px}.row2>*{flex:1}
+.card{border-radius:18px;background:#16224c;overflow:hidden}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:12px;padding:2px 9px;font-size:11.5px;font-weight:700;background:rgba(255,211,107,.16);color:var(--star)}
+.chip.off{background:#1c2a58;color:var(--ink2)}
+.muted{color:var(--ink2)}
+.meta{display:flex;gap:12px;color:var(--ink2);font-size:12.5px}
+.meta b{color:var(--ink);font-weight:700}
+.prop{position:relative;outline:2px dashed var(--star);outline-offset:3px;border-radius:12px}
+.prop.f11::after{content:"[11] 새 꼭 필요"}
+.prop::after{content:"흐름도 제안";position:absolute;right:-2px;top:-14px;font-size:10px;font-weight:700;background:var(--star);color:#0c1530;border-radius:6px;padding:0 5px;line-height:15px}
+.wx{display:flex;flex-direction:column;gap:7px;background:#1a2654;border-radius:12px;padding:9px 10px}
+.wx .t{display:flex;align-items:center;gap:7px;font-weight:700}
+.list{display:flex;flex-direction:column}
+.li{min-height:48px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .d{flex:none;width:10px;height:10px;border-radius:50%;background:#4a5992}
+.li .d.on{background:var(--star);box-shadow:0 0 8px var(--star)}
+.li span{flex:1}
+.li small{color:var(--ink2)}
+svg.map{display:block;width:100%;height:auto;border-radius:14px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#18244f;border-radius:22px 22px 0 0;padding:8px 14px 0;box-shadow:0 -10px 30px rgba(0,0,0,.4)}
+.grab{width:38px;height:4px;border-radius:2px;background:#4a5992;margin:0 auto 8px}
+.toast{border-radius:12px;padding:8px 10px;background:#1a2654;display:flex;gap:8px;align-items:center;font-size:12.5px}
+.big{font-size:22px;font-weight:800;line-height:1.2}
+.bj{flex:none;display:block}
+.bj.sm{width:30px;height:30px;opacity:.85}
+.bubble{position:relative;background:#fff6dc;color:#2b2208;border-radius:16px;padding:8px 14px;font-weight:700;font-size:14px;line-height:1.4}
+.bubble::before{content:"";position:absolute;left:50%;top:-7px;margin-left:-7px;border:7px solid transparent;border-top:0;border-bottom-color:#fff6dc}
+
+.after{margin:36px 0 0}
+.after h2{font-size:21px;margin:0 0 8px}
+.after ul{margin:0;padding-left:20px;color:var(--ink2);font-size:15px}
+.after li{margin:0 0 6px}
+.after li b{color:var(--ink)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bj" viewBox="0 0 100 100">
+    <path d="M50 14 L61.2 38.6 L88 41.6 L68.1 59.9 L73.5 86.4 L50 73 L26.5 86.4 L31.9 59.9 L12 41.6 L38.8 38.6Z" fill="#ffd36b" stroke="#ffd36b" stroke-width="9" stroke-linejoin="round"/>
+    <circle cx="42" cy="53" r="3.6" fill="#3b2c06"/><circle cx="58" cy="53" r="3.6" fill="#3b2c06"/>
+    <circle cx="36" cy="61" r="3.4" fill="#ff9e7a" opacity=".7"/><circle cx="64" cy="61" r="3.4" fill="#ff9e7a" opacity=".7"/>
+    <path d="M44 61 Q50 67 56 61" fill="none" stroke="#3b2c06" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+</svg>
+<div class="wrap">
+  <p class="crumb"><a href="./">← 첫 화면</a> · <a href="콘셉트.html">콘셉트</a> · <a href="스토리.html">화면 스토리</a> · <a href="화면목록.html">화면 목록 (글)</a> · <a href="flow.html">메뉴 구조도와 이용 흐름도</a> · <a href="기능목록.html">기능 목록</a></p>
+  <h1>오름 별자리 — 모바일 화면 그림</h1>
+  <p class="lead"><a href="화면목록.html" style="color:var(--soft)">처음 만들 화면 5개</a>를 <b>세로 휴대폰 화면</b>으로 그렸어요. 이 그림은 <b>아래 탭을 넣기 전(구성 B)</b> 모습이에요. 아래 탭 3개가 있는 최신 화면은 <a href="app/" style="color:var(--soft)">앱 시제품</a>에서 눌러 볼 수 있어요. 화면마다 <b>엄지로 누르기 쉬운 큰 버튼 하나</b>가 화면 아래쪽에 있어요. 오름이 처음인 가족(지훈)이 <b>비 오는 둘째 날 아침</b>에 앱을 연 장면이에요. 제목·버튼·안내 문구는 <a href="스토리.html" style="color:var(--soft)">화면 스토리</a>의 콘셉트 말투를 따랐어요.</p>
+  <p class="fake">테스트용 가상 응답이에요. [숫자] 기능 번호의 근거는 AI를 사용한 가상의 응답 50건에서 나왔어요. 화면 속 오름 이름, 시간, 거리는 모두 그림을 위한 예시예요.</p>
+
+  <div class="legend">
+    <span><i class="sw main"></i>화면에서 가장 큰 버튼 (엄지 닿는 아래쪽)</span>
+    <span><i class="sw prop"></i>점선 = 이용 흐름도에서 나온 요소. [11] 날씨·길 상태 안내는 '꼭 필요'로 올렸고, '흐름도 제안'은 아직 제안이에요</span>
+    <span><svg class="bj" width="22" height="22" viewBox="0 0 100 100" aria-hidden="true"><use href="#bj"/></svg>안내 캐릭터 반짝이 (중요한 순간에만)</span>
+    <span>[숫자] = 기능 목록의 기능 번호</span>
+  </div>
+
+  <nav class="path" aria-label="화면 순서">
+    <a href="#s1">1 홈</a><i>→</i><a href="#s3">3 출발 준비</a><i>→</i><a href="#s4">4 탐방</a><i>→</i><a href="#s4b">정상에서 별 켜기</a><i>→</i><a href="#s5">5 우리 별자리</a><i>· 옆길:</i><a href="#s2">2 밤하늘 지도</a>
+  </nav>
+
+  <div class="grid">
+
+  <!-- ============ 1 홈 ============ -->
+  <section class="scr" id="s1">
+    <h2><span class="num">1</span>홈 '오늘의 오름'</h2>
+    <p class="purpose">앱을 열자마자 오늘 갈 오름 한 곳을 정해요.</p>
+    <div class="phone" role="img" aria-label="홈 화면: 오늘의 오름 카드, 날씨 한 줄과 미루기 버튼, 남은 오름 한 줄, 아래쪽에 출발 준비 버튼과 다른 오름 버튼">
+      <div class="screen">
+        <div class="status"><span>8:12</span><i class="isl"></i><span>▮▮▮ 🔋</span></div>
+        <div class="bar"><b>오늘의 오름</b><span class="ib">☰</span></div>
+        <div class="body">
+          <div class="wx prop f11">
+            <div class="t"><svg class="bj sm" viewBox="0 0 100 100" aria-label="반짝이"><use href="#bj"/></svg><span>🌧 오늘 오전엔 비가 와요.<br>오후 2시쯤 그치니 오후로 미뤄 볼까요?</span></div>
+            <div class="row2"><span class="btn2">오후에 갈게요</span><span class="btn2">내일 갈게요</span></div>
+          </div>
+          <div class="card">
+            <svg class="map" viewBox="0 0 300 120" aria-hidden="true"><rect width="300" height="120" fill="#1d2b5c"/><path d="M0 120 Q80 40 150 46 Q220 52 300 120Z" fill="#2c3f7a"/><path d="M60 120 Q140 70 240 120Z" fill="#37508f"/><circle cx="150" cy="40" r="5" fill="#ffd36b"/><g fill="#fff" opacity=".6"><circle cx="40" cy="22" r="1.2"/><circle cx="250" cy="18" r="1"/><circle cx="210" cy="34" r="1.2"/><circle cx="90" cy="14" r="1"/></g></svg>
+            <div style="padding:10px 12px 12px">
+              <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">아부오름</b><span class="chip">👪 가족 코스 [4]</span></div>
+              <div class="meta"><span>높이 <b>51m</b></span><span>왕복 <b>30분</b></span><span>쉬운 길</span></div>
+              <div class="muted" style="font-size:12px;margin-top:3px">아이와 천천히 다녀오기 좋은 숨은 오름이에요 [1]</div>
+            </div>
+          </div>
+          <div class="li prop" style="background:#16224c;border-radius:12px;padding:0 12px;border:0">
+            <span>✦ 별자리까지 오름 <b style="color:var(--star)">2곳</b> 남았어요</span><small>›</small>
+          </div>
+        </div>
+        <div class="foot">
+          <span class="btn">출발 준비하기</span>
+          <span class="btn2" style="border:0;color:var(--soft)">다른 오름 볼래요</span>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+    <p class="next">다음 화면: <a href="#s3">출발 준비하기 → 3</a><a href="#s2">다른 오름 볼래요 → 2</a><a href="#s5">남은 오름 줄·☰ → 5</a></p>
+    <p class="feat">기능: [1] 숨은 오름 추천 · [4] 가족용 쉬운 코스 · [11] 날씨 안내와 미루기</p>
+  </section>
+
+  <!-- ============ 2 밤하늘 지도 ============ -->
+  <section class="scr" id="s2">
+    <h2><span class="num">2</span>밤하늘 지도</h2>
+    <p class="purpose">추천이 마음에 안 들 때 지도에서 다른 오름을 골라요.</p>
+    <div class="phone" role="img" aria-label="밤하늘 지도 화면: 제주 지도 위 별 모양 오름, 가족용 쉬운 코스 필터, 아래 미리 보기 시트와 이 오름으로 버튼">
+      <div class="screen">
+        <div class="status"><span>8:14</span><i class="isl"></i><span>▮▮▮ 🔋</span></div>
+        <div class="bar"><span class="ib">‹</span><b>밤하늘 지도</b></div>
+        <div class="body" style="padding:0">
+          <div style="padding:0 14px 6px;display:flex;gap:6px"><span class="chip">✓ 가족 코스만 [4]</span><span class="chip off">덜 알려진 곳부터</span></div>
+          <svg viewBox="0 0 320 430" style="display:block;width:100%;flex:1" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+            <rect width="320" height="430" fill="#0d1734"/>
+            <g fill="#fff" opacity=".35"><circle cx="20" cy="30" r="1"/><circle cx="300" cy="60" r="1.2"/><circle cx="270" cy="20" r="1"/><circle cx="40" cy="300" r="1"/><circle cx="290" cy="330" r="1.2"/></g>
+            <path d="M28 150 Q60 92 160 88 Q262 86 296 132 Q312 168 280 196 Q220 226 150 222 Q70 220 38 194 Q18 172 28 150Z" fill="#1a2858" stroke="#34478a" stroke-width="1.5"/>
+            <circle cx="160" cy="150" r="3" fill="#6f80bb"/>
+            <g stroke="#5a6dab" stroke-width="1" stroke-dasharray="3 4" fill="none"><path d="M212 120 L236 140 L226 168 L198 160"/></g>
+            <g fill="#6f80bb"><circle cx="90" cy="150" r="2.4"/><circle cx="120" cy="178" r="2.4"/><circle cx="248" cy="186" r="2.4"/><circle cx="70" cy="178" r="2.4"/></g>
+            <g fill="#ffd36b"><circle cx="212" cy="120" r="4"/><circle cx="236" cy="140" r="4"/><circle cx="198" cy="160" r="4"/></g>
+            <circle cx="226" cy="168" r="11" fill="none" stroke="#ffd36b" stroke-width="2"/><circle cx="226" cy="168" r="5" fill="#ffd36b"/>
+            <text x="160" y="250" fill="#aab5da" font-size="11" text-anchor="middle" font-family="sans-serif">별 하나가 오름 하나예요</text><text x="160" y="266" fill="#aab5da" font-size="11" text-anchor="middle" font-family="sans-serif">밝은 별은 가족이 가기 쉬운 곳이에요</text>
+          </svg>
+        </div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">손지오름</b><span class="chip">👪 가족 코스</span></div>
+          <div class="meta" style="margin-bottom:10px"><span>높이 <b>80m</b></span><span>왕복 <b>40분</b></span><span>쉬운 길</span></div>
+          <span class="btn">이 오름으로 할게요</span>
+          <div class="home-ind"></div>
+        </div>
+      </div>
+    </div>
+    <p class="next">다음 화면: <a href="#s1">이 오름으로 할게요 → 1</a><a href="#s3">바로 출발 준비 → 3</a><a href="#s1">‹ 뒤로 → 1</a></p>
+    <p class="feat">기능: [1] 밤하늘 지도 · [4] 쉬운 코스 필터 (기본으로 켜짐)</p>
+  </section>
+
+  <!-- ============ 3 출발 준비 ============ -->
+  <section class="scr" id="s3">
+    <h2><span class="num">3</span>출발 준비</h2>
+    <p class="purpose">"아이와 가도 될까"를 확인하고 버튼 하나로 출발해요.</p>
+    <div class="phone" role="img" aria-label="출발 준비 화면: 높이와 시간과 난이도, 길 상태 경고, 주차장과 화장실, 안전 안내, 아래쪽 출발 버튼">
+      <div class="screen">
+        <div class="status"><span>13:52</span><i class="isl"></i><span>▮▮▮ 🔋</span></div>
+        <div class="bar"><span class="ib">‹</span><b>출발 준비 · 아부오름</b></div>
+        <div class="body">
+          <div class="card" style="padding:12px;display:flex;justify-content:space-around;text-align:center">
+            <div><div class="big">51m</div><small class="muted">높이</small></div>
+            <div><div class="big">30분</div><small class="muted">왕복</small></div>
+            <div><div class="big">쉬움</div><small class="muted">길 난이도</small></div>
+          </div>
+          <div class="toast prop f11" style="background:rgba(255,138,122,.14)"><span style="font-size:18px">⚠</span><span><b>비 온 뒤라 길이 미끄러워요</b><br><span class="muted">흙길 200m는 아이 손을 잡고 천천히 걸어요</span></span></div>
+          <div class="list card" style="padding:0 12px">
+            <div class="li"><span>🅿 주차장</span><small>입구 앞 · 50m</small></div>
+            <div class="li"><span>🚻 화장실</span><small>주차장 옆</small></div>
+          </div>
+          <div class="toast"><span style="font-size:18px">🛡</span><span>길을 벗어나면 바로 알려 드려요 [5]</span></div>
+        </div>
+        <div class="foot"><span class="btn">출발할게요</span></div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+    <p class="next">다음 화면: <a href="#s4">출발할게요 → 4</a><a href="#s1">‹ 뒤로 → 1</a></p>
+    <p class="feat">기능: [4] 높이·시간 · [5] 안전 안내 · [11] 길 상태</p>
+  </section>
+
+  <!-- ============ 4 탐방 ============ -->
+  <section class="scr" id="s4">
+    <h2><span class="num">4</span>오르는 길</h2>
+    <p class="purpose">탭 없는 전체 화면. 길 하나만 보여 주고, 벗어나면 바로 알려요.</p>
+    <div class="phone" role="img" aria-label="탐방 화면: 지도 위 내 위치와 길 하나, 위쪽 이탈 알림 배너, 아래 정상까지 남은 거리와 시간, 오늘은 여기까지 버튼">
+      <div class="screen" style="background:#0d1734">
+        <div class="status"><span>14:05</span><i class="isl"></i><span>▮▮▮ 🔋</span></div>
+        <div style="position:absolute;left:12px;right:12px;top:42px;z-index:2" class="toast" >
+          <svg class="bj sm" viewBox="0 0 100 100" aria-label="반짝이"><use href="#bj"/></svg><span><b style="color:var(--warn)">📳 길에서 벗어났어요</b><br><span class="muted">왼쪽 길로 20m 돌아가요 · 진동·소리 [5]</span></span>
+        </div>
+        <svg viewBox="0 0 320 520" style="display:block;width:100%;flex:1" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="320" height="520" fill="#13204a"/>
+          <ellipse cx="170" cy="200" rx="150" ry="120" fill="#1a2a5c"/><ellipse cx="170" cy="190" rx="95" ry="74" fill="#21346d"/><ellipse cx="170" cy="182" rx="44" ry="34" fill="#28407f"/>
+          <path d="M120 470 C110 400 200 380 190 320 C182 270 120 260 150 210 C160 196 168 190 170 182" fill="none" stroke="#ffd36b" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10"/>
+          <path d="M120 470 C112 420 160 392 186 360" fill="none" stroke="#ffd36b" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="170" cy="182" r="9" fill="none" stroke="#ffd36b" stroke-width="2"/><text x="170" y="167" fill="#ffd36b" font-size="12" text-anchor="middle" font-family="sans-serif">정상 ★</text>
+          <circle cx="214" cy="356" r="16" fill="#5fa8ff" opacity=".25"/><circle cx="214" cy="356" r="7" fill="#5fa8ff" stroke="#fff" stroke-width="2"/>
+        </svg>
+        <div class="sheet" style="position:relative">
+          <div class="grab"></div>
+          <div style="display:flex;align-items:baseline;gap:8px"><span class="big">정상까지 400m</span><span class="muted">· 10분쯤</span></div>
+          <div class="row2" style="margin:10px 0 0"><span class="btn2">오늘은 여기까지</span><span class="btn2" style="color:var(--soft)">QR로 별 켜기</span></div>
+          <div class="muted" style="font-size:11px;margin-top:4px;text-align:right">QR 버튼은 GPS가 안 잡힐 때만 보여요 [6]</div>
+          <div class="home-ind"></div>
+        </div>
+      </div>
+    </div>
+    <p class="next">다음 화면: <a href="#s4b">정상 도착 → 별 켜기</a><a href="#s1">오늘은 여기까지 → 1</a></p>
+    <p class="feat">기능: [5] 탐방로 이탈 알림 (가족 코스에서는 끌 수 없음)</p>
+  </section>
+
+  <!-- ============ 4 정상 ============ -->
+  <section class="scr" id="s4b">
+    <h2><span class="num">4</span>반짝, 별이 켜졌어요</h2>
+    <p class="purpose">정상에 닿으면 휴대폰 위치로 별이 저절로 켜지는 전체 화면 장면이에요.</p>
+    <div class="phone" role="img" aria-label="정상 도착 화면: 가운데 큰 별이 켜지고, 반짝이 말풍선, 아부오름 별이 켜졌어요 문구, 아래쪽 우리 별자리 보기 버튼">
+      <div class="screen" style="background:radial-gradient(circle at 50% 38%,#33407a 0,#101b3c 45%,#070d22 100%)">
+        <div class="status"><span>14:16</span><i class="isl"></i><span>▮▮▮ 🔋</span></div>
+        <div class="body" style="align-items:center;justify-content:center;text-align:center;gap:14px">
+          <svg viewBox="0 0 200 200" width="170" height="170" aria-hidden="true">
+            <g stroke="#ffd36b" stroke-opacity=".35"><line x1="100" y1="10" x2="100" y2="190"/><line x1="10" y1="100" x2="190" y2="100"/><line x1="36" y1="36" x2="164" y2="164"/><line x1="164" y1="36" x2="36" y2="164"/></g>
+            <circle cx="100" cy="100" r="58" fill="#ffd36b" opacity=".18"/>
+            <use href="#bj" x="45" y="45" width="110" height="110"/>
+          </svg>
+          <div class="bubble">끝까지 올라왔구나!<br>덕분에 내가 반짝 켜졌어.</div>
+          <div class="big">아부오름 별이 켜졌어요</div>
+          <div class="muted">별자리까지 오름 1곳 남았어요.<br>내려가는 길도 천천히 걸어요.</div>
+        </div>
+        <div class="foot"><span class="btn">우리 별자리 보기</span></div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+    <p class="next">다음 화면: <a href="#s5">우리 별자리 보기 → 5</a></p>
+    <p class="feat">기능: [6] GPS 자동 별 켜기</p>
+  </section>
+
+  <!-- ============ 5 내 별자리 ============ -->
+  <section class="scr" id="s5">
+    <h2><span class="num">5</span>우리 별자리</h2>
+    <p class="purpose">켠 별과 남은 오름을 보고 다음 오름을 정해요. 비 오는 날 "오름은 내일로"를 정하는 곳이기도 해요.</p>
+    <div class="phone" role="img" aria-label="우리 별자리 화면: 켠 별은 밝고 남은 별은 흐린 별자리 그림, 남은 오름 목록, 아래쪽 내일은 백약이오름 버튼">
+      <div class="screen">
+        <div class="status"><span>19:40</span><i class="isl"></i><span>▮▮▮ 🔋</span></div>
+        <div class="bar"><span class="ib">‹</span><b>우리 별자리</b></div>
+        <div class="body">
+          <div class="card" style="padding:8px 10px 10px">
+            <div style="display:flex;justify-content:space-between"><b>동쪽 들판 별자리</b><small class="muted">4곳 중 3곳 켰어요</small></div>
+            <svg viewBox="0 0 280 130" style="display:block;width:100%;height:auto" aria-hidden="true">
+              <g stroke="#ffd36b" stroke-width="1.5" stroke-opacity=".7"><line x1="40" y1="90" x2="110" y2="40"/><line x1="110" y1="40" x2="180" y2="70"/></g>
+              <line x1="180" y1="70" x2="240" y2="30" stroke="#5a6dab" stroke-width="1.5" stroke-dasharray="4 5"/>
+              <g fill="#ffd36b"><circle cx="40" cy="90" r="6"/><circle cx="110" cy="40" r="6"/><circle cx="180" cy="70" r="7"/></g>
+              <circle cx="240" cy="30" r="6" fill="none" stroke="#6f80bb" stroke-width="2"/>
+              <g font-size="10.5" fill="#aab5da" font-family="sans-serif"><text x="40" y="112" text-anchor="middle">손지</text><text x="110" y="62" text-anchor="middle">용눈이</text><text x="180" y="94" text-anchor="middle" fill="#ffd36b">아부 (오늘)</text><text x="240" y="54" text-anchor="middle">?</text></g>
+            </svg>
+          </div>
+          <div style="font-weight:700">남은 오름</div>
+          <div class="list card" style="padding:0 12px">
+            <div class="li"><i class="d" style="outline:2px solid var(--star);outline-offset:2px"></i><span>백약이오름</span><small>높이 132m · 왕복 50분</small></div>
+          </div>
+          <div class="muted" style="font-size:12px;margin-top:-4px">다음 여행에 이어서 채워도 돼요.</div>
+          <div style="font-weight:700">켠 오름</div>
+          <div class="list card" style="padding:0 12px">
+            <div class="li"><i class="d on"></i><span>아부오름</span><small>오늘 켬</small></div>
+            <div class="li"><i class="d on"></i><span>용눈이오름</span><small>어제 켬</small></div>
+          </div>
+        </div>
+        <div class="foot">
+          <div class="row2"><span class="btn2">오늘</span><span class="btn2" style="border-color:var(--star);color:var(--star)">✓ 내일</span></div>
+          <span class="btn">내일은 백약이오름</span>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+    <p class="next">다음 화면: <a href="#s1">내일은 백약이오름 → 1</a><a href="#s1">‹ 뒤로 → 1</a></p>
+    <p class="feat">별자리 한 개 = 오름 3~5곳</p>
+  </section>
+
+  </div>
+
+  <section class="after">
+    <h2>모바일로 그리면서 정한 것</h2>
+    <ul>
+      <li><b>큰 버튼은 늘 화면 아래쪽.</b> 한 손으로 휴대폰을 들고 걷는 여행객이 엄지로 바로 누를 수 있게 했어요. 버튼 높이는 52px, 작은 버튼도 44px 이상이에요.</li>
+      <li><b>이 그림에는 아래 탭이 없어요.</b> 그린 뒤에 메뉴를 아래 탭 3개(오늘의 오름 · 밤하늘 지도 · 우리 별자리)로 바꿨어요. 그림의 ☰ 자리는 <a href="app/" style="color:var(--soft)">앱 시제품</a>에서 아래 탭이 맡아요.</li>
+      <li><b>탐방 화면은 지도가 거의 전부예요.</b> 걷는 중에는 화면을 오래 보지 않으니, 남은 거리 한 줄과 이탈 알림(진동·소리)만 크게 두었어요.</li>
+      <li><b>정상 장면은 버튼 하나뿐이에요.</b> 별이 켜지는 순간을 화면 가득 보여 주고, 다음 할 일은 '우리 별자리 보기' 하나만 남겼어요.</li>
+      <li><b>안내 캐릭터 반짝이는 세 번만 나와요.</b> 홈의 날씨 안내와 탐방 중 길 이탈 알림에서는 작게 부모에게 존댓말로 말해요. 정상에서는 화면 가득 켜지며 아이에게 "끝까지 올라왔구나!"라고 말해요. (<a href="콘셉트.html" style="color:var(--soft)">콘셉트</a>)</li>
+      <li><b>점선 테두리 3곳</b>은 이용 흐름도에서 나왔어요. 날씨 줄과 길 상태는 <a href="콘셉트.html" style="color:var(--soft)">서비스 콘셉트</a>를 정하며 '꼭 필요' [11] 날씨·길 상태 안내가 됐고, 남은 오름 줄은 아직 제안이에요.</li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>
