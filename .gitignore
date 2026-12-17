@@ -1,0 +1,43 @@
+# ==========================================================
+# GitHub에 올리지 않을 파일
+# 이 저장소는 공개예요. 키·비밀번호가 든 파일은 여기서 막아요.
+# ==========================================================
+
+# --- API 키 · 비밀 값 ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.*
+*secret*.json
+*credentials*.json
+service-account*.json
+
+# --- 키를 넣을 수 있는 내 컴퓨터 전용 설정 ---
+# 진짜 값은 config.local.js 같은 이름으로 두고, 올리는 건 예시 파일만
+*.local.js
+*.local.json
+config.local.*
+docs/app/config.local.js
+
+# --- 나중에 만들 중계 서버의 비밀 설정 ---
+server/.env
+server/**/secrets*
+
+# --- 컴퓨터·편집기가 만드는 파일 ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+node_modules/
+~$*
+
+# --- 내 컴퓨터 AI 테스트 서버가 주고받는 파일 (가족 기록이 들어 있어요) ---
+tools/ai-test-server/queue/
+
+# --- Claude 앱 설정 (내 컴퓨터 전용) ---
+.claude/

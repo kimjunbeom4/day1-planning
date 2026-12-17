@@ -132,6 +132,27 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .cons .hd{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px 0}
 .cons .hd small{color:var(--ink2);font-size:13.5px}
 
+/* 별자리 이야기 */
+.story h2{margin:2px 0 0;font-size:21px;line-height:1.35}
+.story .by{font-size:13px;color:var(--ink2)}
+.story p{margin:0;font-size:15px;line-height:1.8}
+.story p b{color:#fff;font-weight:800}
+.story .said{background:var(--card2);border-radius:14px;padding:12px 14px;font-weight:700;display:flex;gap:10px;align-items:flex-start}
+.story .ask{background:#1c2752;border-left:4px solid var(--star);border-radius:10px;padding:10px 12px;font-size:15px;font-weight:700}
+.story .ask small{display:block;font-size:12px;font-weight:400;color:var(--ink2);margin-bottom:2px}
+.story .more{font-size:14px;color:var(--ink2);line-height:1.7}
+.story .more b{color:var(--ink)}
+.story .next{border:1.5px dashed #3b4a80;border-radius:14px;padding:12px 14px;font-size:14px;color:var(--ink2)}
+.story .next b{color:var(--ink)}
+.aimark{font-size:13px;color:var(--ink2);border-top:1px solid var(--line);padding-top:10px}
+.aimark .src{display:block;margin-top:4px;font-size:12px;color:var(--soft)}
+.demo details{margin:0 0 12px}
+.demo summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.demo pre{white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto;background:#0a1229;border-radius:8px;padding:8px;font-size:11px;line-height:1.45;margin:6px 0 0}
+.dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--star);margin-right:4px;animation:blink 1s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.2}}
+
 /* ---------- 아래 탭 ---------- */
 .tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #1f2b57;background:#0a1229;padding:4px 6px 12px;transition:margin .2s}
 .tabs.hide{display:none}
@@ -251,7 +272,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
      <div class="ttl" id="sumTitle">아부오름 별이 켜졌어요</div>
      <div class="muted" id="sumSub"></div>
     </div>
-    <div class="foot"><button class="btn" data-tab="stars">우리 별자리 보기</button></div>
+    <div class="foot" id="sumFoot"></div>
    </section>
 
    <!-- 5 우리 별자리 -->
@@ -259,6 +280,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div class="top"><h1>우리 별자리</h1></div>
     <div class="body" id="starsBody"></div>
     <div class="foot" id="starsFoot"></div>
+   </section>
+
+   <!-- 6 별자리 이야기 (별자리를 다 채우면 열려요) -->
+   <section class="scr" id="story" aria-label="별자리 이야기">
+    <div class="top sub"><button class="ib" data-back aria-label="뒤로">‹</button><h1>별자리 이야기</h1></div>
+    <div class="body story" id="storyBody"></div>
+    <div class="foot" id="storyFoot"></div>
    </section>
 
    <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -288,6 +316,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <li><b>출발 준비하기</b> → <b>출발할게요</b></li>
   <li>걷다 보면 반짝이가 길을 알려 줘요</li>
   <li>정상에서 별이 켜지고 → <b>우리 별자리</b></li>
+  <li>별자리를 다 채우면 <b>신화 이야기</b>가 열려요</li>
  </ol>
  <fieldset>
   <legend>날씨 바꿔 보기</legend>
@@ -303,10 +332,24 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="seg" id="segNet" style="margin-bottom:6px"><button data-n="ok" aria-pressed="true">날씨 받음</button><button data-n="fail" aria-pressed="false">못 받음</button></div>
   <div class="seg" id="segGps"><button data-g="ok" aria-pressed="true">위치 잡힘</button><button data-g="lost" aria-pressed="false">못 잡음</button></div>
  </fieldset>
+ <fieldset>
+  <legend>별자리 이야기 빨리 보기</legend>
+  <div style="display:flex;flex-direction:column;gap:6px">
+   <button class="reset" id="almostBtn">한 곳만 남기기 (아부오름)</button>
+   <button class="reset" id="fullBtn">다 채우고 이야기 열기</button>
+  </div>
+ </fieldset>
+ <details id="aiBox">
+  <summary>AI 연결: <span id="aiState">확인 중</span></summary>
+  <p class="small" style="margin:6px 0 0">설정은 <code>config.js</code> 한 곳에 있어요. 이야기를 열면 AI에 보낼 요청이 아래에 보여요.</p>
+  <pre id="aiReq">아직 이야기를 열지 않았어요.</pre>
+ </details>
  <button class="reset" id="resetBtn">처음부터 다시</button>
- <p style="margin-top:12px">근거: <a href="../콘셉트.html">콘셉트</a> · <a href="../스토리.html">화면 스토리</a> · <a href="../화면목록.html">화면 목록</a>. 오름 정보와 날씨는 체험용 예시예요.</p>
+ <p style="margin-top:12px">근거: <a href="../콘셉트.html">콘셉트</a> · <a href="../스토리.html">화면 스토리</a> · <a href="../화면목록.html">화면 목록</a> · <a href="../AI_별자리이야기.html">AI 기능 명세</a> · <a href="../AI_파일구조.html">AI 파일 지도</a>. 오름 정보와 날씨는 체험용 예시예요.</p>
 </aside>
 
+<script src="config.js"></script>
+<script src="story-ai.js"></script>
 <script>
 (function(){
 "use strict";
@@ -325,7 +368,7 @@ var CONS = {name:"동쪽 들판 별자리", ids:["sonji","yongnuni","abu","baeky
 var S;
 function fresh(){
   S = {tab:"home", screen:"home", weather:"rain", road:"open", net:"ok", gps:"ok", plan:null, today:"abu", sel:"abu",
-       fam:true, lit:{sonji:"그저께", yongnuni:"어제"}, pick:"tomorrow", walking:null, closedId:null, viaQR:false};
+       fam:true, lit:{sonji:"그저께", yongnuni:"어제"}, pick:"tomorrow", walking:null, closedId:null, viaQR:false, lastWeather:null, lastPlan:null, storyFor:"parent", storyReady:false, story:null, storyWhy:"", storyJob:0};
 }
 fresh();
 
@@ -347,9 +390,10 @@ function show(id){
   var sc = $(id).querySelector(".body"); if(sc) sc.scrollTop = 0;
   if(id==="walk") startWalk();
   if(id==="summit"){ var el=$("summit"); el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }
-  $("clock").textContent = id==="stars" ? "19:40" : (id==="walk"||id==="summit"||id==="prep") ? "14:0"+(id==="prep"?"0":"5") : (S.plan==="afternoon"?"13:50":"8:12");
+  $("clock").textContent = (id==="stars"||id==="story") ? "19:40" : (id==="walk"||id==="summit"||id==="prep") ? "14:0"+(id==="prep"?"0":"5") : (S.plan==="afternoon"?"13:50":"8:12");
 }
-function render(id){ ({home:rHome, map:rMap, prep:rPrep, walk:rWalk, summit:rSummit, stars:rStars})[id](); }
+function render(id){ ({home:rHome, map:rMap, prep:rPrep, walk:rWalk, summit:rSummit, stars:rStars, story:rStory})[id](); }
+function lightToday(qr){ S.viaQR=!!qr; S.lastWeather=S.weather; S.lastPlan=S.plan; S.lit[S.today]="오늘"; resetStory(); }
 
 var tT;
 function toast(msg){
@@ -523,7 +567,7 @@ function startWalk(){
     var m = Math.round(400*(1-W.p)/10)*10;
     $("distTx").textContent = lost ? "위치 찾는 중" : m>0 ? "정상까지 "+m+"m" : "정상이에요!";
     $("minTx").textContent = lost ? "" : m>0 ? "· "+Math.max(1,Math.round(10*(1-W.p)))+"분쯤" : "";
-    if(W.p>=1){ S.walking=null; S.viaQR=false; S.lit[S.today]="오늘"; setTimeout(function(){ show("summit"); }, 500); return; }
+    if(W.p>=1){ S.walking=null; lightToday(false); setTimeout(function(){ show("summit"); }, 500); return; }
     W.raf=requestAnimationFrame(frame);
   }
   W.raf=requestAnimationFrame(frame);
@@ -535,6 +579,8 @@ function rSummit(){
   var r=remain().length;
   $("sumTitle").textContent = O[S.today].name+" 별이 켜졌어요";
   $("sumSub").innerHTML = (r? "별자리까지 오름 "+r+"곳 남았어요." : "동쪽 들판 별자리를 다 채웠어요!")+"<br>"+(S.viaQR?"QR 코드로 별을 켰어요. ":"")+"내려가는 길도 천천히 걸어요.";
+  $("sumFoot").innerHTML = r ? '<button class="btn" data-tab="stars">우리 별자리 보기</button>'
+    : '<button class="btn" data-go="story">📖 별자리 이야기 열기</button><button class="btn3" data-tab="stars">우리 별자리 보기</button>';
 }
 
 /* ---------- 5 우리 별자리 ---------- */
@@ -565,9 +611,126 @@ function rStars(){
         '<button class="btn2'+(S.pick==="tomorrow"?" on":"")+'" data-pick="tomorrow" aria-pressed="'+(S.pick==="tomorrow")+'">'+(S.pick==="tomorrow"?"✓ ":"")+'내일</button></div>'+
         '<button class="btn" data-next="'+nxt+'">'+(S.pick==="tomorrow"?"내일은 ":"오늘은 ")+O[nxt].name+'</button>';
   } else {
-    f = '<button class="btn" data-tab="map">새 별자리 찾아보기</button>';
+    h = h.replace('<div class="h3">켠 오름</div>', '<button class="line" data-go="story"><span>📖 <b>별자리 이야기가 열렸어요</b></span><span aria-hidden="true">›</span></button><div class="h3">켠 오름</div>');
+    f = '<button class="btn" data-go="story">별자리 이야기 읽기</button><button class="btn3" data-tab="map">새 별자리 찾아보기</button>';
   }
   $("starsBody").innerHTML = h; $("starsFoot").innerHTML = f;
+}
+
+/* ---------- 6 별자리 이야기 ----------
+   AI 자리: storyRecord()로 가족 기록을 모아 story-ai.js에 넘기면, 재료(data/story-sources.json)를 붙여
+   config.js의 서버로 보내요. 연결 안 함 · 실패 · 검사 불통과면 아래 '기본 이야기'(정해 둔 틀)를 보여 줘요.
+   파일 역할: ../AI_파일구조.html */
+var storyJob = 0, storyBusy = false;
+function resetStory(){ S.storyReady=false; S.story=null; storyBusy=false; storyJob++; }
+function storyRecord(){
+  return { constellation:{id:"east-field", name:CONS.name},
+    oreums: litOrder().map(function(k,i){ return {order:i+1, id:k, name:O[k].name, day:S.lit[k]}; }),
+    lastDay:{ weather:S.lastWeather||"sun", starMethod:S.viaQR?"qr":"gps", postponed:S.lastPlan||null } };
+}
+var storyT0 = 0, storyTick = 0;
+function aiOn(){ var c = window.AI_CONFIG; return !!(window.StoryAI && c && c.enabled && c.endpoint); }
+function waitText(){ var s = Math.round((Date.now()-storyT0)/1000); return "AI가 이야기를 쓰고 있어요 · "+(s<60 ? s+"초" : Math.floor(s/60)+"분 "+(s%60)+"초")+" 지났어요"; }
+function startStory(){
+  var job = ++storyJob, t0 = storyT0 = Date.now(); storyBusy = true;
+  clearInterval(storyTick);
+  if(aiOn()) storyTick = setInterval(function(){
+    if(job!==storyJob || !storyBusy){ clearInterval(storyTick); return; }
+    var w = $("storyWait"); if(w) w.textContent = waitText();
+  }, 1000);
+  function done(res){
+    clearInterval(storyTick);
+    if(job!==storyJob) return;
+    setTimeout(function(){
+      if(job!==storyJob) return;
+      storyBusy = false; S.storyReady = true;
+      S.story = res && res.ok ? res.story : null;
+      S.storyWhy = res && !res.ok ? res.reason : "";
+      showReq(res);
+      if(S.screen==="story") rStory();
+    }, Math.max(0, 1600-(Date.now()-t0)));   // 기다리는 화면은 짧게라도 보여 줘요
+  }
+  if(window.StoryAI) window.StoryAI.generate(storyRecord()).then(done, function(){ done(null); });
+  else done({ok:false, reason:"no-script"});
+}
+function showReq(res){
+  var why = {off:"연결 안 함 → 기본 이야기", "no-materials":"재료 파일을 못 읽음 → 기본 이야기", failed:"AI 실패 → 기본 이야기", "no-script":"story-ai.js 없음 → 기본 이야기"};
+  var head = !res ? "결과 없음 → 기본 이야기" : res.ok ? "AI 이야기를 받았어요" : (why[res.reason]||res.reason)+(res.detail?" ("+res.detail+")":"");
+  $("aiReq").textContent = "결과: "+head+"\n\nAI에 보낼 요청 (고정 지시는 서버가 붙여요)\n"+(res && res.request ? JSON.stringify(res.request, null, 1) : "만들지 못했어요");
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function boldNames(s){
+  var h = esc(s);
+  CONS.ids.forEach(function(k){ h = h.split(O[k].name).join("<b>"+O[k].name+"</b>"); });
+  return h.replace("설문대할망", "<b>설문대할망</b>");
+}
+var WHEN = {"그저께":0, "어제":1, "오늘 오전":2, "오늘":3};
+function litOrder(){
+  return CONS.ids.filter(function(k){return S.lit[k];})
+    .sort(function(a,b){ var x=WHEN[S.lit[a]], y=WHEN[S.lit[b]]; return (x==null?1.5:x)-(y==null?1.5:y); });
+}
+function lastDay(kid){
+  var w = S.lastWeather;
+  if(S.viaQR) return kid ? "휴대폰이 길을 놓쳤을 때도 나무 표지판을 따라 끝까지 올라왔지" : "위치가 잡히지 않는 길에서도 나무 표지판을 따라 끝까지 올라, 표지석의 QR 코드로 마지막 별을 켰어요";
+  // 미룬 기록이 있을 때만 미룬 이야기를 해요 (기록에 없는 '오후에', '아이 손을 잡고'는 넣지 않아요)
+  if(S.lastPlan==="afternoon") return kid ? "비가 그칠 때까지 기다렸다가 올라왔지" : "오전 비를 피해 오후로 미루고, 서두르지 않고 올라 마지막 별을 켰어요";
+  if(S.lastPlan==="tomorrow")  return kid ? "하루 기다렸다가 다시 와 줬지" : "하루를 기다린 끝에 마지막 별을 켰어요";
+  if(w==="after") return kid ? "비가 그친 뒤 천천히 걸어 올라왔지" : "비가 그친 뒤 미끄러운 길을 천천히 올라 마지막 별을 켰어요";
+  if(w==="rain") return kid ? "빗방울 속에서도 씩씩하게 올라왔지" : "빗속에서도 서두르지 않고 올라 마지막 별을 켰어요";
+  return kid ? "햇빛 좋은 날, 끝까지 올라왔지" : "맑은 날 끝까지 올라 마지막 별을 켰어요";
+}
+function rStory(){
+  var body=$("storyBody"), foot=$("storyFoot");
+  if(remain().length){ body.innerHTML='<div class="ok">아직 별자리를 다 채우지 않았어요.</div>'; foot.innerHTML='<button class="btn2" data-tab="stars">우리 별자리 보기</button>'; return; }
+  if(!S.storyReady){
+    body.innerHTML = '<div class="say">'+bjIcon()+'<div class="tx">반짝이가 우리 가족 이야기를 엮고 있어요 <span class="dots"><i></i><i></i><i></i></span><small>오른 오름 '+CONS.ids.length+'곳과 그날의 일을 설문대할망 이야기에 넣는 중이에요.</small>'+
+      (aiOn() ? '<small id="storyWait" style="color:var(--star);margin-top:6px">'+(storyBusy ? waitText() : "AI가 이야기를 쓰고 있어요")+'</small><small>'+(window.AI_CONFIG.localTest ? "내 컴퓨터 테스트 · 1~3분쯤 걸려요" : "잠시만 기다려 주세요")+'</small>' : '')+
+      '</div></div>';
+    foot.innerHTML = "";
+    if(!storyBusy) startStory();
+    return;
+  }
+  var ord = litOrder(), nm = ord.map(function(k){return O[k].name;}), kid = S.storyFor==="kid", h="";
+  var last = nm[nm.length-1], a = S.story;
+  h += '<div class="row2"><button class="btn2'+(!kid?" on":"")+'" data-for="parent" aria-pressed="'+!kid+'">'+(!kid?"✓ ":"")+'부모님이 읽기</button>'+
+       '<button class="btn2'+(kid?" on":"")+'" data-for="kid" aria-pressed="'+kid+'">'+(kid?"✓ ":"")+'아이와 함께 읽기</button></div>';
+  h += '<div><div class="by">'+CONS.name+' · 우리 가족 이야기</div><h2>'+(a ? esc(a.title) : '설문대할망의 치마폭에서<br>떨어진 네 개의 별')+'</h2></div>';
+  if(a){
+    // AI가 만든 이야기 (검사를 통과한 것만 여기 와요)
+    var v = kid ? a.kid : a.parent, nx = String(a.next||"").split(/\s*[—-]\s*/);
+    v.paragraphs.forEach(function(p){ h += '<p>'+boldNames(p)+'</p>'; });
+    h += '<div class="said">'+bjIcon()+'<div>'+esc(v.banjjak)+'</div></div>';
+    // 끝에 말 걸기: 아이에게는 질문, 부모에게는 '더 알아보기'
+    if(kid) h += '<div class="ask"><small>반짝이가 묻는 말</small>'+esc(a.kid.question)+'</div>';
+    else if(a.parent.more) h += '<div class="more">🔎 <b>더 알아보기</b> · '+esc(a.parent.more)+'</div>';
+    h += '<div class="next">✦ <b>다음 별자리: '+esc(nx[0])+'</b>'+(nx.length>1 ? '<br>'+esc(nx.slice(1).join(" — ")) : '')+'</div>';
+    // 재료가 모두 감수를 마쳤을 때만 '감수받은'이라고 말해요
+    h += '<div class="aimark">'+(window.StoryAI && window.StoryAI.reviewed()
+           ? 'AI가 감수받은 설문대할망 이야기와 우리 가족 기록으로 만든 이야기예요. 원전에 없는 신화 내용은 지어내지 않아요.'
+           : 'AI가 <b>아직 감수 전인 재료(시험용 초안)</b>와 우리 가족 기록으로 만든 시험용 이야기예요. 재료에 없는 신화 내용은 지어내지 않게 했지만, 재료 자체는 사실과 다를 수 있어요.')+
+         (a.sources && a.sources.length ? '<span class="src">쓴 재료: '+esc(a.sources.join(", "))+'</span>' : '')+'</div>';
+    body.innerHTML = h;
+    foot.innerHTML = '<button class="btn" data-tab="map">새 별자리 찾아보기</button><button class="btn3" data-tab="stars">우리 별자리로 돌아가기</button>';
+    return;
+  }
+  // 기본 이야기 (AI 연결 안 함 · 실패할 때)
+  if(!kid){
+    h += '<p>아주 먼 옛날, 몸집이 아주 큰 <b>설문대할망</b>이 바다 한가운데에 제주를 만들었어요. 치마폭에 흙을 담아 나르는데, 해진 틈으로 흙이 조금씩 흘러내렸어요. 그 흙덩이 하나하나가 지금의 오름이 되었다고 전해져요.</p>';
+    h += '<p>그렇게 생긴 오름 가운데, 동쪽 들판에는 <b>'+nm.join('</b>, <b>')+'</b>이 있어요. 오래도록 밤하늘에서 흐리게 빛나던 이 네 오름이, 올해 한 가족의 발걸음으로 다시 이어졌어요.</p>';
+    h += '<p>'+S.lit[ord[0]]+' <b>'+nm[0]+'</b>에서 첫 별을 켜고, '+S.lit[ord[1]]+' <b>'+nm[1]+'</b>에서 두 번째 별을 켰어요. '+
+         '<b>'+nm[2]+'</b>까지 지나 마지막 <b>'+last+'</b>에서는 '+lastDay(false)+'.</p>';
+    h += '<div class="said">'+bjIcon()+'<div>할망이 흘린 흙 네 덩이가 이제 하늘에서 이어졌어요. 이게 우리 가족의 동쪽 들판 별자리예요.</div></div>';
+  } else {
+    h += '<p>옛날옛날에 엄청엄청 키가 큰 <b>설문대할망</b>이 살았어. 할망은 치마에 흙을 가득 담아 바다에 제주 섬을 만들었대.</p>';
+    h += '<p>그런데 치마에 작은 구멍이 있었어! 흙이 톡, 톡 떨어졌는데, 떨어진 흙덩이가 동글동글한 <b>오름</b>이 되었대.</p>';
+    h += '<p>네가 오른 <b>'+nm.join('</b>, <b>')+'</b>도 할망이 떨어뜨린 흙이야. 마지막 <b>'+last+'</b>에서는 '+lastDay(true)+'?</p>';
+    h += '<div class="said">'+bjIcon()+'<div>네가 끝까지 걸어 줘서 우리 넷이 손을 잡았어. 이제 밤하늘에서 같이 반짝일게!</div></div>';
+  }
+  h += '<div class="next">✦ <b>다음 별자리: 바다로 가는 다리</b><br>할망이 육지까지 다리를 놓으려던 이야기가 기다려요. 다음 여행에 이어서 채워요.</div>';
+  h += '<div class="aimark">체험용 예시 이야기예요. 실제 앱에서는 AI가 <b>민속학자 감수를 받은 설문대할망 원전 요약</b>만을 바탕으로, 우리 가족이 오른 오름·순서·날·날씨를 넣어 이야기를 만들어요. 원전에 없는 신화 내용은 지어내지 않아요.'+
+       '<span class="src">'+(S.storyWhy==="off" ? "지금은 AI를 연결하지 않아서 기본 이야기를 보여 드려요." : "AI 이야기를 만들지 못해서 기본 이야기를 보여 드려요.")+'</span></div>';
+  body.innerHTML = h;
+  foot.innerHTML = '<button class="btn" data-tab="map">새 별자리 찾아보기</button><button class="btn3" data-tab="stars">우리 별자리로 돌아가기</button>';
 }
 
 /* ---------- 누르기 ---------- */
@@ -588,6 +751,7 @@ document.addEventListener("click", function(e){
   if(d.o){ S.sel=d.o; rMap(); return; }
   if(d.choose){ S.today=d.choose; S.sel=d.choose; toast("오늘의 오름을 "+O[d.choose].name+"으로 바꿨어요."); show("home"); return; }
   if(d.pick){ S.pick=d.pick; rStars(); return; }
+  if(d.for){ S.storyFor=d.for; rStory(); return; }
   if(d.next){
     S.today=d.next; S.sel=d.next;
     S.plan = S.pick==="tomorrow" ? "tomorrow" : (S.weather==="rain" ? S.plan : null);
@@ -601,7 +765,7 @@ document.addEventListener("keydown", function(e){
   if(g && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); S.sel=g.dataset.o; rMap(); var n=document.querySelector('.ostar[data-o="'+S.sel+'"]'); if(n) n.focus(); }
 });
 $("stopBtn").addEventListener("click", function(){ stopWalk(); toast("괜찮아요. 내려가는 길도 함께 알려 드릴게요."); show("home"); });
-$("qrBtn").addEventListener("click", function(){ if(!S.walking) return; stopWalk(); S.viaQR=true; S.lit[S.today]="오늘"; show("summit"); });
+$("qrBtn").addEventListener("click", function(){ if(!S.walking) return; stopWalk(); lightToday(true); show("summit"); });
 $("pauseBtn").addEventListener("click", function(){ if(!S.walking) return; S.walking.paused=!S.walking.paused; this.textContent = S.walking.paused?"다시 걷기":"잠깐 쉬기"; });
 
 /* 체험 패널 */
@@ -612,10 +776,18 @@ function seg(id, attr, key){
     var say=$("homeSay"); if(S.screen==="home" && say){ say.classList.remove("flash"); void say.offsetWidth; say.classList.add("flash"); } });
 }
 seg("segWeather","w","weather"); seg("segRoad","r","road"); seg("segNet","n","net"); seg("segGps","g","gps");
-$("resetBtn").addEventListener("click", function(){ stopWalk(); fresh();
+$("almostBtn").addEventListener("click", function(){ stopWalk();
+  S.lit = {sonji:"그저께", yongnuni:"어제", baekyak:"오늘 오전"}; S.today="abu"; S.sel="abu"; S.plan=null; resetStory();
+  toast("아부오름만 남았어요. 출발해서 마지막 별을 켜 보세요."); show("home"); });
+$("fullBtn").addEventListener("click", function(){ stopWalk();
+  S.lit = {sonji:"그저께", yongnuni:"어제", baekyak:"오늘 오전", abu:"오늘"}; S.today="abu"; S.sel="abu"; S.plan=null;
+  S.lastWeather=S.weather; S.lastPlan=S.plan; S.viaQR=false; resetStory(); S.tab="stars"; show("story"); });
+$("resetBtn").addEventListener("click", function(){ stopWalk(); fresh(); resetStory();
   document.querySelectorAll(".seg").forEach(function(sg){ sg.querySelectorAll("button").forEach(function(x,i){ x.setAttribute("aria-pressed", i===0); }); });
   show("home"); });
 
+var C = window.AI_CONFIG;
+$("aiState").textContent = !window.StoryAI ? "파일 없음" : (C && C.enabled && C.endpoint) ? (C.localTest ? "연결함 (내 컴퓨터 테스트)" : "연결함") : "연결 안 함";
 show("home");
 })();
 </script>

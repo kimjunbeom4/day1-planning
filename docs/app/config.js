@@ -1,0 +1,59 @@
+/* ==========================================================
+   오름 별자리 — AI 연결 설정 (이 파일 한 곳에서만 바꿔요)
+   ----------------------------------------------------------
+   지금 상태: 연결 안 함 (enabled: false)
+   → 별자리 이야기는 정해 둔 틀에 가족 기록을 끼운 '기본 이야기'로 나와요.
+
+   연결하는 방법 (나중에)
+   1. 우리 서버(중계 서버)를 하나 만들어요. 서버가 prompts/system-prompt.md를
+      고정 지시로 붙이고, Claude API에 요청을 보내요.
+   2. 아래 endpoint에 그 서버 주소를 넣고 enabled를 true로 바꿔요.
+
+   ⚠ API 키는 절대 이 파일에 넣지 않아요.
+     이 사이트는 누구나 소스를 볼 수 있는 정적 사이트라서, 키는 서버에만 둬요.
+   ========================================================== */
+window.AI_CONFIG = {
+  // 연결 스위치. false = 연결 안 함 (지금)
+  enabled: false,
+
+  // 우리 중계 서버 주소. 예: "https://api.example.com/story"
+  // 비어 있으면 enabled가 true여도 연결하지 않아요.
+  endpoint: "",
+
+  // 서버에 알려 줄 모델 이름 (실제로 고르는 건 서버예요)
+  model: "claude-opus-5-5",
+
+  // 기다리는 최대 시간(밀리초). 넘으면 기본 이야기로 바꿔요.
+  timeoutMs: 8000,
+
+  // 답이 검사에 걸리면 다시 요청하는 횟수
+  retries: 1,
+
+  // 이야기 재료(감수 자료) 파일 — 앱이 읽어서 요청에 넣어요
+  sourcesPath: "data/story-sources.json",
+
+  // 고정 지시(시스템 프롬프트) 파일 — 서버가 읽어서 붙여요 (앱은 보내지 않아요)
+  promptPath: "prompts/system-prompt.md",
+
+  // 요청·응답 모양의 판 번호. 모양을 바꾸면 서버와 함께 올려요.
+  formatVersion: 1
+};
+
+/* ----------------------------------------------------------
+   내 컴퓨터 테스트 (tools/ai-test-server)
+   주소가 127.0.0.1 또는 localhost이고 끝에 ?ai=local 이 붙었을 때만 켜져요.
+   예: http://127.0.0.1:8765/app/?ai=local
+   GitHub Pages(공개 사이트)에서는 절대 켜지지 않아요 → 늘 '연결 안 함'.
+   테스트 서버의 AI는 하위 에이전트가 맡아서 답이 1~3분 걸려요.
+   ---------------------------------------------------------- */
+(function(){
+  var local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+  if(local && /[?&]ai=local\b/.test(location.search)){
+    var c = window.AI_CONFIG;
+    c.enabled = true;
+    c.endpoint = "/api/story";   // 테스트 서버의 이야기 주소
+    c.timeoutMs = 300000;        // 5분까지 기다려요
+    c.retries = 0;               // 에이전트가 미리 검사하니 다시 묻지 않아요
+    c.localTest = true;
+  }
+})();
