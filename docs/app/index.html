@@ -225,6 +225,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
      <div class="grab"></div>
      <div class="dist"><b id="distTx">정상까지 400m</b><span class="muted" id="minTx">· 10분쯤</span></div>
      <div class="muted small" id="walkName"></div>
+     <button class="btn2" id="qrBtn" style="margin-top:10px" hidden>정상 표지석 QR 코드로 별 켜기</button>
      <div class="row2" style="margin-top:10px">
       <button class="btn2" id="stopBtn">오늘은 여기까지</button>
       <button class="btn2" id="pauseBtn">잠깐 쉬기</button>
@@ -292,6 +293,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <legend>날씨 바꿔 보기</legend>
   <div class="seg" id="segWeather"><button data-w="rain" aria-pressed="true">🌧 비 (오전)</button><button data-w="after" aria-pressed="false">🌤 비 그침</button><button data-w="sun" aria-pressed="false">☀ 맑은 날</button></div>
  </fieldset>
+ <p class="small" style="margin:-4px 0 12px">통제는 지금 고른 오늘의 오름에만 걸려요. 걷는 중에 위치를 <b>못 잡음</b>으로 바꾸면 QR 코드로 별을 켤 수 있어요.</p>
  <fieldset>
   <legend>탐방로 상태</legend>
   <div class="seg" id="segRoad"><button data-r="open" aria-pressed="true">열림</button><button data-r="closed" aria-pressed="false">통제</button></div>
@@ -323,11 +325,12 @@ var CONS = {name:"동쪽 들판 별자리", ids:["sonji","yongnuni","abu","baeky
 var S;
 function fresh(){
   S = {tab:"home", screen:"home", weather:"rain", road:"open", net:"ok", gps:"ok", plan:null, today:"abu", sel:"abu",
-       fam:true, lit:{sonji:"그저께", yongnuni:"어제"}, pick:"tomorrow", walking:null};
+       fam:true, lit:{sonji:"그저께", yongnuni:"어제"}, pick:"tomorrow", walking:null, closedId:null, viaQR:false};
 }
 fresh();
 
 var $ = function(id){return document.getElementById(id);};
+function closed(k){ return S.road==="closed" && k===S.closedId; }
 function remain(){ return CONS.ids.filter(function(k){return !S.lit[k];}); }
 function bjIcon(){ return '<svg class="bj" aria-label="반짝이"><use href="#bj"/></svg>'; }
 
@@ -363,7 +366,7 @@ function rHome(){
     h += '<div class="say" id="homeSay">'+bjIcon()+'<div class="tx">오늘은 푹 쉬어요.<small>내일 아침에 날씨와 길 상태를 다시 알려 드릴게요.</small>'+
          '<button class="btn3" data-plan="now" style="min-height:40px;text-align:left;padding:0;margin-top:4px">오늘 갈래요 ›</button></div></div>';
     f = '<button class="btn2" data-go="prep">내일 갈 길 미리 보기</button><button class="btn3" data-tab="map">다른 오름 볼래요</button>';
-  } else if(S.road==="closed"){
+  } else if(closed(S.today)){
     h += '<div class="say" id="homeSay">'+bjIcon()+'<div class="tx">⛔ 오늘은 '+o.name+' 탐방로가 닫혀 있어요.<small>문이 닫힌 날은 들어갈 수 없어요. 다른 오름을 골라 볼까요?</small></div></div>';
     f = '<button class="btn" data-tab="map">다른 오름 고르기</button><button class="btn3" data-plan="tomorrow">내일 다시 볼게요</button>';
   } else if(S.net==="fail"){
@@ -387,7 +390,7 @@ function rHome(){
   $("homeFoot").innerHTML = f;
   h += '<div class="card hero">'+heroArt()+'<div class="in">'+
        (S.plan ? '<div class="when">'+(S.plan==="tomorrow"?"내일":"오늘 오후 2시")+'</div>' : '')+
-       '<div class="nm"><b>'+o.name+'</b>'+(S.road==="closed"&&S.plan!=="tomorrow"?'<span class="tag hard">⛔ 오늘 닫힘</span>':o.fam?'<span class="tag">👪 가족 코스</span>':'<span class="tag hard">어려운 길</span>')+'</div>'+
+       '<div class="nm"><b>'+o.name+'</b>'+(closed(S.today)&&S.plan!=="tomorrow"?'<span class="tag hard">⛔ 오늘 닫힘</span>':o.fam?'<span class="tag">👪 가족 코스</span>':'<span class="tag hard">어려운 길</span>')+'</div>'+
        '<div class="nums"><span>높이 <b>'+o.h+'m</b></span><span>왕복 <b>'+o.t+'분</b></span><span>'+o.lvl+'</span></div>'+
        '<div class="muted small" style="margin-top:3px">'+o.desc+'</div></div></div>';
   var r = remain().length;
@@ -412,10 +415,10 @@ function rMap(){
   Object.keys(O).forEach(function(k){
     var o=O[k]; if(S.fam && !o.fam) return;
     var lit=!!S.lit[k], sel=S.sel===k;
-    g += '<g class="ostar" tabindex="0" role="button" data-o="'+k+'" aria-label="'+o.name+(lit?" (별을 켰어요)":"")+'">'+
+    g += '<g class="ostar" tabindex="0" role="button" data-o="'+k+'" aria-label="'+o.name+(lit?" (별을 켰어요)":closed(k)?" (오늘 닫힘)":"")+'">'+
       '<circle cx="'+o.mx+'" cy="'+o.my+'" r="16" fill="transparent"/>'+
       (sel?'<circle class="ring" cx="'+o.mx+'" cy="'+o.my+'" r="11" fill="none" stroke="#ffffff" stroke-width="2"/>':'')+
-      '<circle cx="'+o.mx+'" cy="'+o.my+'" r="'+(lit?5.5:4.5)+'" fill="'+(lit?"#ffd36b":o.fam?"#c9d3f5":"#ff8a7a")+'"'+(lit?' filter="url(#gl)"':'')+'/></g>';
+      '<circle cx="'+o.mx+'" cy="'+o.my+'" r="'+(lit?5.5:4.5)+'" fill="'+(lit?"#ffd36b":closed(k)?"#5a6390":o.fam?"#c9d3f5":"#ff8a7a")+'"'+(lit?' filter="url(#gl)"':'')+'/></g>';
   });
   g += '<defs><filter id="gl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
     '<text x="235" y="240" fill="#aab5da" font-size="9" text-anchor="middle">별 하나가 오름 하나예요</text>'+
@@ -436,8 +439,9 @@ function rMap(){
   var o=O[S.sel], lit=!!S.lit[S.sel];
   $("mapSheet").innerHTML = '<div class="grab"></div><div class="nm"><b>'+o.name+'</b>'+(o.fam?'<span class="tag">👪 가족 코스</span>':'<span class="tag hard">어려운 길</span>')+'</div>'+
     '<div class="nums" style="margin-bottom:4px"><span>높이 <b>'+o.h+'m</b></span><span>왕복 <b>'+o.t+'분</b></span><span>'+o.lvl+'</span></div>'+
-    '<div class="muted small" style="margin-bottom:10px">'+(lit?"✦ "+S.lit[S.sel]+" 별을 켠 오름이에요.":o.desc)+'</div>'+
-    (S.sel===S.today ? '<button class="btn2 on" data-tab="home">지금 고른 오늘의 오름이에요</button>'
+    '<div class="muted small" style="margin-bottom:10px">'+(lit?"✦ "+S.lit[S.sel]+" 별을 켠 오름이에요.":closed(S.sel)?"⛔ 오늘은 탐방로가 닫혀 있어요.":o.desc)+'</div>'+
+    (closed(S.sel)&&!lit ? '<button class="btn2" disabled style="opacity:.6">오늘은 갈 수 없어요</button>'
+      : S.sel===S.today ? '<button class="btn2 on" data-tab="home">지금 고른 오늘의 오름이에요</button>'
       : lit ? '<button class="btn2" disabled style="opacity:.6">이미 별을 켰어요</button>'
       : '<button class="btn" data-choose="'+S.sel+'">이 오름으로 할게요</button>');
 }
@@ -447,9 +451,9 @@ function rPrep(){
   var o=O[S.today], h="", f="";
   $("prepTitle").textContent = "출발 준비 · "+o.name;
   h += '<div class="card big3"><div><b>'+o.h+'m</b><small>높이</small></div><div><b>'+o.t+'분</b><small>왕복</small></div><div><b>'+o.lvl.replace(" 길","")+'</b><small>길 난이도</small></div></div>';
-  if(S.road==="closed"){
+  if(closed(S.today) && S.plan!=="tomorrow"){
     h += '<div class="warn"><span aria-hidden="true">⛔</span><div><b>오늘은 탐방로가 닫혀 있어요.</b>다른 오름을 골라 볼까요?</div></div>';
-    f = '<button class="btn" data-tab="map">다른 오름 고르기</button>';
+    f = '<button class="btn" data-tab="map">다른 오름 고르기</button><button class="btn3" data-plan="tomorrow">내일 다시 볼게요</button>';
   } else if(S.net==="fail"){
     h += '<div class="warn"><span aria-hidden="true">📡</span><div><b>날씨와 길 상태를 확인하지 못했어요.</b>탐방로 입구 안내판에서 닫힘 여부를 꼭 확인해요.</div></div>';
     f = '<button class="btn" data-go="walk">안내판 확인했어요, 출발할게요</button><button class="btn3" data-retry>다시 불러오기</button>';
@@ -486,6 +490,7 @@ function rWalk(){
   $("walkName").textContent = O[S.today].name+" · 길 하나만 따라가요";
   $("walkAlert").classList.remove("show","good");
   $("pauseBtn").textContent = "잠깐 쉬기";
+  $("qrBtn").hidden = S.gps!=="lost";
 }
 var DUR = 11000;
 function startWalk(){
@@ -498,7 +503,8 @@ function startWalk(){
     if(W.last===null) W.last=ts;
     var dt=ts-W.last; W.last=ts;
     var lost = S.gps==="lost";
-    if(lost && !W.lost){ W.lost=true; $("me").setAttribute("opacity",".35"); alertSay('<b>📍 지금은 위치를 못 잡고 있어요.</b><small>나무 표지판을 따라 길 하나로만 걸어 주세요. 다시 잡히면 바로 알려 드릴게요.</small>'); }
+    $("qrBtn").hidden = !lost;
+    if(lost && !W.lost){ W.lost=true; $("me").setAttribute("opacity",".35"); alertSay('<b>📍 지금은 위치를 못 잡고 있어요.</b><small>나무 표지판을 따라 길 하나로만 걸어 주세요. 정상에 닿으면 표지석의 QR 코드로 별을 켤 수 있어요.</small>'); }
     if(!lost && W.lost){ W.lost=false; $("me").setAttribute("opacity","1"); alertSay('<b>다시 위치를 찾았어요.</b><small>길 위에 잘 있어요.</small>', true);
       setTimeout(function(){ if(S.walking===W && !W.lost) $("walkAlert").classList.remove("show"); }, 2200); }
     if(!W.paused && W.phase!==1 && !lost) W.p=Math.min(1, W.p+dt/DUR);
@@ -517,7 +523,7 @@ function startWalk(){
     var m = Math.round(400*(1-W.p)/10)*10;
     $("distTx").textContent = lost ? "위치 찾는 중" : m>0 ? "정상까지 "+m+"m" : "정상이에요!";
     $("minTx").textContent = lost ? "" : m>0 ? "· "+Math.max(1,Math.round(10*(1-W.p)))+"분쯤" : "";
-    if(W.p>=1){ S.walking=null; S.lit[S.today]="오늘"; setTimeout(function(){ show("summit"); }, 500); return; }
+    if(W.p>=1){ S.walking=null; S.viaQR=false; S.lit[S.today]="오늘"; setTimeout(function(){ show("summit"); }, 500); return; }
     W.raf=requestAnimationFrame(frame);
   }
   W.raf=requestAnimationFrame(frame);
@@ -528,7 +534,7 @@ function stopWalk(){ if(S.walking){ cancelAnimationFrame(S.walking.raf); S.walki
 function rSummit(){
   var r=remain().length;
   $("sumTitle").textContent = O[S.today].name+" 별이 켜졌어요";
-  $("sumSub").innerHTML = (r? "별자리까지 오름 "+r+"곳 남았어요." : "동쪽 들판 별자리를 다 채웠어요!")+"<br>내려가는 길도 천천히 걸어요.";
+  $("sumSub").innerHTML = (r? "별자리까지 오름 "+r+"곳 남았어요." : "동쪽 들판 별자리를 다 채웠어요!")+"<br>"+(S.viaQR?"QR 코드로 별을 켰어요. ":"")+"내려가는 길도 천천히 걸어요.";
 }
 
 /* ---------- 5 우리 별자리 ---------- */
@@ -595,12 +601,13 @@ document.addEventListener("keydown", function(e){
   if(g && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); S.sel=g.dataset.o; rMap(); var n=document.querySelector('.ostar[data-o="'+S.sel+'"]'); if(n) n.focus(); }
 });
 $("stopBtn").addEventListener("click", function(){ stopWalk(); toast("괜찮아요. 내려가는 길도 함께 알려 드릴게요."); show("home"); });
+$("qrBtn").addEventListener("click", function(){ if(!S.walking) return; stopWalk(); S.viaQR=true; S.lit[S.today]="오늘"; show("summit"); });
 $("pauseBtn").addEventListener("click", function(){ if(!S.walking) return; S.walking.paused=!S.walking.paused; this.textContent = S.walking.paused?"다시 걷기":"잠깐 쉬기"; });
 
 /* 체험 패널 */
 function seg(id, attr, key){
   $(id).addEventListener("click", function(e){ var b=e.target.closest("button"); if(!b) return;
-    S[key]=b.dataset[attr]; this.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x===b); });
+    S[key]=b.dataset[attr]; if(key==="road") S.closedId=S.today;    this.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x===b); });
     if(S.screen!=="walk") render(S.screen);
     var say=$("homeSay"); if(S.screen==="home" && say){ say.classList.remove("flash"); void say.offsetWidth; say.classList.add("flash"); } });
 }
