@@ -1,0 +1,239 @@
+{
+  "version": "2026-12-17 초안 1",
+  "about": "오늘의 오름 고르기에 쓰는 오름 정보 표. 기능 문서: ../../오늘의오름_고르기.html",
+  "warning": "AI가 만든 초안이에요. 높이, 걷는 시간, 좌표, 주차·정류장, 붐비는 때, 통제 안내는 모두 실제와 다를 수 있어요. 항목마다 status가 '확인 필요'인 동안은 앱이 '정보가 실제와 다를 수 있어요'를 함께 보여 줘요. 처음 6곳(손지~거문)은 시제품 값을 그대로 옮겼어요.",
+  "fields": {
+    "id": "영문 id (시제품·이야기 재료와 같은 id)",
+    "name": "오름 이름",
+    "area": "동쪽 | 서쪽 | 제주시 | 서귀포",
+    "lat/lng": "입구 근처 대략 좌표 (소수 둘째 자리, 약 1km 오차) — 가까운 순서용",
+    "h": "높이(m, 주변 땅에서 잰 높이 '비고')",
+    "t": "왕복 걷는 시간(분, 아이와 천천히 기준)",
+    "lvl": "쉬운 길 | 보통 길 | 어려운 길",
+    "fam": "가족 코스 여부",
+    "park/wc": "주차장, 화장실 위치 (null이면 없거나 모름)",
+    "bus": "가까운 정류장에서 걷는 시간(분). null이면 버스로 가기 어려움",
+    "stairs": "계단·가파른 길 메모 (없으면 null)",
+    "reserve": "예약이 필요한지",
+    "crowd": "붐비는 때 (없으면 null)",
+    "notice": "통제·휴식년 같은 알림 (없으면 null)",
+    "constellation": "속한 별자리 id (없으면 null)",
+    "tags": "카드 이유 줄·필터에 쓰는 특징",
+    "match": "고르기 조건. ages: 갈 수 있는 아이 나이, walk: 고를 수 있는 걸을 시간(분), transport: 갈 수 있는 이동 수단, when: 좋은 출발 때, rain: ok(비에도 괜찮음) | careful(비 그친 뒤 조심) | avoid(비 오는 날 피함)",
+    "status": "확인 필요 | 확인함"
+  },
+  "tag_list": ["가족코스", "쉬운길", "30분코스", "계단", "가파름", "분화구", "능선", "억새", "숲길", "그늘", "바다보기", "한라산보기", "해돋이", "해넘이", "시내가까움", "버스가능", "주차넉넉", "예약", "사진명소", "유모차어려움", "붐빔주의", "휴식년알림"],
+  "constellations": [
+    { "id": "east-field", "name": "동쪽 들판 별자리", "oreum_ids": ["sonji", "yongnuni", "abu", "baekyak"], "status": "확인 필요" },
+    { "id": "sea-bridge", "name": "바다로 가는 다리", "oreum_ids": ["sarabong", "byeoldobong", "wondangbong", "dodubong"], "status": "확인 필요", "note": "다음 별자리 초안. 할망이 육지 쪽으로 다리를 놓으려던 이야기라서, 북쪽 바닷가 오름으로 묶었어요." }
+  ],
+  "oreums": [
+    {
+      "id": "sonji", "name": "손지오름", "area": "동쪽", "lat": 33.47, "lng": 126.84,
+      "h": 80, "t": 40, "lvl": "쉬운 길", "fam": true, "park": "입구 앞 · 30m", "wc": "주차장 옆", "bus": null,
+      "stairs": null, "reserve": false, "crowd": null, "notice": null, "constellation": "east-field",
+      "desc": "들판이 넓게 보이는 낮은 오름이에요.",
+      "tags": ["가족코스", "쉬운길", "능선", "한라산보기", "주차넉넉"],
+      "match": { "ages": ["4-6", "7-9", "10+", "adult"], "walk": [60, 120], "transport": ["car", "taxi"], "when": ["morning", "afternoon"], "rain": "careful" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "yongnuni", "name": "용눈이오름", "area": "동쪽", "lat": 33.46, "lng": 126.83,
+      "h": 88, "t": 40, "lvl": "쉬운 길", "fam": true, "park": "입구 앞 · 80m", "wc": "주차장 옆", "bus": null,
+      "stairs": null, "reserve": false, "crowd": "주말 오전", "notice": "쉬었다가 다시 연 오름이에요. 정해진 길로만 걸어요.", "constellation": "east-field",
+      "desc": "부드러운 능선을 따라 걷는 오름이에요.",
+      "tags": ["가족코스", "쉬운길", "능선", "분화구", "사진명소", "붐빔주의", "휴식년알림"],
+      "match": { "ages": ["4-6", "7-9", "10+", "adult"], "walk": [60, 120], "transport": ["car", "taxi"], "when": ["afternoon"], "rain": "careful" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "abu", "name": "아부오름", "area": "동쪽", "lat": 33.43, "lng": 126.77,
+      "h": 51, "t": 30, "lvl": "쉬운 길", "fam": true, "park": "입구 앞 · 50m", "wc": "주차장 옆", "bus": null,
+      "stairs": null, "reserve": false, "crowd": null, "notice": null, "constellation": "east-field",
+      "desc": "아이와 천천히 다녀오기 좋은 숨은 오름이에요.",
+      "tags": ["가족코스", "쉬운길", "30분코스", "분화구", "사진명소"],
+      "match": { "ages": ["4-6", "7-9", "10+", "adult"], "walk": [30, 60, 120], "transport": ["car", "taxi"], "when": ["morning", "afternoon"], "rain": "careful" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "baekyak", "name": "백약이오름", "area": "동쪽", "lat": 33.43, "lng": 126.79,
+      "h": 132, "t": 50, "lvl": "보통 길", "fam": true, "park": "입구 앞 · 20m", "wc": "입구 옆", "bus": null,
+      "stairs": "입구부터 나무 계단이 이어져요. 중간에 쉬어 갈 곳이 많아요.", "reserve": false, "crowd": null, "notice": null, "constellation": "east-field",
+      "desc": "계단이 있지만 쉬어 갈 곳이 많아요.",
+      "tags": ["가족코스", "계단", "분화구", "능선", "한라산보기", "주차넉넉"],
+      "match": { "ages": ["7-9", "10+", "adult"], "walk": [60, 120], "transport": ["car", "taxi"], "when": ["morning", "afternoon"], "rain": "careful" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "darangsi", "name": "다랑쉬오름", "area": "동쪽", "lat": 33.48, "lng": 126.82,
+      "h": 227, "t": 70, "lvl": "어려운 길", "fam": false, "park": "입구 앞 · 40m", "wc": "주차장 옆", "bus": null,
+      "stairs": "지그재그로 가파른 길이 길게 이어져요.", "reserve": false, "crowd": "주말 오전", "notice": null, "constellation": null,
+      "desc": "가파른 길이 길어 아이와는 어려워요.",
+      "tags": ["가파름", "분화구", "바다보기", "한라산보기", "사진명소", "유모차어려움", "붐빔주의"],
+      "match": { "ages": ["10+", "adult"], "walk": [120], "transport": ["car", "taxi"], "when": ["morning"], "rain": "avoid" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "geomun", "name": "거문오름", "area": "제주시", "lat": 33.45, "lng": 126.71,
+      "h": 112, "t": 60, "lvl": "보통 길", "fam": true, "park": "탐방안내소", "wc": "안내소 안", "bus": null,
+      "stairs": "숲길에 오르막 계단 구간이 있어요.", "reserve": true, "crowd": null, "notice": "미리 예약하고, 정해진 시간에 해설사와 함께 들어가요.", "constellation": null,
+      "desc": "숲이 깊은 오름이에요. 예약하고 가요.",
+      "tags": ["가족코스", "숲길", "그늘", "분화구", "계단", "예약"],
+      "match": { "ages": ["7-9", "10+", "adult"], "walk": [60, 120], "transport": ["car", "taxi"], "when": ["morning"], "rain": "careful" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "akkeundarangsi", "name": "아끈다랑쉬오름", "area": "동쪽", "lat": 33.47, "lng": 126.82,
+      "h": 58, "t": 30, "lvl": "쉬운 길", "fam": true, "park": "다랑쉬오름 주차장 · 300m", "wc": "다랑쉬오름 주차장", "bus": null,
+      "stairs": null, "reserve": false, "crowd": null, "notice": null, "constellation": null,
+      "desc": "다랑쉬오름 앞의 작은 오름이에요. 가을이면 분화구가 억새로 가득해요.",
+      "tags": ["가족코스", "쉬운길", "30분코스", "분화구", "억새", "사진명소"],
+      "match": { "ages": ["4-6", "7-9", "10+", "adult"], "walk": [30, 60, 120], "transport": ["car", "taxi"], "when": ["morning", "afternoon"], "rain": "careful" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "jimibong", "name": "지미봉", "area": "동쪽", "lat": 33.50, "lng": 126.90,
+      "h": 160, "t": 60, "lvl": "어려운 길", "fam": false, "park": "입구 앞 · 작음", "wc": null, "bus": 15,
+      "stairs": "짧지만 아주 가파른 계단길이에요.", "reserve": false, "crowd": null, "notice": null, "constellation": null,
+      "desc": "정상에서 성산일출봉과 우도가 한눈에 보이는 바닷가 오름이에요.",
+      "tags": ["가파름", "계단", "바다보기", "해돋이", "사진명소", "유모차어려움", "버스가능"],
+      "match": { "ages": ["10+", "adult"], "walk": [60, 120], "transport": ["car", "taxi", "bus"], "when": ["morning"], "rain": "avoid" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "nopeun", "name": "높은오름", "area": "동쪽", "lat": 33.44, "lng": 126.76,
+      "h": 175, "t": 70, "lvl": "어려운 길", "fam": false, "park": "길가 · 작음", "wc": null, "bus": null,
+      "stairs": "풀숲 사이 가파른 흙길이 이어져요.", "reserve": false, "crowd": null, "notice": null, "constellation": null,
+      "desc": "이름처럼 동쪽 들판에서 높은 편인 오름이에요. 사람이 적어요.",
+      "tags": ["가파름", "한라산보기", "분화구", "유모차어려움"],
+      "match": { "ages": ["10+", "adult"], "walk": [120], "transport": ["car", "taxi"], "when": ["morning"], "rain": "avoid" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "ttarabi", "name": "따라비오름", "area": "동쪽", "lat": 33.39, "lng": 126.73,
+      "h": 107, "t": 50, "lvl": "보통 길", "fam": true, "park": "입구 앞 · 50m", "wc": "주차장 옆", "bus": null,
+      "stairs": "올라가는 첫 구간에 계단이 있어요.", "reserve": false, "crowd": "가을 주말", "notice": null, "constellation": null,
+      "desc": "분화구가 여러 개 이어진 오름이에요. 가을 억새가 아름다워요.",
+      "tags": ["가족코스", "계단", "분화구", "능선", "억새", "사진명소", "붐빔주의"],
+      "match": { "ages": ["7-9", "10+", "adult"], "walk": [60, 120], "transport": ["car", "taxi"], "when": ["morning", "afternoon"], "rain": "careful" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "keunsasumi", "name": "큰사슴이오름", "area": "동쪽", "lat": 33.40, "lng": 126.75,
+      "h": 125, "t": 60, "lvl": "보통 길", "fam": true, "park": "갑마장길 주차장 · 200m", "wc": "주차장 옆", "bus": null,
+      "stairs": "나무 계단이 길게 있어요.", "reserve": false, "crowd": null, "notice": null, "constellation": null,
+      "desc": "넓은 들판과 풍력 발전기가 내려다보이는 오름이에요.",
+      "tags": ["가족코스", "계단", "능선", "억새", "한라산보기"],
+      "match": { "ages": ["7-9", "10+", "adult"], "walk": [60, 120], "transport": ["car", "taxi"], "when": ["morning", "afternoon"], "rain": "careful" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "sarabong", "name": "사라봉", "area": "제주시", "lat": 33.52, "lng": 126.55,
+      "h": 98, "t": 30, "lvl": "쉬운 길", "fam": true, "park": "공원 주차장 · 100m", "wc": "공원 안", "bus": 5,
+      "stairs": "포장된 길과 낮은 계단이에요.", "reserve": false, "crowd": "해 질 때", "notice": null, "constellation": "sea-bridge",
+      "desc": "시내에서 가까운 바닷가 오름이에요. 해 질 녘 바다가 아름다워요.",
+      "tags": ["가족코스", "쉬운길", "30분코스", "바다보기", "해넘이", "시내가까움", "버스가능", "사진명소", "붐빔주의"],
+      "match": { "ages": ["4-6", "7-9", "10+", "adult"], "walk": [30, 60, 120], "transport": ["car", "taxi", "bus"], "when": ["morning", "afternoon"], "rain": "ok" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "byeoldobong", "name": "별도봉", "area": "제주시", "lat": 33.52, "lng": 126.56,
+      "h": 100, "t": 40, "lvl": "쉬운 길", "fam": true, "park": "사라봉 공원 주차장 · 300m", "wc": "사라봉 공원 안", "bus": 10,
+      "stairs": null, "reserve": false, "crowd": null, "notice": "바다 쪽 절벽 둘레길은 난간 안쪽으로만 걸어요.", "constellation": "sea-bridge",
+      "desc": "사라봉과 이어진 오름이에요. 바다를 따라 둘레길을 걸어요.",
+      "tags": ["가족코스", "쉬운길", "바다보기", "시내가까움", "버스가능"],
+      "match": { "ages": ["4-6", "7-9", "10+", "adult"], "walk": [60, 120], "transport": ["car", "taxi", "bus"], "when": ["morning", "afternoon"], "rain": "careful" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "wondangbong", "name": "원당봉", "area": "제주시", "lat": 33.53, "lng": 126.61,
+      "h": 120, "t": 40, "lvl": "보통 길", "fam": true, "park": "입구 앞 · 50m", "wc": "입구 옆", "bus": 10,
+      "stairs": "포장된 오르막이 이어져요.", "reserve": false, "crowd": null, "notice": null, "constellation": "sea-bridge",
+      "desc": "바닷가 마을 뒤에 솟은 오름이에요. 정상 둘레를 따라 바다가 보여요.",
+      "tags": ["가족코스", "분화구", "바다보기", "해돋이", "시내가까움", "버스가능"],
+      "match": { "ages": ["7-9", "10+", "adult"], "walk": [60, 120], "transport": ["car", "taxi", "bus"], "when": ["morning", "afternoon"], "rain": "ok" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "dodubong", "name": "도두봉", "area": "제주시", "lat": 33.51, "lng": 126.47,
+      "h": 55, "t": 20, "lvl": "쉬운 길", "fam": true, "park": "입구 앞 · 50m", "wc": "입구 옆", "bus": 10,
+      "stairs": "짧은 나무 계단이에요.", "reserve": false, "crowd": "해 질 때", "notice": null, "constellation": "sea-bridge",
+      "desc": "공항 옆 작은 오름이에요. 비행기가 뜨고 내리는 모습이 보여요.",
+      "tags": ["가족코스", "쉬운길", "30분코스", "바다보기", "해넘이", "시내가까움", "버스가능", "사진명소", "붐빔주의"],
+      "match": { "ages": ["4-6", "7-9", "10+", "adult"], "walk": [30, 60, 120], "transport": ["car", "taxi", "bus"], "when": ["morning", "afternoon"], "rain": "ok" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "saebyeol", "name": "새별오름", "area": "서쪽", "lat": 33.37, "lng": 126.36,
+      "h": 119, "t": 50, "lvl": "보통 길", "fam": true, "park": "넓은 주차장 · 100m", "wc": "주차장 옆", "bus": null,
+      "stairs": "앞쪽 길은 짧지만 가팔라요. 뒤쪽 길이 더 완만해요.", "reserve": false, "crowd": "주말 오후, 3월 들불 축제", "notice": null, "constellation": null,
+      "desc": "가을 억새와 해넘이로 이름난 서쪽 오름이에요.",
+      "tags": ["가족코스", "억새", "해넘이", "능선", "사진명소", "주차넉넉", "붐빔주의"],
+      "match": { "ages": ["7-9", "10+", "adult"], "walk": [60, 120], "transport": ["car", "taxi"], "when": ["morning"], "rain": "careful" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "geumoreum", "name": "금오름", "area": "서쪽", "lat": 33.36, "lng": 126.30,
+      "h": 178, "t": 50, "lvl": "보통 길", "fam": true, "park": "입구 앞 · 50m", "wc": "입구 옆", "bus": null,
+      "stairs": "포장된 오르막길이라 계단은 적지만 경사가 있어요.", "reserve": false, "crowd": "해 질 때", "notice": null, "constellation": null,
+      "desc": "정상 분화구에 작은 연못이 있는 오름이에요.",
+      "tags": ["가족코스", "분화구", "해넘이", "바다보기", "사진명소", "붐빔주의"],
+      "match": { "ages": ["7-9", "10+", "adult"], "walk": [60, 120], "transport": ["car", "taxi"], "when": ["morning", "afternoon"], "rain": "careful" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "nokkome", "name": "노꼬메오름", "area": "서쪽", "lat": 33.40, "lng": 126.38,
+      "h": 234, "t": 100, "lvl": "어려운 길", "fam": false, "park": "탐방로 주차장 · 1km", "wc": "주차장", "bus": null,
+      "stairs": "긴 숲길 뒤로 가파른 계단이 이어져요.", "reserve": false, "crowd": null, "notice": null, "constellation": null,
+      "desc": "숲길을 지나 오르는 높은 오름이에요. 정상에서 한라산이 가까이 보여요.",
+      "tags": ["가파름", "계단", "숲길", "한라산보기", "유모차어려움"],
+      "match": { "ages": ["10+", "adult"], "walk": [120], "transport": ["car", "taxi"], "when": ["morning"], "rain": "avoid" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "jeoji", "name": "저지오름", "area": "서쪽", "lat": 33.34, "lng": 126.27,
+      "h": 104, "t": 60, "lvl": "쉬운 길", "fam": true, "park": "마을 주차장 · 100m", "wc": "주차장 옆", "bus": 15,
+      "stairs": "정상 전망대 앞 짧은 계단만 있어요.", "reserve": false, "crowd": null, "notice": null, "constellation": null,
+      "desc": "나무 그늘이 짙은 숲길로 둘러싸인 오름이에요. 여름에도 걷기 좋아요.",
+      "tags": ["가족코스", "쉬운길", "숲길", "그늘", "분화구", "버스가능"],
+      "match": { "ages": ["4-6", "7-9", "10+", "adult"], "walk": [60, 120], "transport": ["car", "taxi", "bus"], "when": ["morning", "afternoon"], "rain": "ok" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "gogeunsan", "name": "고근산", "area": "서귀포", "lat": 33.27, "lng": 126.53,
+      "h": 171, "t": 60, "lvl": "보통 길", "fam": true, "park": "입구 앞 · 50m", "wc": "입구 옆", "bus": 10,
+      "stairs": "나무 계단이 꾸준히 이어져요.", "reserve": false, "crowd": null, "notice": null, "constellation": null,
+      "desc": "서귀포 시내 뒤 오름이에요. 바다와 섬, 한라산이 함께 보여요.",
+      "tags": ["가족코스", "계단", "분화구", "바다보기", "한라산보기", "시내가까움", "버스가능"],
+      "match": { "ages": ["7-9", "10+", "adult"], "walk": [60, 120], "transport": ["car", "taxi", "bus"], "when": ["morning", "afternoon"], "rain": "careful" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "gunsan", "name": "군산오름", "area": "서귀포", "lat": 33.25, "lng": 126.37,
+      "h": 280, "t": 30, "lvl": "쉬운 길", "fam": true, "park": "정상 아래 · 좁은 길 끝", "wc": null, "bus": null,
+      "stairs": "정상 아래까지 차로 가고, 짧은 계단만 올라요. 가는 차길이 좁아요.", "reserve": false, "crowd": "해 뜰 때", "notice": "가는 길이 좁아 큰 차는 조심해요.", "constellation": null,
+      "desc": "차로 거의 정상까지 갈 수 있는 오름이에요. 남쪽 바다와 섬이 넓게 보여요.",
+      "tags": ["가족코스", "쉬운길", "30분코스", "바다보기", "한라산보기", "해돋이", "사진명소", "붐빔주의"],
+      "match": { "ages": ["4-6", "7-9", "10+", "adult"], "walk": [30, 60, 120], "transport": ["car", "taxi"], "when": ["morning", "afternoon"], "rain": "careful" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "mulyeongari", "name": "물영아리오름", "area": "서귀포", "lat": 33.37, "lng": 126.69,
+      "h": 128, "t": 70, "lvl": "어려운 길", "fam": false, "park": "입구 앞 · 50m", "wc": "입구 옆", "bus": null,
+      "stairs": "정상 분화구까지 가파른 계단이 아주 많아요.", "reserve": false, "crowd": null, "notice": "분화구 습지는 보호 구역이라 정해진 데크로만 봐요.", "constellation": null,
+      "desc": "분화구에 습지가 있는 오름이에요. 숲과 계단이 이어져요.",
+      "tags": ["가파름", "계단", "숲길", "그늘", "분화구", "유모차어려움"],
+      "match": { "ages": ["10+", "adult"], "walk": [120], "transport": ["car", "taxi"], "when": ["morning"], "rain": "avoid" },
+      "status": "확인 필요"
+    },
+    {
+      "id": "songaksan", "name": "송악산", "area": "서귀포", "lat": 33.21, "lng": 126.29,
+      "h": 99, "t": 60, "lvl": "쉬운 길", "fam": true, "park": "넓은 주차장 · 50m", "wc": "주차장 옆", "bus": 5,
+      "stairs": null, "reserve": false, "crowd": "주말 오후", "notice": "정상 쪽은 쉬는 기간이라 막혀 있을 수 있어요. 바다 둘레길을 걸어요.", "constellation": null,
+      "desc": "바다를 따라 둘레길을 걷는 오름이에요. 산방산과 형제섬이 보여요.",
+      "tags": ["가족코스", "쉬운길", "바다보기", "사진명소", "주차넉넉", "버스가능", "붐빔주의", "휴식년알림"],
+      "match": { "ages": ["4-6", "7-9", "10+", "adult"], "walk": [60, 120], "transport": ["car", "taxi", "bus"], "when": ["morning"], "rain": "careful" },
+      "status": "확인 필요"
+    }
+  ]
+}

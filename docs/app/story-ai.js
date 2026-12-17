@@ -57,6 +57,18 @@ function inOrder(text, names){
   for(var i=0;i<names.length;i++){ var p = text.indexOf(names[i], at); if(p<0) return false; at = p + names[i].length; }
   return true;
 }
+/* 같은 말 덩어리(띄어쓰기 포함 REPEAT_LEN자 이상)가 두 번 나오면 그 말을 돌려줘요. 없으면 "" */
+var REPEAT_LEN = 14;
+function repeated(text){
+  var t = String(text).replace(/\s+/g," ");
+  for(var i=0; i+REPEAT_LEN<=t.length; i++){
+    var piece = t.substr(i, REPEAT_LEN);
+    if(piece.trim().length < REPEAT_LEN) continue;            // 앞뒤 띄어쓰기만 다른 조각은 건너뛰어요
+    if(t.indexOf(piece, i+REPEAT_LEN) >= 0) return piece.trim();
+  }
+  return "";
+}
+
 function check(s, record){
   if(!s || typeof s!=="object") return "JSON이 아니에요";
   if(s.cannot_answer) return "AI가 만들 수 없다고 했어요: "+(s.reason||"");
@@ -73,6 +85,8 @@ function check(s, record){
     // 짧은 쪽은 10% 넉넉하게 봐요 (부모 360자, 아이 225자부터)
     if(n < LIM[who][0]*0.9 || n > LIM[who][1]) return who+" 본문 길이가 범위 밖이에요 ("+n+"자)";
     if(!inOrder(v.paragraphs.join(" "), names)) return who+" 버전에 오른 오름이 다 없거나 순서가 달라요";
+    var rep = repeated(v.paragraphs.concat([v.banjjak]).join(" "));
+    if(rep) return who+" 버전에 같은 말이 두 번 나와요: \""+rep+"\"";
   }
   // 끝에 말 걸기: 아이 질문은 꼭, 부모 '더 알아보기'는 없으면 ""
   var q = s.kid.question, more = s.parent.more;

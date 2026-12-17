@@ -4,7 +4,7 @@
 #   NO_REQUEST            (nothing arrived within TimeoutSec)
 #   STOP                  (queue/STOP exists -> the agent should finish)
 # For a request it writes queue/work-<id>.txt = what the real server would send to the AI:
-#   [SYSTEM]  prompts/system-prompt.md below the first '---' line
+#   [SYSTEM]  prompts/system-prompt.md block for the request feature
 #   [USER]    the request's "input" as JSON
 param([int]$TimeoutSec = 150)   # under 3 minutes so the agent's tool call stays in the foreground
 $Here  = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -20,10 +20,16 @@ while (((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec) {
     $body = [IO.File]::ReadAllText($req.FullName, $utf8)
     $work = Join-Path $Queue "work-$id.json"
     Move-Item $req.FullName $work -Force
-    # system prompt = everything after the first line that is exactly '---'
+    # system prompt = the block under '<!-- feature: X -->' (X = request feature) up to the next marker
     $lines = [IO.File]::ReadAllLines($Prompt, $utf8)
-    $i = [Array]::IndexOf($lines, "---")
-    $system = ($lines[($i + 1)..($lines.Length - 1)] -join "`n").Trim()
+    $feature = ($body | ConvertFrom-Json).feature
+    if (-not $feature) { $feature = "constellation_story" }
+    $start = [Array]::IndexOf($lines, "<!-- feature: $feature -->")
+    if ($start -lt 0) { throw "no prompt block for feature $feature" }
+    $end = $lines.Length
+    for ($k = $start + 1; $k -lt $lines.Length; $k++) { if ($lines[$k].StartsWith("<!-- feature:")) { $end = $k; break } }
+    $system = ($lines[($start + 1)..($end - 1)] -join "`n").Trim()
+    if ($system.EndsWith("---")) { $system = $system.Substring(0, $system.Length - 3).Trim() }
     $userJson = ($body | ConvertFrom-Json).input | ConvertTo-Json -Depth 20
     $txt = "[SYSTEM]`n" + $system + "`n`n[USER]`n" + $userJson + "`n"
     $txtPath = Join-Path $Queue "work-$id.txt"

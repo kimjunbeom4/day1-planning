@@ -17,6 +17,8 @@ secrets.*
 service-account*.json
 
 # --- 키를 넣을 수 있는 내 컴퓨터 전용 설정 ---
+# docs/app/config.js 는 일부러 올려요: 공개 사이트가 읽어야 하고, 키 칸이 없어요
+# (연결 스위치·중계 서버 주소·기다리는 시간만). 키는 중계 서버의 .env 에만 둬요.
 # 진짜 값은 config.local.js 같은 이름으로 두고, 올리는 건 예시 파일만
 *.local.js
 *.local.json

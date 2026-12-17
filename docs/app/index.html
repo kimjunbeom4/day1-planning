@@ -76,6 +76,31 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .hero .nm b{font-size:20px}
 .when{font-size:13.5px;color:#cfd9f7;font-weight:700}
 
+/* 우리 가족에 맞게 고르기 */
+.fq{display:flex;flex-direction:column;gap:6px}
+.fq .lb{font-size:13.5px;font-weight:700;color:var(--ink2)}
+.fq .opts{display:flex;gap:6px;flex-wrap:wrap}
+.fq .opts .chip{min-height:40px;padding:0 13px;font-size:13.5px}
+.fit{border-radius:16px;background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.fit.top1{box-shadow:inset 0 0 0 1.5px var(--star)}
+.aibox{border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,rgba(255,211,107,.14),rgba(255,211,107,.04));display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.aibox .hd{font-size:13px;font-weight:700;color:var(--star)}
+.aibox .tx2{font-size:15px;line-height:1.55}
+.aibox .ct{font-size:13px;opacity:.9}
+.aibox .src{font-size:12px;opacity:.7}
+.fit .nm{display:flex;align-items:center;gap:8px}
+.fit .nm .rk{flex:none;width:24px;height:24px;border-radius:50%;background:#3b4a80;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.fit.top1 .nm .rk{background:var(--star);color:#0c1530}
+.fit .nm b{flex:1;font-size:17px}
+.fit .pt{flex:none;font-size:13px;font-weight:800;color:var(--star)}
+.fit .why{font-size:13.5px;color:#dfe6fb}
+.fit .bd{font-size:12px;color:var(--ink2)}
+.rules{font-size:12.5px;color:var(--ink2)}
+.rules summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.rules table{width:100%;border-collapse:collapse;margin-top:4px}
+.rules td,.rules th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}
+.rules td.p{white-space:nowrap;font-weight:800;color:var(--ink)}
+
 /* 지도 */
 .chips{display:flex;gap:6px;padding:0 16px 6px;flex-wrap:wrap}
 .chip{min-height:44px;border-radius:22px;padding:0 16px;border:1.5px solid #3b4a80;background:none;font-size:14px;font-weight:700;color:var(--ink2)}
@@ -216,6 +241,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div class="foot" id="homeFoot"></div>
    </section>
 
+   <!-- 1-1 우리 가족에 맞게 고르기 (규칙 점수 추천, pick.js) -->
+   <section class="scr" id="fit" aria-label="우리 가족에 맞게 고르기">
+    <div class="top sub"><button class="ib" data-back aria-label="뒤로">‹</button><h1>우리 가족에 맞게 고르기</h1></div>
+    <div class="body" id="fitBody"></div>
+    <div class="foot" id="fitFoot"></div>
+   </section>
+
    <!-- 2 밤하늘 지도 -->
    <section class="scr" id="map" aria-label="밤하늘 지도">
     <div class="top"><h1>밤하늘 지도</h1></div>
@@ -349,6 +381,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </aside>
 
 <script src="config.js"></script>
+<script src="pick.js"></script>
+<script src="pick-ai.js"></script>
 <script src="story-ai.js"></script>
 <script>
 (function(){
@@ -368,7 +402,8 @@ var CONS = {name:"동쪽 들판 별자리", ids:["sonji","yongnuni","abu","baeky
 var S;
 function fresh(){
   S = {tab:"home", screen:"home", weather:"rain", road:"open", net:"ok", gps:"ok", plan:null, today:"abu", sel:"abu",
-       fam:true, lit:{sonji:"그저께", yongnuni:"어제"}, pick:"tomorrow", walking:null, closedId:null, viaQR:false, lastWeather:null, lastPlan:null, storyFor:"parent", storyReady:false, story:null, storyWhy:"", storyJob:0};
+       fam:true, lit:{sonji:"그저께", yongnuni:"어제"}, pick:"tomorrow", walking:null, closedId:null, viaQR:false, lastWeather:null, lastPlan:null, storyFor:"parent", storyReady:false, story:null, storyWhy:"", storyJob:0,
+       fitQ:{age:"7-9", walk:60, transport:"car", when:"morning", area:"동쪽"}, fitRes:null, fitErr:"", fitWhy:null, fitAI:null, fitAIn:0};
 }
 fresh();
 
@@ -392,7 +427,7 @@ function show(id){
   if(id==="summit"){ var el=$("summit"); el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }
   $("clock").textContent = (id==="stars"||id==="story") ? "19:40" : (id==="walk"||id==="summit"||id==="prep") ? "14:0"+(id==="prep"?"0":"5") : (S.plan==="afternoon"?"13:50":"8:12");
 }
-function render(id){ ({home:rHome, map:rMap, prep:rPrep, walk:rWalk, summit:rSummit, stars:rStars, story:rStory})[id](); }
+function render(id){ ({home:rHome, fit:function(){ rFit(); if(S.fitRes) fitRun(); }, map:rMap, prep:rPrep, walk:rWalk, summit:rSummit, stars:rStars, story:rStory})[id](); }
 function lightToday(qr){ S.viaQR=!!qr; S.lastWeather=S.weather; S.lastPlan=S.plan; S.lit[S.today]="오늘"; resetStory(); }
 
 var tT;
@@ -432,11 +467,14 @@ function rHome(){
     f = '<button class="btn" data-go="prep">출발 준비하기</button><button class="btn3" data-tab="map">다른 오름 볼래요</button>';
   }
   $("homeFoot").innerHTML = f;
+  h += '<button class="line" data-go="fit"><span>🎯 <b>우리 가족에 맞게 고르기</b> <small class="muted">나이·시간·이동 수단</small></span><span aria-hidden="true">›</span></button>';
   h += '<div class="card hero">'+heroArt()+'<div class="in">'+
        (S.plan ? '<div class="when">'+(S.plan==="tomorrow"?"내일":"오늘 오후 2시")+'</div>' : '')+
        '<div class="nm"><b>'+o.name+'</b>'+(closed(S.today)&&S.plan!=="tomorrow"?'<span class="tag hard">⛔ 오늘 닫힘</span>':o.fam?'<span class="tag">👪 가족 코스</span>':'<span class="tag hard">어려운 길</span>')+'</div>'+
        '<div class="nums"><span>높이 <b>'+o.h+'m</b></span><span>왕복 <b>'+o.t+'분</b></span><span>'+o.lvl+'</span></div>'+
-       '<div class="muted small" style="margin-top:3px">'+o.desc+'</div></div></div>';
+       '<div class="muted small" style="margin-top:3px">'+o.desc+'</div>'+
+       (S.fitWhy && S.fitWhy.id===S.today ? '<div class="small" style="margin-top:6px;color:#cfd9f7">🎯 '+S.fitWhy.score+'점 · '+S.fitWhy.reason+'</div>' : '')+
+       '</div></div>';
   var r = remain().length;
   h += '<button class="line" data-tab="stars"><span>✦ '+(r? '별자리까지 오름 <b>'+r+'곳</b> 남았어요' : '<b>별자리를 다 채웠어요!</b>')+'</span><span aria-hidden="true">›</span></button>';
   $("homeBody").innerHTML = h;
@@ -446,6 +484,95 @@ function heroArt(){
     '<g fill="#fff" opacity=".55"><circle cx="40" cy="20" r="1.2"/><circle cx="250" cy="16" r="1"/><circle cx="210" cy="30" r="1.2"/><circle cx="90" cy="12" r="1"/></g>'+
     '<path d="M0 110 Q80 36 150 42 Q220 48 300 110Z" fill="#2c3f7a"/><path d="M60 110 Q140 64 240 110Z" fill="#37508f"/>'+
     '<circle cx="150" cy="36" r="5" fill="'+(S.lit[S.today]?"#ffd36b":"none")+'" stroke="#ffd36b" stroke-width="2"/></svg>';
+}
+
+/* ---------- 1-1 우리 가족에 맞게 고르기 (pick.js의 규칙으로 점수를 매겨요) ---------- */
+var FITQ = [
+  {k:"age",       lb:"아이 나이",            o:[["4-6","4~6세"],["7-9","7~9세"],["10+","10세 이상"],["adult","아이 없이"]]},
+  {k:"walk",      lb:"걸을 수 있는 시간 (왕복)", o:[[30,"30분"],[60,"1시간"],[120,"2시간"]]},
+  {k:"transport", lb:"이동 수단",            o:[["car","자가용"],["bus","버스"],["taxi","택시"]]},
+  {k:"when",      lb:"출발 때",              o:[["morning","지금 (오전)"],["afternoon","오후"]]},
+  {k:"area",      lb:"지금 있는 곳",          o:[["동쪽","동쪽"],["서쪽","서쪽"],["제주시","제주시"],["서귀포","서귀포"]]}
+];
+function fitCtx(){ return { lit:S.lit, weather:S.weather, closed: S.road==="closed" && S.closedId ? [S.closedId] : [] }; }
+function fitRun(){
+  if(!window.OreumPick){ S.fitErr="고르기 파일(pick.js)을 못 불러왔어요."; rFit(); return; }
+  OreumPick.load().then(function(){ S.fitErr=""; S.fitRes = OreumPick.recommend(S.fitQ, fitCtx(), 3); fitAsk(); if(S.screen==="fit") rFit(); })
+    .catch(function(e){ S.fitErr = e.message; if(S.screen==="fit") rFit(); });
+}
+/* 반짝이 추천 (AI) — 연결 안 함이거나 실패하면 규칙 추천 1순위를 대신 보여 줘요 */
+function fitAsk(){
+  var n = ++S.fitAIn, R = S.fitRes;
+  if(!window.PickAI || !R || !R.picks.length){ S.fitAI = null; return; }
+  S.fitAI = { loading:true };
+  PickAI.suggest(S.fitQ, fitCtx(), R).then(function(r){
+    if(n !== S.fitAIn) return;               // 그사이 다시 골랐으면 옛 답은 버려요
+    S.fitAI = r; if(S.screen==="fit") rFit();
+  });
+}
+function aiBox(){
+  var A = S.fitAI; if(!A) return "";
+  var h = '<div class="aibox" aria-live="polite"><div class="hd">✦ 반짝이 추천</div>';
+  if(A.loading) return h + '<div class="tx2 muted">반짝이가 우리 가족에게 맞는 곳을 생각하고 있어요…</div></div>';
+  if(A.ok){
+    var a = A.answer;
+    h += '<div class="tx2">'+esc(a.say)+'</div>' + (a.caution ? '<div class="ct">⚠ '+esc(a.caution)+'</div>' : '') +
+      '<div class="src">AI가 규칙 추천 후보 안에서 고른 말이에요. 출발 전에 한 번 더 확인해요.</div>' +
+      '<button class="btn2'+(a.pick===S.today?" on":"")+'" data-fitpick="'+a.pick+'">'+(a.pick===S.today?"지금 오늘의 오름이에요":a.name+"으로 할게요")+'</button>';
+  } else if(A.fallback){
+    h += '<div class="tx2"><b>'+A.fallback.name+'</b> — '+A.fallback.say+'</div>' +
+      '<div class="src">'+(A.reason==="off" ? "AI 연결 전이라 규칙 추천 1순위를 보여 드려요." : "반짝이가 지금 답하지 못해서 규칙 추천 1순위를 보여 드려요.")+'</div>';
+  } else return "";
+  return h + '</div>';
+}
+function rFit(){
+  var q=S.fitQ, h = '<div class="say">'+bjIcon()+'<div class="tx">우리 가족에 맞는 오름을 골라 드릴게요.<small>다섯 가지만 골라 주세요. 날씨와 이미 켠 별은 제가 알고 있어요.</small></div></div>';
+  FITQ.forEach(function(g){
+    h += '<div class="fq" role="group" aria-label="'+g.lb+'"><span class="lb">'+g.lb+'</span><div class="opts">'+
+      g.o.map(function(x){ var on = String(q[g.k])===String(x[0]);
+        return '<button class="chip'+(on?" on":"")+'" data-fk="'+g.k+'" data-fv="'+x[0]+'" aria-pressed="'+on+'">'+(on?"✓ ":"")+x[1]+'</button>'; }).join("")+
+      '</div></div>';
+  });
+  if(S.fitErr) h += '<div class="warn"><span aria-hidden="true">⚠</span><div><b>오름 정보를 불러오지 못했어요.</b>'+S.fitErr+' 지도에서 직접 골라 주세요.</div></div>';
+  var R = S.fitRes;
+  if(R){
+    h += '<div class="h3">이렇게 골랐어요</div>';
+    if(R.relaxed) h += '<div class="ok">⏱ 고른 시간 안에 '+(R.relaxed.why==="area" ? R.relaxed.area+" 오름이" : "갈 곳이")+' 없어서, 왕복 '+(R.relaxed.walk>=120?"2시간":"1시간")+'까지 넓혀서 골랐어요.</div>';
+    if(!R.picks.length) h += '<div class="ok">오늘은 맞는 오름을 찾지 못했어요. 밤하늘 지도에서 직접 골라 볼까요?</div>';
+    h += aiBox();
+    R.picks.forEach(function(p, i){
+      var o=p.o;
+      h += '<div class="fit'+(i===0?" top1":"")+'"><div class="nm"><span class="rk">'+(i+1)+'</span><b>'+o.name+'</b><span class="pt">'+p.score+'점</span></div>'+
+        '<div class="why">'+p.reason+'</div>'+
+        '<div class="nums"><span>'+o.area+'</span><span>왕복 <b>'+o.t+'분</b></span><span>'+o.lvl+'</span></div>'+
+        '<div class="bd">'+p.hits.map(function(x){ return (x.points>0?"+":"−")+Math.abs(x.points)+" "+x.text; }).join(" · ")+'</div>'+
+        '<button class="btn2'+(o.id===S.today?" on":"")+'" data-fitpick="'+o.id+'">'+(o.id===S.today?"지금 오늘의 오름이에요":"이 오름으로 할게요")+'</button></div>';
+    });
+    if(R.skipped.length){
+      var byWhy = {}; R.skipped.forEach(function(s){ (byWhy[s.why] = byWhy[s.why] || []).push(s.name); });
+      h += '<div class="muted small">빠진 오름 '+R.skipped.length+'곳 — '+Object.keys(byWhy).map(function(w){
+        var ns=byWhy[w]; return ns.slice(0,3).join(", ")+(ns.length>3?" 외 "+(ns.length-3)+"곳":"")+": "+w; }).join(" / ")+'</div>';
+    }
+    if(R.unchecked) h += '<div class="muted small">오름 정보는 AI가 만든 초안이라 실제와 다를 수 있어요. 출발 전에 한 번 더 확인해요.</div>';
+  }
+  if(window.OreumPick){
+    h += '<details class="rules"><summary>점수는 이렇게 매겨요 ›</summary><table><tr><th>점수</th><th>조건</th></tr>'+
+      OreumPick.RULES.map(function(r){ return '<tr><td class="p">'+(r.points>0?"+":"−")+Math.abs(r.points)+'</td><td>'+r.label+'</td></tr>'; }).join("")+
+      '</table><table><tr><th>빼기</th><th>이런 오름은 결과에서 빼요</th></tr>'+
+      OreumPick.FILTERS.map(function(f){ return '<tr><td class="p">✕</td><td>'+f.label+'</td></tr>'; }).join("")+
+      '</table><p>점수가 같으면 지금 있는 곳과 같은 지역 → 왕복 시간이 짧은 순서예요.</p></details>';
+  }
+  $("fitBody").innerHTML = h;
+  $("fitFoot").innerHTML = R ? '<button class="btn3" data-back>홈으로</button>' : '<button class="btn" data-fitgo>맞는 오름 고르기</button>';
+}
+function fitPick(id){
+  var p = S.fitRes && S.fitRes.picks.filter(function(x){ return x.id===id; })[0]; if(!p) return;
+  var o = p.o;
+  // 시제품 지도에 없는 오름이면 정보만 옮겨 와요 (지도에는 별을 그리지 않아요)
+  if(!O[id]) O[id] = {name:o.name, h:o.h, t:o.t, lvl:o.lvl, fam:o.fam, mx:null, my:null, park:o.park||"정보 없음", wc:o.wc||"정보 없음", desc:o.desc};
+  S.today=id; S.sel=id; S.fitWhy={id:id, score:p.score, reason:p.reason};
+  toast("오늘의 오름을 "+o.name+"으로 정했어요.");
+  show("home");
 }
 
 /* ---------- 2 밤하늘 지도 ---------- */
@@ -458,6 +585,7 @@ function rMap(){
     '<g stroke="#ffd36b" stroke-opacity=".35" stroke-dasharray="3 4" fill="none"><path d="M236 124 L262 104 M236 124 L228 162 L262 176"/></g>';
   Object.keys(O).forEach(function(k){
     var o=O[k]; if(S.fam && !o.fam) return;
+    if(o.mx==null) return;   // 고르기로 더한 오름은 시제품 지도 밖이라 별을 그리지 않아요
     var lit=!!S.lit[k], sel=S.sel===k;
     g += '<g class="ostar" tabindex="0" role="button" data-o="'+k+'" aria-label="'+o.name+(lit?" (별을 켰어요)":closed(k)?" (오늘 닫힘)":"")+'">'+
       '<circle cx="'+o.mx+'" cy="'+o.my+'" r="16" fill="transparent"/>'+
@@ -747,6 +875,9 @@ document.addEventListener("click", function(e){
     var say=$("homeSay"); if(say){ say.classList.remove("flash"); void say.offsetWidth; say.classList.add("flash"); }
     return;
   }
+  if(d.fk){ S.fitQ[d.fk] = d.fk==="walk" ? +d.fv : d.fv; if(S.fitRes) fitRun(); else rFit(); return; }
+  if(b.hasAttribute("data-fitgo")){ fitRun(); return; }
+  if(d.fitpick){ fitPick(d.fitpick); return; }
   if(b.hasAttribute("data-retry")){ toast("아직 연결이 약해요. 잠시 뒤에 다시 해 볼게요."); return; }
   if(d.o){ S.sel=d.o; rMap(); return; }
   if(d.choose){ S.today=d.choose; S.sel=d.choose; toast("오늘의 오름을 "+O[d.choose].name+"으로 바꿨어요."); show("home"); return; }

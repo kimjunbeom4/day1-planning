@@ -33,6 +33,13 @@ foreach ($who in @("parent","kid")) {
   if ($n -lt [int]($LIM[$who][0] * 0.9) -or $n -gt $LIM[$who][1]) { [void]$errs.Add("$who : body length $n (allowed $([int]($LIM[$who][0]*0.9))-$($LIM[$who][1]), spaces counted)") }
   $at = 0
   foreach ($nm in $names) { $p = $body.IndexOf($nm, $at, [StringComparison]::Ordinal); if ($p -lt 0) { [void]$errs.Add("$who : oreum '$nm' missing or out of order"); break }; $at = $p + $nm.Length }
+  # same phrase (14+ chars, spaces counted) must not appear twice in one version (paragraphs + banjjak)
+  $t = Norm ((@($v.paragraphs) + @($v.banjjak)) -join " ")
+  for ($i = 0; $i + 14 -le $t.Length; $i++) {
+    $piece = $t.Substring($i, 14)
+    if ($piece.Trim().Length -lt 14) { continue }
+    if ($t.IndexOf($piece, $i + 14, [StringComparison]::Ordinal) -ge 0) { [void]$errs.Add("$who : same phrase used twice: '$($piece.Trim())' - say it once, or in other words"); break }
+  }
 }
 $q = [string]$s.kid.question
 if ($q.Length -lt 5 -or $q.Length -gt 60 -or -not $q.Trim().EndsWith("?") -or $q -match '[<>]') { [void]$errs.Add("kid.question must be 5-60 chars and end with '?'") }

@@ -36,7 +36,19 @@ window.AI_CONFIG = {
   promptPath: "prompts/system-prompt.md",
 
   // 요청·응답 모양의 판 번호. 모양을 바꾸면 서버와 함께 올려요.
-  formatVersion: 1
+  formatVersion: 1,
+
+  /* --- 오늘의 오름 고르기: 반짝이 추천 한마디 (pick-ai.js) ---
+     지금 상태: 연결 안 함 → 결과 화면은 규칙 추천(pick.js)의 1순위와 '이유 한 줄'을 보여 줘요.
+     고정 지시는 위 promptPath 파일의 'today_oreum_pick' 부분을 서버가 붙여요. */
+  pick: {
+    enabled: false,                       // 연결 스위치. false = 연결 안 함 (지금)
+    endpoint: "",                         // 우리 중계 서버 주소. 예: "https://api.example.com/pick"
+    timeoutMs: 6000,                      // 결과 화면이라 이야기보다 짧게 기다려요
+    retries: 1,                           // 답이 검사에 걸리면 다시 묻는 횟수
+    sourcesPath: "data/pick-sources.json",// 말투·화면 문구·금지어 재료
+    formatVersion: 1
+  }
 };
 
 /* ----------------------------------------------------------

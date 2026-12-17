@@ -14,17 +14,20 @@
 docs/app/
 ├─ index.html ················ 앱 화면. 별자리를 다 채우면 이야기 화면을 열고, 결과를 그려요
 ├─ config.js ················· ⚙ AI 연결 설정 한 곳. 지금 enabled: false (연결 안 함)
-├─ story-ai.js ··············· 🧩 AI 자리. 요청 만들기 → 보내기 → 검사 → 실패하면 "기본 이야기로" 신호
+├─ story-ai.js ··············· 🧩 AI 자리 ①. 별자리 이야기: 요청 → 보내기 → 검사 → 실패하면 "기본 이야기로" 신호
+├─ pick-ai.js ················ 🧩 AI 자리 ②. 오늘의 오름 고르기: 반짝이 추천 한마디. 실패하면 규칙 추천 1순위
 ├─ data/
 │   └─ story-sources.json ···· 📚 재료. 할망 이야기 대목, 오름 메모, 다음 별자리, 말투, 쓰지 않는 표현
 └─ prompts/
-    └─ system-prompt.md ······ 📜 고정 지시. AI의 역할·규칙·말투·답 형식 (서버가 매번 붙여요)
+    └─ system-prompt.md ······ 📜 고정 지시. 두 기능의 역할·규칙·말투·답 형식이 feature 표시로 나뉘어 있어요 (서버가 매번 붙여요)
 ```
 
 | 파일 | 하는 일 | 누가 고치나요 | 자주 바뀌나요 |
 |---|---|---|---|
 | `config.js` | 연결 스위치, 서버 주소, 모델 이름, 기다리는 시간, 다시 묻는 횟수, 다른 파일 위치 | 개발 | 연결할 때 한 번 |
-| `prompts/system-prompt.md` | AI가 맡을 역할(반짝이), 재료 안에서만 답하기, 말투, 짜임, 답 형식, 못 만들 때 답 | 기획팀 | 이야기 품질을 다듬을 때 |
+| `prompts/system-prompt.md` | AI가 맡을 역할(반짝이), 재료 안에서만 답하기, 말투, 짜임, 답 형식, 못 만들 때 답. `<!-- feature: constellation_story -->`와 `<!-- feature: today_oreum_pick -->` 두 부분 | 기획팀 | 이야기·추천 품질을 다듬을 때 |
+| `pick-ai.js` | 고르기 결과로 요청 만들기 → 보내기 → 검사 7가지 → 실패하면 규칙 추천 1순위 | 개발 | 답 형식을 바꿀 때 |
+| `data/pick-sources.json` | 고르기 추천 재료: 말투, 화면 문구, AI 규칙, 금지어, 초안 P1~P24 | 기획팀 | 감수가 끝날 때 |
 | `data/story-sources.json` | 이야기에 쓸 재료. 지금은 **감수 전 초안**이라 모두 `"status": "확인 필요"` | 기획팀 + 민속학자 감수 | 별자리가 늘 때, 감수가 끝날 때 |
 | `story-ai.js` | 요청 모양 만들기, 서버에 보내기(시간 제한), 답 검사, 결과를 한 가지 모양으로 돌려주기 | 개발 | 거의 안 바뀜 |
 | `index.html` | 가족 기록 모으기(`storyRecord`), 기다리는 화면, AI 이야기 또는 **기본 이야기** 그리기 | 개발 | 화면을 바꿀 때 |
@@ -137,6 +140,7 @@ AI는 JSON 하나만 돌려줘요 (형식은 `prompts/system-prompt.md`에 적�
 | 본문 길이 (공백 포함 글자) | 부모용 360~600자, 아이용 225~400자 (명세 범위에서 짧은 쪽만 10% 넉넉하게) |
 | 오름 이름 | 오른 오름이 **모두, 순서대로** 나오는지 (두 버전 다) |
 | 쓰지 않는 표현 | `story-sources.json`의 `forbidden` 낱말이 없는지 (질문·더 알아보기 포함) |
+| 같은 말 되풀이 | 한 버전(문단 + 반짝이 한마디) 안에 같은 말 덩어리(띄어쓰기 포함 14자 이상)가 두 번 나오지 않는지 |
 | 다음 별자리 | 재료의 다음 별자리 이름이 들어 있는지 |
 
 서버 연결이 안 되거나 8초가 넘으면 다시 묻지 않고 바로 기본 이야기를 보여 줘요. 화면에 넣을 때는 AI 글을 그대로 HTML로 넣지 않고 글자로만 넣어요.
@@ -145,7 +149,7 @@ AI는 JSON 하나만 돌려줘요 (형식은 `prompts/system-prompt.md`에 적�
 
 1. **중계 서버 만들기.** 브라우저에 API 키를 둘 수 없어서 꼭 필요해요. 서버가 하는 일:
    - 앱 요청의 `input`을 받아요.
-   - `prompts/system-prompt.md`에서 첫 `---` 아래 내용을 **고정 지시(system)**로 붙여요.
+   - `prompts/system-prompt.md`에서 요청의 `feature`와 같은 `<!-- feature: … -->` 표시 아래부터 다음 표시 전까지를 **고정 지시(system)**로 붙여요.
    - Claude API(Messages API)에 공식 SDK로 보내요. 모델은 `claude-opus-5-5`, 답은 JSON 모양으로 고정(structured outputs)해요.
    - 받은 JSON을 앱에 그대로 돌려줘요. 우리 사이트 주소에서 온 요청만 받아요.
 2. **`config.js` 바꾸기.** `endpoint`에 서버 주소, `enabled: true`.
@@ -175,7 +179,7 @@ AI는 JSON 하나만 돌려줘요 (형식은 `prompts/system-prompt.md`에 적�
     │
     ▼
  tools/ai-test-server/wait-request.ps1
-    │  prompts/system-prompt.md 의 --- 아래  ──▶ [SYSTEM]
+    │  prompts/system-prompt.md 의 feature 부분 ──▶ [SYSTEM]
     │  요청의 input                         ──▶ [USER]
     │  둘을 합쳐 queue/work-<id>.txt 로 만들어요 (진짜 서버가 AI에 보낼 모양)
     ▼
