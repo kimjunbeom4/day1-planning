@@ -534,7 +534,7 @@ var CONS = {name:"동쪽 들판 별자리", ids:["sonji","yongnuni","abu","baeky
 var S;
 function fresh(){
   S = {tab:"home", screen:"home", weather:"rain", road:"open", net:"ok", gps:"ok", plan:null, today:"abu", sel:"abu",
-       fam:true, lit:{sonji:"그저께", yongnuni:"어제"}, pick:"tomorrow", walking:null, closedId:null, viaQR:false, lastWeather:null, lastPlan:null, storyFor:"parent", storyReady:false, story:null, storyWhy:"", storyJob:0,
+       fam:true, lit:{sonji:"그저께", yongnuni:"어제"}, pick:"tomorrow", walking:null, closedId:null, viaQR:false, lastWeather:null, lastPlan:null, waited:false, storyFor:"parent", storyReady:false, story:null, storyWhy:"", storyJob:0,
        fitQ:{age:"7-9", walk:60, transport:"car", when:"morning", area:"동쪽"}, fitRes:null, fitErr:"", fitWhy:null, fitAI:null, fitAIn:0};
 }
 fresh();
@@ -561,7 +561,7 @@ function show(id){
   $("clock").textContent = (id==="stars"||id==="story") ? "19:40" : (id==="walk"||id==="summit"||id==="prep") ? "14:0"+(id==="prep"?"0":"5") : (S.plan==="afternoon"?"13:50":"8:12");
 }
 function render(id){ ({welcome:rWelcome, login:rLogin, records:rRecords, admin:rAdmin, home:rHome, fit:function(){ rFit(); if(S.fitRes) fitRun(); }, map:rMap, chat:rChat, prep:rPrep, walk:rWalk, summit:rSummit, stars:rStars, story:rStory})[id](); }
-function lightToday(qr){ S.viaQR=!!qr; S.lastWeather=S.weather; S.lastPlan=S.plan; S.lit[S.today]="오늘"; resetStory(); }
+function lightToday(qr){ S.viaQR=!!qr; S.lastWeather=S.weather; S.lastPlan=S.plan||(S.waited?"tomorrow":null); S.waited=false; S.lit[S.today]="오늘"; resetStory(); }
 
 var tT;
 function toast(msg){
@@ -577,7 +577,7 @@ function rHome(){
   if(S.plan==="tomorrow"){
     h += '<div class="say" id="homeSay">'+bjIcon()+'<div class="tx">오늘은 푹 쉬어요.<small>내일 아침에 날씨와 길 상태를 다시 알려 드릴게요.</small>'+
          '<button class="btn3" data-plan="now" style="min-height:40px;text-align:left;padding:0;margin-top:4px">오늘 갈래요 ›</button></div></div>';
-    f = '<button class="btn2" data-go="prep">내일 갈 길 미리 보기</button><button class="btn3" data-tab="map">다른 오름 볼래요</button>';
+    f = '<button class="btn" data-nextday>☀ 다음 날 아침이 됐어요</button><button class="btn2" data-go="prep">내일 갈 길 미리 보기</button><button class="btn3" data-tab="map">다른 오름 볼래요</button>';
   } else if(closed(S.today)){
     h += '<div class="say" id="homeSay">'+bjIcon()+'<div class="tx">⛔ 오늘은 '+o.name+' 탐방로가 닫혀 있어요.<small>문이 닫힌 날은 들어갈 수 없어요. 다른 오름을 골라 볼까요?</small></div></div>';
     f = '<button class="btn" data-tab="map">다른 오름 고르기</button><button class="btn3" data-plan="tomorrow">내일 다시 볼게요</button>';
@@ -596,7 +596,7 @@ function rHome(){
     h += '<div class="say" id="homeSay">'+bjIcon()+'<div class="tx">비가 그쳤어요. 이제 출발해도 좋아요.<small>비 온 뒤라 길이 미끄러우니 천천히 걸어요.</small></div></div>';
     f = '<button class="btn" data-go="prep">출발 준비하기</button><button class="btn3" data-tab="map">다른 오름 볼래요</button>';
   } else {
-    h += '<div class="ok">☀ 오늘은 맑아요. 오르기 좋은 날이에요.</div>';
+    h += '<div class="ok">'+(S.waited ? '☀ 다음 날 아침이에요. 어제 미뤄 둔 '+o.name+', 오늘은 맑아서 오르기 좋아요.' : '☀ 오늘은 맑아요. 오르기 좋은 날이에요.')+'</div>';
     f = '<button class="btn" data-go="prep">출발 준비하기</button><button class="btn3" data-tab="map">다른 오름 볼래요</button>';
   }
   $("homeFoot").innerHTML = f;
@@ -1404,7 +1404,16 @@ document.addEventListener("click", function(e){
   if(d.go){ if(d.go==="chat") S.chatFrom=S.screen; show(d.go); return; }
   if(b.hasAttribute("data-chatback")){ show(S.chatFrom && S.chatFrom!=="chat" ? S.chatFrom : S.tab); return; }
   if(b.hasAttribute("data-back")){ show(S.tab); return; }
+  if(b.hasAttribute("data-nextday")){
+    /* 다음 날 단계: 미룬 내일이 오늘이 돼요. 날씨는 맑음으로 놓고, 이야기에는 '하루 기다렸다'가 들어가요 */
+    S.plan=null; S.waited=true; S.weather="sun";
+    document.querySelectorAll("#segWeather button").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.w==="sun"); });
+    show("home"); toast("다음 날 아침이에요. 날씨는 맑음으로 바꿨어요.");
+    var say2=$("homeSay"); if(say2){ say2.classList.remove("flash"); void say2.offsetWidth; say2.classList.add("flash"); }
+    return;
+  }
   if(d.plan){
+    S.waited=false;
     S.plan = d.plan==="now" ? null : d.plan;
     show("home");
     // 알림 말풍선 대신, 바뀐 반짝이 안내를 반짝 강조해요 (가리지 않게)
@@ -1453,7 +1462,7 @@ $("almostBtn").addEventListener("click", function(){ stopWalk();
   toast("아부오름만 남았어요. 출발해서 마지막 별을 켜 보세요."); show("home"); });
 $("fullBtn").addEventListener("click", function(){ stopWalk();
   S.lit = {sonji:"그저께", yongnuni:"어제", baekyak:"오늘 오전", abu:"오늘"}; S.today="abu"; S.sel="abu"; S.plan=null;
-  S.lastWeather=S.weather; S.lastPlan=S.plan; S.viaQR=false; resetStory(); S.tab="stars"; show("story"); });
+  S.lastWeather=S.weather; S.lastPlan=S.plan||(S.waited?"tomorrow":null); S.waited=false; S.viaQR=false; resetStory(); S.tab="stars"; show("story"); });
 $("resetBtn").addEventListener("click", function(){ stopWalk(); fresh(); resetStory();
   document.querySelectorAll(".seg").forEach(function(sg){ sg.querySelectorAll("button").forEach(function(x,i){ x.setAttribute("aria-pressed", i===0); }); });
   show("home"); });
