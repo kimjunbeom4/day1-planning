@@ -12,6 +12,7 @@
   #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;background:radial-gradient(1200px 700px at 78% 8%,#26325e 0%,#121a38 45%,#0a1024 100%);color:var(--ink);overflow:hidden}
   .slide{position:absolute;inset:0;padding:110px 150px 110px;display:none;flex-direction:column;justify-content:center}
   .slide.on{display:flex}
+  .slide.s4{padding-bottom:260px}   /* 4장 카드를 위로 올려 자막과 안 겹치게 */
   .tag{font-size:40px;font-weight:700;color:var(--gold);letter-spacing:.04em;margin-bottom:28px}
   h1{font-size:120px;line-height:1.18;font-weight:800;letter-spacing:-.02em;margin-bottom:64px}
   h1 em{font-style:normal;color:var(--gold)}
@@ -29,7 +30,7 @@
   .arrow{font-size:60px;color:var(--gold)}
   .sub{font-size:52px;line-height:1.4;color:var(--ink);font-weight:600}
   .sub em{font-style:normal;color:var(--gold)}
-  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;align-items:start}
   .c{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:48px 38px}
   .c h2{font-size:58px;color:var(--gold);margin-bottom:22px;line-height:1.2}
   .c p{font-size:50px;line-height:1.38;font-weight:600}
@@ -59,7 +60,7 @@
   .cap h1{font-size:112px;margin-bottom:24px}
   .cap p{font-size:58px;line-height:1.4;font-weight:600;margin-bottom:44px;min-height:162px}
   .pill{display:inline-block;font-size:50px;font-weight:800;color:#0a1024;background:var(--gold);border-radius:999px;padding:18px 44px}
-  .same{margin-top:44px;font-size:42px;color:var(--mute);opacity:0;transition:opacity .4s}
+  .same{margin-top:4px;font-size:42px;color:var(--mute);opacity:0;transition:opacity .4s}
   .same.on{opacity:1}
   .dots{position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:center;gap:18px}
   .dots i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.25)}
@@ -101,8 +102,8 @@
   #sc small{display:block;font-size:28px;color:var(--gold);margin-bottom:4px}
 
   /* 음성과 함께 재생 + 자막 (넷플릭스 한국어 자막 규격 참고: 한 줄 16자 이내, 최대 2줄, 하단 가운데) */
-  #sub{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);max-width:1500px;z-index:7;text-align:center;font-size:56px;line-height:1.28;font-weight:600;color:#fff;background:rgba(0,0,0,.72);padding:10px 30px 12px;border-radius:10px;text-shadow:0 2px 4px rgba(0,0,0,.9);white-space:nowrap;pointer-events:none}
-  #sub.demo{left:1180px;max-width:none;transform:translateX(-50%)}
+  #sub{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);max-width:1500px;z-index:7;text-align:center;font-size:52px;line-height:1.28;font-weight:600;color:#fff;background:rgba(0,0,0,.72);padding:10px 30px 12px;border-radius:10px;text-shadow:0 2px 4px rgba(0,0,0,.9);white-space:nowrap;pointer-events:none}
+  #sub.demo{left:1180px;max-width:none;transform:translateX(-50%);bottom:22px}
   #pb{position:fixed;top:14px;right:16px;z-index:30;font:700 16px/1 "Noto Sans KR","Malgun Gothic",sans-serif;color:#1a1400;background:var(--gold);border:0;border-radius:999px;padding:10px 18px;cursor:pointer}
   #pb.on{opacity:.4} #pb:hover{opacity:1}
   #count{position:absolute;right:56px;bottom:34px;font-size:30px;color:var(--mute);letter-spacing:.1em}
@@ -162,20 +163,20 @@
         <h1 id="st">로그인</h1>
         <p id="sd">아이디와 비밀번호만 있으면 돼요</p>
         <div class="pill" id="sp">👆 누를 곳 · 로그인 버튼</div>
-        <div class="same" id="ss">웹과 같은 서버와 DB를 써요</div>
+        <div class="same" id="ss">웹과 같은 서버와 디비를 써요</div>
       </div>
     </div>
     <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
   </section>
 
   <!-- 4. 배운 점 (25초) : 4-1 → 4-2 → 4-3 -->
-  <section class="slide">
+  <section class="slide s4">
     <div class="tag">4 · 배운 점</div>
     <h1>만들면서 <em>배운 것</em></h1>
     <div class="cards" data-on="2">
       <div class="c fromL" data-s="0"><h2>가상 설문</h2><p>실제 여행객에게 다시 확인해야 해요</p></div>
-      <div class="c" data-s="1"><h2>키 보안</h2><p>비밀 키는 화면 코드에 넣지 않고, DB 규칙으로 막았어요</p></div>
-      <div class="c fromR" data-s="2"><h2>앱 배포</h2><p>웹을 앱으로 만들어 QR로 나눴어요</p></div>
+      <div class="c" data-s="1"><h2>키 보안</h2><p>비밀 키는 코드에 넣지 않고 디비 규칙으로 막았어요</p></div>
+      <div class="c fromR" data-s="2"><h2>앱 배포</h2><p>웹을 앱으로 만들어 큐알로 나눴어요</p></div>
     </div>
   </section>
 
