@@ -802,6 +802,7 @@ function rFit(){
   if(R){
     h += '<div class="h3">'+(R.picks.length ? "이렇게 골랐어요" : "결과")+'</div>';
     if(R.relaxed) h += '<div class="ok">⏱ 고른 시간 안에 '+(R.relaxed.why==="area" ? R.relaxed.area+" 오름이" : "갈 곳이")+' 없어서, 왕복 '+(R.relaxed.walk>=120?"2시간":"1시간")+'까지 넓혀서 골랐어요.</div>';
+    if(R.rainNote) h += '<div class="ok">🌧 '+R.rainNote+'</div>';
     if(!R.picks.length) h += emptyHtml(R);
     else h += aiBox();
     R.picks.forEach(function(p, i){
