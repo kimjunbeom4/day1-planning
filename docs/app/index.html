@@ -141,6 +141,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .rdet{border-radius:16px;background:var(--card);padding:12px 14px;margin-bottom:10px}
 .rdet h3{margin:0 0 4px;font-size:15px}.rdet p{margin:2px 0;font-size:13.5px;color:var(--ink2)}.rdet .pl{color:#cfd9f7}
 .rdet .mi{color:var(--warn)}
+.adm-entry{display:block;width:100%;margin:-2px 0 12px;border:1px dashed rgba(255,211,107,.55);background:rgba(255,211,107,.08);color:#ffe3a0;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;text-align:left}
+.atiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.atile{background:var(--card);border-radius:14px;padding:10px 12px}.atile b{display:block;font-size:22px;color:#fff}.atile small{color:var(--ink2);font-size:12.5px}
+.abar{display:grid;grid-template-columns:72px 1fr 26px;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);margin:4px 0}.abar i{display:block;height:8px;border-radius:4px;background:var(--star);min-width:2px}.abar b{color:#fff;text-align:right}
+.atag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(255,211,107,.18);color:#ffe3a0;margin-left:6px;vertical-align:1px}
+.achk{border:0;padding:0;margin:10px 0 0;min-width:0}.achk legend{font-size:13.5px;font-weight:700;color:var(--ink2);margin-bottom:4px;padding:0}.achk label{display:inline-flex;align-items:center;gap:5px;margin:0 12px 6px 0;font-size:14px}
+.afld select,.afld textarea{display:block;width:100%;min-height:46px;margin-top:4px;border-radius:12px;border:1.5px solid #3b4a80;background:#0c1530;color:var(--ink);padding:8px 12px;font:inherit;font-size:16px}
+.afs{border:0;padding:0;margin:0;min-width:0}.a2{display:grid;grid-template-columns:1fr 1fr;gap:8px}fieldset:disabled .afld input,fieldset:disabled .afld select,fieldset:disabled .afld textarea{opacity:.6}
+.acf{margin-bottom:8px}.acf b{display:block;font-size:14.5px;margin-bottom:4px}.adiff{max-height:120px;overflow:auto;font-size:13px;color:var(--ink2)}.adiff div{margin:2px 0}.adiff span{color:var(--soft)}.adiff em{font-style:normal;color:var(--star)}
 .chat .dots i{display:inline-block;width:6px;height:6px;margin-right:3px;border-radius:50%;background:var(--star);animation:aidot 1.2s infinite}
 .chat .dots i:nth-child(2){animation-delay:.2s}.chat .dots i:nth-child(3){animation-delay:.4s}
 .chat .bot.gr{background:rgba(255,211,107,.14)}
@@ -327,6 +335,13 @@ pre.cpv{white-space:pre-wrap;word-break:keep-all;font:inherit;font-size:13px;lin
     <div class="foot" id="recFoot"></div>
    </section>
 
+   <!-- 0-3 관리자: 통계 · 회원 · 오름 데이터 (관리자 계정만) -->
+   <section class="scr" id="admin" aria-label="관리자">
+    <div class="top sub"><button class="ib" data-adback aria-label="뒤로">‹</button><h1 id="adTitle">관리자</h1></div>
+    <div class="body" id="adBody"></div>
+    <div class="foot" id="adFoot"></div>
+   </section>
+
    <!-- 1 오늘의 오름 -->
    <section class="scr" id="home" aria-label="오늘의 오름">
     <div class="top"><h1 id="homeTitle">오늘의 오름</h1></div>
@@ -483,6 +498,7 @@ pre.cpv{white-space:pre-wrap;word-break:keep-all;font:inherit;font-size:13px;lin
 </aside>
 
 <script src="config.js"></script>
+<script src="supa.js"></script>
 <script src="pick.js"></script>
 <script src="pick-ai.js"></script>
 <script src="chat.js"></script>
@@ -531,7 +547,7 @@ function show(id){
   if(id==="summit"){ var el=$("summit"); el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }
   $("clock").textContent = (id==="stars"||id==="story") ? "19:40" : (id==="walk"||id==="summit"||id==="prep") ? "14:0"+(id==="prep"?"0":"5") : (S.plan==="afternoon"?"13:50":"8:12");
 }
-function render(id){ ({welcome:rWelcome, login:rLogin, records:rRecords, home:rHome, fit:function(){ rFit(); if(S.fitRes) fitRun(); }, map:rMap, chat:rChat, prep:rPrep, walk:rWalk, summit:rSummit, stars:rStars, story:rStory})[id](); }
+function render(id){ ({welcome:rWelcome, login:rLogin, records:rRecords, admin:rAdmin, home:rHome, fit:function(){ rFit(); if(S.fitRes) fitRun(); }, map:rMap, chat:rChat, prep:rPrep, walk:rWalk, summit:rSummit, stars:rStars, story:rStory})[id](); }
 function lightToday(qr){ S.viaQR=!!qr; S.lastWeather=S.weather; S.lastPlan=S.plan; S.lit[S.today]="오늘"; resetStory(); }
 
 var tT;
@@ -1092,20 +1108,21 @@ function rStory(){
 }
 
 /* ---------- 0 가입·로그인·내 기록 (auth.js) ---------- */
-var AU = {avail:false, user:null, tab:"login", err:"", busy:false, view:"list", recs:null, openId:null, openRec:null, confirm:"", lastKey:""};
+var AU = {avail:false, user:null, role:null, tab:"login", err:"", busy:false, view:"list", recs:null, openId:null, openRec:null, confirm:"", lastKey:""};
 function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 var AGE_TX={"4-6":"4~6세","7-9":"7~9세","10+":"10세 이상",adult:"아이 없이"}, TRN_TX={car:"자가용",bus:"버스",taxi:"택시"}, WEA_TX={sun:"맑음",after:"비 그친 뒤",rain:"비"};
 function walkTx(w){ return w===30?"30분":w===60?"1시간":"2시간"; }
 function inTx(i){ return (AGE_TX[i.age]||i.age)+" · "+walkTx(i.walk)+" · "+(TRN_TX[i.transport]||i.transport)+" · "+(i.when==="morning"?"오전":"오후")+" · "+esc(i.area); }
 function dateTx(s){ var m=/^\d+-(\d+)-(\d+)T(\d+:\d+)/.exec(s||""); return m ? (+m[1])+"월 "+(+m[2])+"일 "+m[3] : ""; }
 function acctBar(){
-  if(AU.user) return '<div class="acct"><span>👤 <b>'+esc(AU.user)+'</b> 님</span><button data-auth="records">📒 내 기록</button><button data-auth="logout">로그아웃</button></div>';
+  if(AU.user) return '<div class="acct"><span>👤 <b>'+esc(AU.user)+'</b> 님</span><button data-auth="records">📒 내 기록</button><button data-auth="logout">로그아웃</button></div>'+
+    (AU.role==="admin" ? '<button class="adm-entry" data-auth="admin">🛠 관리자 메뉴 · 통계 · 회원 · 오름 데이터</button>' : '');
   return '<div class="acct"><span>로그인 없이 쓰는 중 · 기록은 남지 않아요</span>'+(AU.avail?'<button data-auth="welcome">로그인하기</button>':'')+'</div>';
 }
 function rWelcome(){
   $("welBody").innerHTML = '<div class="say">'+bjIcon()+'<div class="tx">안녕하세요, 반짝이예요!<small>어떻게 쓰실래요?</small></div></div>'+
     '<button class="wopt" data-auth="guest"><b>로그인 없이 쓰기</b><small>바로 시작해요. 고른 기록은 어디에도 남기지 않아요.</small></button>'+
-    '<button class="wopt" data-auth="login"'+(AU.avail?'':' disabled')+'><b>로그인하고 쓰기</b><small>'+(AU.avail?'아이디와 비밀번호만 있으면 돼요. 고르기 기록을 서버에 저장해서 다시 볼 수 있어요.':'내 컴퓨터 테스트 서버에서만 켜져요. 공개 사이트에서는 쓸 수 없어요.')+'</small></button>';
+    '<button class="wopt" data-auth="login"'+(AU.avail?'':' disabled')+'><b>로그인하고 쓰기</b><small>'+(AU.avail?'아이디와 비밀번호만 있으면 돼요. 고르기 기록을 서버에 저장해서 다시 볼 수 있어요.':'지금은 로그인 서버에 연결할 수 없어요. 인터넷을 확인해 주세요.')+'</small></button>';
 }
 function rLogin(){
   var su = AU.tab==="signup";
@@ -1115,7 +1132,7 @@ function rLogin(){
     '<div class="aerr" id="aerr" role="alert"></div><button class="btn" type="submit">'+(su?"가입하고 시작하기":"로그인")+'</button></form>'+
     '<div class="anote">'+(su?'아이디와 비밀번호만 받아요. 비밀번호는 되돌릴 수 없는 해시로만 저장하고, 잊으면 되찾을 수 없어요.':'가입한 아이디로 로그인하면 지난 고르기 기록을 다시 볼 수 있어요.')+'</div>';
 }
-function authExpired(){ AU.user=null; AU.tab="login"; toast("로그인이 끝났어요. 다시 로그인해 주세요."); show("login"); }
+function authExpired(){ AU.user=null; AU.role=null; adReset(); AU.tab="login"; toast("로그인이 끝났어요. 다시 로그인해 주세요."); show("login"); }
 function rRecords(){
   var b=$("recBody"), f=$("recFoot"), t=$("recTitle");
   if(!AU.user){ b.innerHTML=""; f.innerHTML=""; return; }
@@ -1170,7 +1187,174 @@ function authClick(v){
   if(v==="login"){ AU.tab="login"; show("login"); return; }
   if(v==="welcome"){ show("welcome"); return; }
   if(v==="records"){ AU.view="list"; AU.recs=null; AU.confirm=""; show("records"); return; }
-  if(v==="logout"){ OreumAuth.logout(); AU.user=null; AU.recs=null; AU.lastKey=""; S.fitRes=null; toast("로그아웃했어요."); show("welcome"); return; }
+  if(v==="admin"){ if(AU.role!=="admin") return; adReset(); show("admin"); return; }
+  if(v==="logout"){ OreumAuth.logout(); AU.user=null; AU.role=null; adReset(); AU.recs=null; AU.lastKey=""; S.fitRes=null; toast("로그아웃했어요."); show("welcome"); return; }
+}
+/* ---------- 0-3 관리자 (role "admin"만) ----------
+   메뉴를 숨기는 건 화면 편의일 뿐이에요. 진짜 막는 일은 서버가 /api/admin 요청마다 다시 해요 (일반 사용자는 403). */
+var AD = {tab:"stats", stats:null, users:null, userId:null, userRecs:null, oreums:null, cons:null, edited:false, edit:null, draft:null, confirm:"", err:""};
+var AREA_L=["동쪽","서쪽","제주시","서귀포"], LVL_L=["쉬운 길","보통 길","어려운 길"], STAT_L=["확인 필요","확인함"],
+    AGE_L=[["4-6","4~6세"],["7-9","7~9세"],["10+","10세 이상"],["adult","아이 없이"]], WALK_L=[["30","30분"],["60","1시간"],["120","2시간"]],
+    TR_L=[["car","자가용"],["bus","버스"],["taxi","택시"]], WHEN_L=[["morning","오전"],["afternoon","오후"]], RAIN_L=[["ok","비에도 괜찮음"],["careful","비 그친 뒤 조심"],["avoid","비 오는 날 피함"]];
+var FLD = {name:"이름", area:"지역", lvl:"길", lat:"위도", lng:"경도", h:"높이(m)", t:"왕복 시간(분)", fam:"가족 코스", reserve:"예약 필요", park:"주차장", wc:"화장실", bus:"정류장에서 걷는 시간(분)",
+    stairs:"계단 메모", crowd:"붐비는 때", notice:"알림", desc:"설명", tags:"태그", status:"상태", "match.ages":"갈 수 있는 나이", "match.walk":"걸을 시간", "match.transport":"이동 수단", "match.when":"좋은 출발 때", "match.rain":"비 올 때"};
+function adReset(){ AD.tab="stats"; AD.stats=null; AD.users=null; AD.userId=null; AD.userRecs=null; AD.oreums=null; AD.edit=null; AD.draft=null; AD.confirm=""; AD.err=""; }
+/* 서버 답 처리: 401이면 다시 로그인, 403이면 관리자 메뉴를 닫아요 */
+function adGuard(r){
+  if(r.status===401){ authExpired(); return false; }
+  if(r.status===403){ AU.role="user"; adReset(); toast((r.json&&r.json.error)||"관리자만 쓸 수 있어요."); show("home"); return false; }
+  return true;
+}
+function adLoad(key, p, pick){
+  AD[key]="loading";
+  p.then(function(r){ if(!adGuard(r)) return; if(!r.ok){ AD[key]=null; AD.err=(r.json&&r.json.error)||"불러오지 못했어요."; } else pick(r.json); if(S.screen==="admin") rAdmin(); });
+}
+function adBars(title, obj, tx){
+  var ks=Object.keys(obj||{}); if(!ks.length) return '<div class="rdet"><h3>'+title+'</h3><p>아직 없어요</p></div>';
+  var mx=Math.max.apply(null, ks.map(function(k){ return obj[k]; }));
+  return '<div class="rdet"><h3>'+title+'</h3>'+ks.map(function(k){ return '<div class="abar"><span>'+esc(tx?(tx[k]||k):k)+'</span><i style="width:'+(mx?Math.round(obj[k]/mx*100):0)+'%"></i><b>'+obj[k]+'</b></div>'; }).join("")+'</div>';
+}
+function vTx(v){ if(v===true) return "예"; if(v===false) return "아니오"; if(v==null||v==="") return "(없음)"; if(Array.isArray(v)) return v.length?v.join(", "):"(없음)"; return String(v); }
+function adDiff(a, b){
+  var out=[];
+  Object.keys(FLD).forEach(function(k){
+    var p=k.split("."), x=p.length>1?(a.match||{})[p[1]]:a[k], y=p.length>1?(b.match||{})[p[1]]:b[k];
+    if(JSON.stringify(x==null?null:x)!==JSON.stringify(y==null?null:y)) out.push({k:FLD[k], from:vTx(x), to:vTx(y)});
+  });
+  return out;
+}
+function fIn(l,n,v,a){ return '<label class="afld">'+l+'<input name="'+n+'" value="'+esc(v==null?"":v)+'"'+(a||"")+'></label>'; }
+function fSel(l,n,opts,v){ return '<label class="afld">'+l+'<select name="'+n+'">'+opts.map(function(o){ var k=Array.isArray(o)?o[0]:o, t=Array.isArray(o)?o[1]:o; return '<option value="'+esc(k)+'"'+(String(v)===k?' selected':'')+'>'+esc(t)+'</option>'; }).join("")+'</select></label>'; }
+function fChk(l,n,opts,vs){ vs=(vs||[]).map(String); return '<fieldset class="achk"><legend>'+l+'</legend>'+opts.map(function(o){ return '<label><input type="checkbox" name="'+n+'" value="'+o[0]+'"'+(vs.indexOf(o[0])>=0?' checked':'')+'>'+o[1]+'</label>'; }).join("")+'</fieldset>'; }
+function adForm(o, isNew){
+  var m=o.match||{};
+  return '<form id="adForm" data-adform><fieldset class="afs"'+(AD.confirm?' disabled':'')+'>'+
+    (isNew?fIn("아이디(id) · 영문 소문자·숫자·밑줄","id",o.id,' maxlength="30" autocapitalize="off" spellcheck="false"'):'<div class="anote" style="margin-top:0">아이디(id): <b>'+esc(o.id)+'</b> · 아이디는 바꿀 수 없어요</div>')+
+    fIn(FLD.name,"name",o.name,' maxlength="30"')+fSel(FLD.area,"area",AREA_L,o.area)+fSel(FLD.lvl,"lvl",LVL_L,o.lvl)+
+    '<div class="a2">'+fIn(FLD.lat,"lat",o.lat,' inputmode="decimal"')+fIn(FLD.lng,"lng",o.lng,' inputmode="decimal"')+'</div>'+
+    '<div class="a2">'+fIn(FLD.h,"h",o.h,' inputmode="numeric"')+fIn(FLD.t,"t",o.t,' inputmode="numeric"')+'</div>'+
+    '<fieldset class="achk" style="margin-top:12px"><legend>표시</legend><label><input type="checkbox" name="fam"'+(o.fam?' checked':'')+'>가족 코스</label><label><input type="checkbox" name="reserve"'+(o.reserve?' checked':'')+'>예약 필요</label></fieldset>'+
+    fIn(FLD.park,"park",o.park,' maxlength="60"')+fIn(FLD.wc,"wc",o.wc,' maxlength="60"')+fIn(FLD.bus+' · 비우면 버스로 가기 어려움',"bus",o.bus,' inputmode="numeric"')+
+    fIn(FLD.stairs,"stairs",o.stairs,' maxlength="60"')+fIn(FLD.crowd,"crowd",o.crowd,' maxlength="60"')+fIn(FLD.notice+' (통제·휴식년)',"notice",o.notice,' maxlength="60"')+
+    '<label class="afld">'+FLD.desc+'<textarea name="desc" maxlength="120" rows="2">'+esc(o.desc||"")+'</textarea></label>'+
+    fIn(FLD.tags+' · 쉼표로 나눠요',"tags",(o.tags||[]).join(", "))+fSel(FLD.status,"status",STAT_L,o.status||"확인 필요")+
+    '<div class="h3" style="margin:16px 0 6px">고르기 조건</div>'+
+    fChk(FLD["match.ages"],"ages",AGE_L,m.ages)+fChk(FLD["match.walk"],"walk",WALK_L,m.walk)+fChk(FLD["match.transport"],"tr",TR_L,m.transport)+fChk(FLD["match.when"],"when",WHEN_L,m.when)+
+    fSel(FLD["match.rain"],"rain",RAIN_L,m.rain||"careful")+
+    '</fieldset><div class="aerr" id="aderr" role="alert">'+esc(AD.err)+'</div></form>';
+}
+function adCollect(f){
+  var E=f.elements, v=function(n){ return E[n].value.trim(); }, num=function(n){ var x=v(n); return x===""?null:Number(x); }, opt=function(n){ var x=v(n); return x===""?null:x; },
+      ck=function(n){ return [].slice.call(f.querySelectorAll('input[name="'+n+'"]:checked')).map(function(c){ return c.value; }); };
+  var o={ name:v("name"), area:v("area"), lvl:v("lvl"), lat:num("lat"), lng:num("lng"), h:num("h"), t:num("t"), fam:E.fam.checked, reserve:E.reserve.checked,
+    park:opt("park"), wc:opt("wc"), bus:num("bus"), stairs:opt("stairs"), crowd:opt("crowd"), notice:opt("notice"), desc:v("desc"),
+    tags:v("tags").split(",").map(function(x){ return x.trim(); }).filter(Boolean), status:v("status"),
+    match:{ ages:ck("ages"), walk:ck("walk").map(Number), transport:ck("tr"), when:ck("when"), rain:v("rain") } };
+  if(E.id) o.id=v("id").toLowerCase();
+  return o;
+}
+function adCheck(o, isNew){
+  if(isNew && !/^[a-z0-9_]{2,30}$/.test(o.id||"")) return "아이디(id)는 영문 소문자·숫자·밑줄 2~30자로 써 주세요.";
+  if(!o.name) return "오름 이름을 써 주세요.";
+  if(!o.desc) return "설명을 써 주세요.";
+  var bad=["lat","lng","h","t"].filter(function(k){ return o[k]==null || isNaN(o[k]); }); if(bad.length) return bad.map(function(k){ return FLD[k]; }).join(", ")+"에 숫자를 써 주세요.";
+  if(o.bus!=null && isNaN(o.bus)) return "정류장에서 걷는 시간은 숫자로 쓰거나 비워 주세요.";
+  if(!o.match.ages.length||!o.match.walk.length||!o.match.transport.length||!o.match.when.length) return "고르기 조건은 항목마다 하나 이상 골라 주세요.";
+  return "";
+}
+function rAdmin(){
+  var b=$("adBody"), f=$("adFoot"), t=$("adTitle");
+  if(AU.role!=="admin"){ t.textContent="관리자"; b.innerHTML='<div class="muted">관리자만 볼 수 있어요.</div>'; f.innerHTML=""; return; }
+  /* 오름 고치기·추가 */
+  if(AD.edit){
+    var isNew=AD.edit.mode==="new", base=AD.draft||AD.edit.orig;
+    t.textContent=isNew?"새 오름 추가":"오름 고치기";
+    b.innerHTML=adForm(base, isNew);
+    if(AD.confirm==="save"){
+      var ch=isNew?null:adDiff(AD.edit.orig, AD.draft);
+      f.innerHTML='<div class="acf"><b>'+(isNew?'새 오름 \''+esc(AD.draft.name)+'\'('+esc(AD.draft.id)+')을 추가할까요?':'이렇게 고칠까요? '+ch.length+'곳이 바뀌어요')+'</b>'+
+        (ch?'<div class="adiff">'+ch.map(function(c){ return '<div><span>'+esc(c.k)+'</span> '+esc(c.from)+' → <em>'+esc(c.to)+'</em></div>'; }).join("")+'</div>':'<div class="adiff"><div>앱의 고르기 결과에 바로 쓰여요. 상태는 \''+esc(AD.draft.status)+'\'예요.</div></div>')+
+        '</div><button class="btn" data-adok>'+(isNew?'네, 추가할게요':'네, 고칠게요')+'</button><button class="btn3" data-adcancel>다시 고치기</button>';
+    } else if(AD.confirm==="del"){
+      f.innerHTML='<div class="acf"><b>\''+esc(AD.edit.orig.name)+'\'을 지울까요?</b><div class="adiff"><div>고르기 결과와 별자리 목록에서 빠져요. 이 화면에서는 되돌릴 수 없어요.</div></div></div>'+
+        '<button class="btn2" data-addelok style="border-color:var(--warn);color:var(--warn)">네, 지울게요</button><button class="btn3" data-adcancel>취소</button>';
+    } else {
+      f.innerHTML='<button class="btn" type="submit" form="adForm">'+(isNew?'추가하기 전에 확인':'고친 내용 확인')+'</button>'+(isNew?'<button class="btn3" data-adback>취소</button>':'<button class="btn3" data-addel style="min-height:36px;font-size:13px;color:var(--warn)">이 오름 지우기</button>');
+    }
+    return;
+  }
+  /* 회원 한 명의 이용 기록 */
+  if(AD.userId){
+    t.textContent="회원 이용 기록"; f.innerHTML='<button class="btn3" data-adback>회원 목록으로</button>';
+    if(AD.userRecs===null) adLoad("userRecs", OreumAuth.admin.userRecs(AD.userId), function(j){ AD.userRecs=j; });
+    if(!AD.userRecs || AD.userRecs==="loading"){ b.innerHTML='<div class="muted">불러오는 중이에요…</div>'; return; }
+    var u=AD.userRecs.user, rs=AD.userRecs.records||[];
+    var h='<div class="rdet"><h3>'+esc(u.username)+(u.role==="admin"?'<span class="atag">관리자</span>':'')+'</h3><p>가입 '+dateTx(u.createdAt)+' · 기록 '+rs.length+'건</p><p class="anote" style="margin-top:4px">비밀번호와 해시는 이 화면으로 보내지 않아요.</p></div>';
+    if(!rs.length) h+='<div class="muted">아직 기록이 없어요.</div>';
+    rs.forEach(function(r){
+      h+='<div class="rdet"><h3>'+dateTx(r.createdAt)+'</h3><p>'+inTx(r.input)+'</p><p>날씨: '+(WEA_TX[r.weather]||esc(r.weather))+(r.relaxed?' · 걸을 시간을 '+walkTx(r.relaxed)+'으로 넓힘':'')+'</p>'+
+        (r.results||[]).map(function(x){ return '<p class="pl">'+x.rank+'순위 '+esc(x.name)+' · '+x.score+'점</p>'; }).join("")+'</div>';
+    });
+    b.innerHTML=h; return;
+  }
+  t.textContent="관리자";
+  var h='<div class="seg"><button data-adtab="stats" class="'+(AD.tab==="stats"?"on":"")+'">전체 통계</button><button data-adtab="users" class="'+(AD.tab==="users"?"on":"")+'">회원</button><button data-adtab="data" class="'+(AD.tab==="data"?"on":"")+'">오름 데이터</button></div>';
+  f.innerHTML='<button class="btn3" data-adback>앱으로 돌아가기</button>';
+  if(AD.tab==="stats"){
+    if(AD.stats===null) adLoad("stats", OreumAuth.admin.stats(), function(j){ AD.stats=j; });
+    var s=AD.stats;
+    if(!s || s==="loading"){ b.innerHTML=h+'<div class="muted">불러오는 중이에요…</div>'; return; }
+    h+='<div class="atiles"><div class="atile"><b>'+s.users+'</b><small>회원 (일반 '+s.normal+' · 관리자 '+s.admins+')</small></div><div class="atile"><b>'+s.records+'</b><small>고르기 기록</small></div>'+
+       '<div class="atile"><b>'+s.usersWithRecords+'</b><small>기록을 남긴 회원</small></div><div class="atile"><b>'+s.avgPerUser+'</b><small>회원 1명당 기록</small></div></div>';
+    h+='<div class="rdet"><h3>1순위로 많이 나온 오름</h3>'+(s.topPicks.length?s.topPicks.map(function(x,i){ return '<p>'+(i+1)+'. '+esc(x.name)+' · '+x.count+'번</p>'; }).join(""):'<p>아직 없어요</p>')+'</div>';
+    h+=adBars("최근 7일 기록", s.recordsByDay)+adBars("최근 7일 가입", s.signupsByDay);
+    h+=adBars("아이 나이", s.input.age, AGE_TX)+adBars("이동 수단", s.input.transport, TRN_TX)+adBars("지역", s.input.area)+adBars("걸을 시간", s.input.walk, {"30":"30분","60":"1시간","120":"2시간"})+adBars("출발 때", s.input.when, {morning:"오전",afternoon:"오후"})+adBars("그때 날씨", s.input.weather, WEA_TX);
+    h+='<div class="rdet"><h3>오름 데이터</h3><p>'+s.oreums+'곳 · 확인 필요 '+s.oreumsUnchecked+'곳'+' · Supabase DB'+'</p></div>';
+    h+='<div class="anote">로그인하고 쓴 기록만 세요. 로그인 없이 쓴 사용은 남기지 않아서 통계에 없어요.</div>';
+  } else if(AD.tab==="users"){
+    if(AD.users===null) adLoad("users", OreumAuth.admin.users(), function(j){ AD.users=j.users; });
+    if(!AD.users || AD.users==="loading"){ b.innerHTML=h+'<div class="muted">불러오는 중이에요…</div>'; return; }
+    h+='<div class="anote" style="margin:0 0 8px">회원 '+AD.users.length+'명 · 비밀번호는 되돌릴 수 없는 해시로만 저장돼 있고, 해시도 이 화면으로 보내지 않아요.</div>';
+    AD.users.forEach(function(u){ h+='<button class="rrow" data-aduser="'+esc(u.id)+'"><b>'+esc(u.username)+'</b>'+(u.role==="admin"?'<span class="atag">관리자</span>':'')+'<small>가입 '+dateTx(u.createdAt)+' · 기록 '+u.records+'건'+(u.lastRecordAt?' · 마지막 '+dateTx(u.lastRecordAt):'')+'</small></button>'; });
+  } else {
+    if(AD.oreums===null) adLoad("oreums", OreumAuth.admin.oreums(), function(j){ AD.oreums=j.oreums; AD.cons=j.constellations; AD.edited=j.edited; });
+    if(!AD.oreums || AD.oreums==="loading"){ b.innerHTML=h+'<div class="muted">불러오는 중이에요…</div>'; return; }
+    h+='<div class="anote" style="margin:0 0 8px">'+AD.oreums.length+'곳 · 고친 내용은 Supabase DB에 저장돼요. 앱의 고르기에 바로 쓰이고, 저장소의 oreums.json 원본은 그대로예요.</div>';
+    h+='<button class="btn2" data-adnew style="margin-bottom:10px">+ 새 오름 추가</button>';
+    AD.oreums.forEach(function(o){ h+='<button class="rrow" data-adoreum="'+esc(o.id)+'"><b>'+esc(o.name)+'</b> · '+esc(o.area)+' · '+esc(o.lvl)+' · '+o.t+'분<small>'+esc(o.status)+(o.fam?' · 가족 코스':'')+(o.constellation?' · 별자리 있음':'')+' · '+esc(o.id)+'</small></button>'; });
+  }
+  b.innerHTML=h;
+}
+function adDone(r, msg){
+  if(!adGuard(r)) return;
+  if(!r.ok){ AD.confirm=""; AD.err=(r.json&&r.json.error)||"저장하지 못했어요."; rAdmin(); var e=$("aderr"); if(e) e.scrollIntoView({block:"center"}); return; }
+  toast(msg); AD.edit=null; AD.draft=null; AD.confirm=""; AD.err=""; AD.oreums=null; AD.stats=null;
+  S.fitRes=null; if(window.OreumPick && OreumPick.reload) OreumPick.reload();
+  rAdmin();
+}
+function adClick(b){
+  var d=b.dataset;
+  if(d.adtab){ AD.tab=d.adtab; AD.err=""; if(AD.tab==="stats") AD.stats=null; if(AD.tab==="users") AD.users=null; rAdmin(); $("adBody").scrollTop=0; return true; }
+  if(d.aduser){ AD.userId=d.aduser; AD.userRecs=null; rAdmin(); $("adBody").scrollTop=0; return true; }
+  if(d.adoreum){ var o=(AD.oreums||[]).filter(function(x){ return x.id===d.adoreum; })[0]; if(!o) return true;
+    AD.edit={mode:"edit", id:o.id, orig:JSON.parse(JSON.stringify(o))}; AD.draft=null; AD.confirm=""; AD.err=""; rAdmin(); $("adBody").scrollTop=0; return true; }
+  if(b.hasAttribute("data-adnew")){ AD.edit={mode:"new", orig:{id:"", name:"", area:"동쪽", lvl:"쉬운 길", lat:"", lng:"", h:"", t:"", fam:true, reserve:false, park:null, wc:null, bus:null, stairs:null, crowd:null, notice:null, desc:"", tags:[], status:"확인 필요",
+      match:{ages:["4-6","7-9","10+","adult"], walk:[60,120], transport:["car","taxi"], when:["morning","afternoon"], rain:"careful"}}}; AD.draft=null; AD.confirm=""; AD.err=""; rAdmin(); $("adBody").scrollTop=0; return true; }
+  if(b.hasAttribute("data-adback")){
+    if(AD.edit){ AD.edit=null; AD.draft=null; AD.confirm=""; AD.err=""; }
+    else if(AD.userId){ AD.userId=null; AD.userRecs=null; }
+    else { show("home"); return true; }
+    rAdmin(); return true; }
+  if(b.hasAttribute("data-adcancel")){ AD.confirm=""; rAdmin(); return true; }
+  if(b.hasAttribute("data-addel")){ AD.confirm="del"; AD.err=""; rAdmin(); return true; }
+  if(b.hasAttribute("data-adok")){
+    if(AD.confirm!=="save" || !AD.draft) return true;
+    var body=JSON.parse(JSON.stringify(AD.draft)); body.confirm=true; b.disabled=true;
+    (AD.edit.mode==="new" ? OreumAuth.admin.addOreum(body) : OreumAuth.admin.saveOreum(AD.edit.id, body))
+      .then(function(r){ adDone(r, AD.edit && AD.edit.mode==="new" ? "새 오름을 추가했어요." : "오름 정보를 고쳤어요."); });
+    return true; }
+  if(b.hasAttribute("data-addelok")){ b.disabled=true; OreumAuth.admin.delOreum(AD.edit.id).then(function(r){ adDone(r, "오름을 지웠어요."); }); return true; }
+  return false;
 }
 function recClick(b){
   var d=b.dataset;
@@ -1184,7 +1368,7 @@ function recClick(b){
   if(b.hasAttribute("data-recdelok")){
     OreumAuth.remove(AU.openId).then(function(r){ if(r.status===401){ authExpired(); return; } toast(r.ok?"기록을 지웠어요.":((r.json&&r.json.error)||"지우지 못했어요.")); AU.view="list"; AU.recs=null; AU.confirm=""; if(S.screen==="records") rRecords(); }); return true; }
   if(b.hasAttribute("data-acctdelok")){
-    OreumAuth.deleteAccount().then(function(r){ if(r.ok){ AU.user=null; AU.recs=null; AU.lastKey=""; S.fitRes=null; toast("계정과 기록을 지웠어요."); show("welcome"); } else toast((r.json&&r.json.error)||"지우지 못했어요."); }); return true; }
+    OreumAuth.deleteAccount().then(function(r){ if(r.ok){ AU.user=null; AU.role=null; adReset(); AU.recs=null; AU.lastKey=""; S.fitRes=null; toast("계정과 기록을 지웠어요."); show("welcome"); } else toast((r.json&&r.json.error)||"지우지 못했어요."); }); return true; }
   return false;
 }
 
@@ -1193,7 +1377,7 @@ document.addEventListener("click", function(e){
   var b = e.target.closest("button, .ostar"); if(!b) return;
   var d = b.dataset;
   if(d.auth){ authClick(d.auth); return; }
-  if(window.OreumAuth && recClick(b)) return;
+  if(window.OreumAuth && (recClick(b) || adClick(b))) return;
   if(d.tab){ show(d.tab); return; }
   if(d.go){ if(d.go==="chat") S.chatFrom=S.screen; show(d.go); return; }
   if(b.hasAttribute("data-chatback")){ show(S.chatFrom && S.chatFrom!=="chat" ? S.chatFrom : S.tab); return; }
@@ -1263,9 +1447,18 @@ $("login").addEventListener("submit", function(e){
   (AU.tab==="signup" ? OreumAuth.signup(u,p) : OreumAuth.login(u,p)).then(function(r){
     AU.busy=false; btn.disabled=false;
     if(!r.ok){ er.textContent=(r.json&&r.json.error)||"처리하지 못했어요."; return; }
-    AU.user=r.json.username; AU.recs=null; AU.lastKey=""; S.fitRes=null; S.chat=[];
+    AU.user=r.json.username; AU.role=r.json.role||"user"; adReset(); AU.recs=null; AU.lastKey=""; S.fitRes=null; S.chat=[];
     toast(AU.tab==="signup"?"가입했어요. 환영해요!":"로그인했어요."); show("home");
   });
+});
+$("admin").addEventListener("submit", function(e){
+  var f=e.target.closest("[data-adform]"); if(!f) return; e.preventDefault();
+  if(!AD.edit || AD.confirm) return;
+  var isNew=AD.edit.mode==="new", o=adCollect(f), er=adCheck(o, isNew);
+  AD.draft=o;
+  if(er){ AD.err=er; rAdmin(); var x=$("aderr"); if(x) x.scrollIntoView({block:"center"}); return; }
+  if(!isNew && !adDiff(AD.edit.orig, o).length){ AD.err=""; toast("바뀐 곳이 없어요."); return; }
+  AD.err=""; AD.confirm="save"; rAdmin();
 });
 $("chat").addEventListener("submit", function(e){ var f=e.target.closest("[data-chatform]"); if(!f) return; e.preventDefault(); var i=f.querySelector(".chatin"); chatAsk(i.value); });
 /* 처음 화면: 이 탭에서 이미 고른 방식이 있으면 건너뛰어요 */
@@ -1275,7 +1468,7 @@ function startApp(){
   OreumAuth.available().then(function(av){
     AU.avail = av;
     if(av && OreumAuth.token()){
-      OreumAuth.me().then(function(r){ if(r.ok){ AU.user=r.json.username; show("home"); deepLink(); } else { OreumAuth.clear(); go(); } });
+      OreumAuth.me().then(function(r){ if(r.ok){ AU.user=r.json.username; AU.role=r.json.role||"user"; show("home"); deepLink(); } else { OreumAuth.clear(); go(); } });
     } else { if(OreumAuth.mode()==="user") OreumAuth.clear(); go(); }
   });
 }

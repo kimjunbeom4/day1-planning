@@ -94,3 +94,16 @@ window.AI_CONFIG = {
     c.chat.localTest = true;
   }
 })();
+
+/* ==========================================================
+   Supabase (가입·로그인·기록·서비스 데이터)
+   ----------------------------------------------------------
+   ✔ 여기에는 '공개용 키(publishable)'만 넣어요. 공개용 키는 브라우저에 보여도 안전하게 만든 키이고,
+     누가 무엇을 읽고 고칠 수 있는지는 DB의 접근 규칙(RLS, supabase/schema.sql)이 정해요.
+   ⛔ 관리자용 키(service_role / sb_secret_…)는 이 파일을 포함해 어디에도 넣지 않아요.
+   url 이나 publishableKey 가 비어 있으면 Supabase를 쓰지 않아요 → 로그인은 꺼지고, 오름은 data/oreums.json을 읽어요.
+   ========================================================== */
+window.SUPABASE_CONFIG = {
+  url: "https://yytfccljqulinwrimuln.supabase.co",
+  publishableKey: "sb_publishable_rvD8BBMF39vwKR7V8V4Z5A_sUsjnrfu"
+};

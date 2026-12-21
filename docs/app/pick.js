@@ -9,8 +9,12 @@
 var DATA = null;
 function load(){
   if(DATA) return Promise.resolve(DATA);
-  return fetch("data/oreums.json").then(function(r){ if(!r.ok) throw new Error("오름 데이터를 못 불러왔어요 ("+r.status+")"); return r.json(); })
-    .then(function(d){ DATA = d; return d; });
+  /* 1순위: Supabase DB (관리자가 고친 값이 바로 반영돼요). 안 되면 같은 모양의 data/oreums.json */
+  var fromDb = (window.OreumDB && OreumDB.configured) ? OreumDB.loadOreums().catch(function(){ return null; }) : Promise.resolve(null);
+  return fromDb.then(function(d){
+    if(d) return d;
+    return fetch("data/oreums.json").then(function(r){ if(!r.ok) throw new Error("오름 데이터를 못 불러왔어요 ("+r.status+")"); return r.json(); });
+  }).then(function(d){ DATA = d; return d; });
 }
 
 /* 고르는 값
@@ -126,5 +130,8 @@ function recommend(q, ctx, n){
            unchecked: DATA.oreums.some(function(o){ return o.status!=="확인함"; }) };
 }
 
-window.OreumPick = { load:load, recommend:recommend, FILTERS:FILTERS, RULES:RULES, data:function(){ return DATA; } };
+/* 관리자가 오름 데이터를 고친 뒤 다시 읽어요 */
+function reload(){ DATA = null; return load(); }
+
+window.OreumPick = { load:load, reload:reload, recommend:recommend, FILTERS:FILTERS, RULES:RULES, data:function(){ return DATA; } };
 })();
