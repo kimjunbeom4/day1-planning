@@ -109,6 +109,46 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .fitload .ls{font-size:12.5px;color:var(--ink2)}
 @keyframes flline{0%{stroke-dashoffset:300;opacity:.2}60%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:.2}}
 @keyframes fltw{0%,100%{transform:scale(.7);opacity:.45}50%{transform:scale(1.3);opacity:1}}
+.chat{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);margin-top:4px}
+.chat .hd{font-size:13px;font-weight:700;color:var(--star)}
+.chat .sg{display:flex;flex-wrap:wrap;gap:6px}
+.chat .sg button{font:inherit;font-size:13px;color:inherit;background:transparent;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 10px;cursor:pointer}
+.chat .msg{max-width:88%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.5}
+.chat .me{align-self:flex-end;background:rgba(255,211,107,.9);color:#1a1a2e}
+.chat .bot{align-self:flex-start;background:rgba(255,255,255,.1)}
+.chat .bot small{display:block;margin-top:4px;font-size:11.5px;opacity:.7}
+.chat .bot.safety{background:rgba(255,140,120,.18);border:1px solid rgba(255,140,120,.5)}
+.chat .bot .go{display:block;margin-top:6px;font:inherit;font-size:13px;font-weight:700;color:var(--star);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.chat form{display:flex;gap:6px}
+.chat input{flex:1;min-width:0;font:inherit;font-size:14px;color:inherit;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 12px}
+.chat form button{font:inherit;font-size:14px;font-weight:700;background:var(--star);color:#1a1a2e;border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
+.chat .nt{font-size:11.5px;opacity:.7}
+.chat.plain{background:none;padding:0;margin:0}
+.wopt{display:block;width:100%;text-align:left;border:1.5px solid #3b4a80;border-radius:16px;background:var(--card);color:var(--ink);padding:14px;margin-top:10px;font:inherit}
+.wopt b{display:block;font-size:17px}.wopt small{display:block;color:var(--ink2);font-size:13.5px;margin-top:3px}
+.wopt:disabled{opacity:.55}.wopt:not(:disabled):active{transform:scale(.99)}
+.seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1;min-height:42px;border-radius:12px;border:1.5px solid #3b4a80;background:none;color:var(--ink2);font:inherit;font-weight:700}
+.seg button.on{background:rgba(159,176,224,.18);color:#fff;border-color:#cfd9f7}
+.afld{display:block;margin-top:10px;font-size:13.5px;font-weight:700;color:var(--ink2)}
+.afld input{display:block;width:100%;min-height:46px;margin-top:4px;border-radius:12px;border:1.5px solid #3b4a80;background:#0c1530;color:var(--ink);padding:0 12px;font:inherit;font-size:16px}
+.aerr{min-height:20px;margin-top:10px;color:var(--warn);font-size:14px;font-weight:700}
+.anote{margin-top:10px;font-size:13px;color:var(--ink2)}
+.acct{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;color:var(--ink2)}
+.acct span{flex:1}.acct b{color:#fff}
+.acct button{border:1px solid rgba(255,255,255,.28);background:none;color:inherit;border-radius:999px;padding:5px 10px;font:inherit;font-size:13px}
+.rrow{display:block;width:100%;text-align:left;border:0;border-radius:14px;background:var(--card);color:var(--ink);padding:11px 14px;margin-bottom:8px;font:inherit}
+.rrow b{color:#fff}.rrow small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
+.rdet{border-radius:16px;background:var(--card);padding:12px 14px;margin-bottom:10px}
+.rdet h3{margin:0 0 4px;font-size:15px}.rdet p{margin:2px 0;font-size:13.5px;color:var(--ink2)}.rdet .pl{color:#cfd9f7}
+.rdet .mi{color:var(--warn)}
+.chat .dots i{display:inline-block;width:6px;height:6px;margin-right:3px;border-radius:50%;background:var(--star);animation:aidot 1.2s infinite}
+.chat .dots i:nth-child(2){animation-delay:.2s}.chat .dots i:nth-child(3){animation-delay:.4s}
+.chat .bot.gr{background:rgba(255,211,107,.14)}
+.chat .bot .bjw{display:flex;gap:8px;align-items:flex-start}
+.chat .bot .bjw .bj{width:26px;height:26px;flex:none}
+.chat .sg:empty{display:none}
+.chat .tag2{display:inline-block;margin-left:6px;font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(255,211,107,.25);color:var(--star)}
+.chentry{width:100%;border:1px solid rgba(255,211,107,.45);border-radius:14px;background:rgba(255,211,107,.1);color:inherit;font:inherit;font-size:14px;padding:12px 14px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
 .fitact{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .fitact .two{display:flex;gap:8px}
 .fitact .two .btn2{flex:1}
@@ -266,6 +306,27 @@ pre.cpv{white-space:pre-wrap;word-break:keep-all;font:inherit;font-size:13px;lin
   <div class="sbar" aria-hidden="true"><span id="clock">8:12</span><i></i><span>▮▮▮ 🔋</span></div>
 
   <div class="view">
+   <!-- 0 처음 화면: 로그인 없이 / 로그인하고 (auth.js) -->
+   <section class="scr" id="welcome" aria-label="시작하기">
+    <div class="top"><h1>오름 별자리</h1></div>
+    <div class="body" id="welBody"></div>
+    <div class="foot"></div>
+   </section>
+
+   <!-- 0-1 로그인·가입 -->
+   <section class="scr" id="login" aria-label="로그인과 가입">
+    <div class="top sub"><button class="ib" data-auth="welcome" aria-label="뒤로">‹</button><h1>로그인하고 쓰기</h1></div>
+    <div class="body" id="loginBody"></div>
+    <div class="foot"></div>
+   </section>
+
+   <!-- 0-2 내 기록: 목록 → 자세히 → 지우기 -->
+   <section class="scr" id="records" aria-label="내 기록">
+    <div class="top sub"><button class="ib" data-recback aria-label="뒤로">‹</button><h1 id="recTitle">내 기록</h1></div>
+    <div class="body" id="recBody"></div>
+    <div class="foot" id="recFoot"></div>
+   </section>
+
    <!-- 1 오늘의 오름 -->
    <section class="scr" id="home" aria-label="오늘의 오름">
     <div class="top"><h1 id="homeTitle">오늘의 오름</h1></div>
@@ -278,6 +339,15 @@ pre.cpv{white-space:pre-wrap;word-break:keep-all;font:inherit;font-size:13px;lin
     <div class="top sub"><button class="ib" data-back aria-label="뒤로">‹</button><h1>우리 가족에 맞게 고르기</h1></div>
     <div class="body" id="fitBody"></div>
     <div class="foot" id="fitFoot"></div>
+   </section>
+
+   <!-- 1-2 길잡이에게 물어보기 (챗봇: 인사 → 질문 받기 → 저장된 정보로 답하기, chat.js) -->
+   <section class="scr" id="chat" aria-label="길잡이에게 물어보기">
+    <div class="top sub"><button class="ib" data-chatback aria-label="뒤로">‹</button><h1>길잡이에게 물어보기</h1></div>
+    <div class="body" id="chatBody" aria-live="polite"></div>
+    <div class="foot"><div class="chat plain"><div class="sg" id="chatSg"></div>
+     <form data-chatform><input class="chatin" name="q" maxlength="60" autocomplete="off" placeholder="궁금한 걸 물어보세요" aria-label="길잡이에게 질문"><button type="submit">보내기</button></form>
+     <div class="nt" id="chatNote"></div></div></div>
    </section>
 
    <!-- 2 밤하늘 지도 -->
@@ -415,6 +485,8 @@ pre.cpv{white-space:pre-wrap;word-break:keep-all;font:inherit;font-size:13px;lin
 <script src="config.js"></script>
 <script src="pick.js"></script>
 <script src="pick-ai.js"></script>
+<script src="chat.js"></script>
+<script src="auth.js"></script>
 <script src="story-ai.js"></script>
 <script>
 (function(){
@@ -459,7 +531,7 @@ function show(id){
   if(id==="summit"){ var el=$("summit"); el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }
   $("clock").textContent = (id==="stars"||id==="story") ? "19:40" : (id==="walk"||id==="summit"||id==="prep") ? "14:0"+(id==="prep"?"0":"5") : (S.plan==="afternoon"?"13:50":"8:12");
 }
-function render(id){ ({home:rHome, fit:function(){ rFit(); if(S.fitRes) fitRun(); }, map:rMap, prep:rPrep, walk:rWalk, summit:rSummit, stars:rStars, story:rStory})[id](); }
+function render(id){ ({welcome:rWelcome, login:rLogin, records:rRecords, home:rHome, fit:function(){ rFit(); if(S.fitRes) fitRun(); }, map:rMap, chat:rChat, prep:rPrep, walk:rWalk, summit:rSummit, stars:rStars, story:rStory})[id](); }
 function lightToday(qr){ S.viaQR=!!qr; S.lastWeather=S.weather; S.lastPlan=S.plan; S.lit[S.today]="오늘"; resetStory(); }
 
 var tT;
@@ -500,6 +572,7 @@ function rHome(){
   }
   $("homeFoot").innerHTML = f;
   h += '<button class="line" data-go="fit"><span>🎯 <b>우리 가족에 맞게 고르기</b> <small class="muted">나이·시간·이동 수단</small></span><span aria-hidden="true">›</span></button>';
+  h += '<button class="line" data-go="chat"><span>💬 <b>길잡이에게 물어보기</b> <small class="muted">준비물·점수·안전</small></span><span aria-hidden="true">›</span></button>';
   h += '<div class="card hero">'+heroArt()+'<div class="in">'+
        (S.plan ? '<div class="when">'+(S.plan==="tomorrow"?"내일":"오늘 오후 2시")+'</div>' : '')+
        '<div class="nm"><b>'+o.name+'</b>'+(closed(S.today)&&S.plan!=="tomorrow"?'<span class="tag hard">⛔ 오늘 닫힘</span>':o.fam?'<span class="tag">👪 가족 코스</span>':'<span class="tag hard">어려운 길</span>')+'</div>'+
@@ -509,7 +582,7 @@ function rHome(){
        '</div></div>';
   var r = remain().length;
   h += '<button class="line" data-tab="stars"><span>✦ '+(r? '별자리까지 오름 <b>'+r+'곳</b> 남았어요' : '<b>별자리를 다 채웠어요!</b>')+'</span><span aria-hidden="true">›</span></button>';
-  $("homeBody").innerHTML = h;
+  $("homeBody").innerHTML = acctBar() + h;
 }
 function heroArt(){
   return '<svg viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true"><rect width="300" height="110" fill="#1d2b5c"/>'+
@@ -539,7 +612,7 @@ function fitRun(load){
     var R = OreumPick.recommend(S.fitQ, fitCtx(), 3);
     setTimeout(function(){
       if(n !== S.fitRunN) return;
-      S.fitLoading = false; fitLoadTick(false); S.fitErr = ""; S.fitRes = R; fitAsk(); if(S.screen==="fit") rFit();
+      S.fitLoading = false; fitLoadTick(false); S.fitErr = ""; S.fitRes = R; saveRec(R); S.chat = []; fitAsk(); if(S.screen==="fit") rFit();
     }, load ? Math.max(0, 1500-(Date.now()-t0)) : 0);
   }).catch(function(e){ if(n !== S.fitRunN) return; S.fitLoading = false; fitLoadTick(false); S.fitErr = e.message; if(S.screen==="fit") rFit(); });
 }
@@ -592,6 +665,49 @@ function emptyHtml(R){
       (canWiden ? '<button class="btn2" data-fitwiden>걸을 시간을 '+(S.fitQ.walk<60?"1시간":"2시간")+'으로 늘려 다시 보기</button>' : '')+
       '<button class="btn2" data-fitedit>입력 바꾸기</button>'+
       '<button class="btn2" data-fitmap>밤하늘 지도에서 직접 고르기</button></div></div>';
+}
+function chatSeed(){
+  var R=S.fitRes, top=R && R.picks && R.picks[0];
+  return {kind:"ok", gr:1, text: top
+    ? "안녕하세요, 반짝이예요! 방금 고른 결과에서 "+top.o.name+"이 1순위였어요. 왜 그런지, 준비물은 뭔지 편하게 물어봐 주세요."
+    : "안녕하세요, 반짝이예요! 오름을 갈 때 준비물이나 안전이 궁금하면 물어봐 주세요. 우리 가족에 맞는 오름은 '맞게 고르기'에서 먼저 골라 볼 수 있어요.", basis:""};
+}
+function rChat(){
+  if(!window.OreumChat){ $("chatBody").innerHTML='<div class="warn"><span aria-hidden="true">⚠</span><div><b>대화 파일(chat.js)을 못 불러왔어요.</b></div></div>'; return; }
+  if(!S.chat || !S.chat.length) S.chat=[chatSeed()];
+  var h='<div class="chat plain">';
+  S.chat.forEach(function(x){
+    if(x.me){ h += '<div class="msg me">'+x.me+'</div>'; return; }
+    var go = x.kind==="unknown" ? '<button class="go" data-go="fit">'+(S.fitRes?'입력 바꿔 다시 고르기':'맞는 오름 고르러 가기')+'</button>' : "";
+    var body = x.gr ? '<div class="bjw">'+bjIcon()+'<div>'+x.text+'</div></div>' : x.text;
+    if(x.pending){ h += '<div class="msg bot"><span class="dots" aria-label="반짝이가 찾아보고 있어요"><i></i><i></i><i></i></span> 반짝이가 찾아보고 있어요</div>'; return; }
+    var src = x.source==="ai" ? '<span class="tag2">✦ AI 답</span> ' : "";
+    var note = x.note ? '<small>'+x.note+'</small>' : "";
+    h += '<div class="msg bot'+(x.kind==="safety"?" safety":"")+(x.gr?" gr":"")+'">'+src+body+(x.basis?'<small>근거: '+x.basis.replace("확인 필요",'<span class="tag2">확인 필요</span>')+'</small>':'')+note+go+'</div>';
+  });
+  $("chatBody").innerHTML = h+'</div>';
+  var askedQ = S.chat.filter(function(x){ return x.me; }).map(function(x){ return x.raw; });
+  var busy = S.chat.some(function(x){ return x.pending; });
+  $("chatSg").innerHTML = busy ? "" : OreumChat.nextChips(askedQ, !!(S.fitRes && S.fitRes.picks && S.fitRes.picks.length)).map(function(q){ return '<button data-chatq="'+q+'">'+q+'</button>'; }).join("");
+  $("chatNote").textContent = OreumChat.aiOn() ? "고른 결과와 저장된 정보 안에서만 답해요. AI 답은 검사를 통과할 때만 보여요." : "고른 결과와 저장된 정보 안에서만 답해요. AI는 아직 연결하지 않아서 규칙으로 답해요.";
+  var fm=document.querySelector("#chat .chatin"); if(fm){ fm.disabled=busy; }
+  var b=$("chatBody"); b.scrollTop=b.scrollHeight;
+}
+var chatBusy=false;
+function chatAsk(q){
+  q = String(q||"").trim(); if(!q || !window.OreumChat || chatBusy) return;
+  if(!S.chat || !S.chat.length) S.chat=[chatSeed()];
+  var pend={pending:1};
+  S.chat.push({me:q.replace(/</g,"&lt;"), raw:q}, pend);
+  chatBusy=true; rChat();
+  OreumChat.ask(q, S.fitRes).then(function(a){
+    var k=S.chat.indexOf(pend); if(k>-1) S.chat.splice(k,1, a || {kind:"unknown", text:"저장된 정보에는 없어요.", basis:""});
+  }).catch(function(){
+    var k=S.chat.indexOf(pend); if(k>-1) S.chat.splice(k,1,{kind:"unknown", text:"저장된 정보에는 없어요. 잠시 뒤에 다시 물어봐 주세요.", basis:""});
+  }).then(function(){
+    chatBusy=false; if(S.screen==="chat") rChat();
+    var i=document.querySelector("#chat .chatin"); if(i){ i.value=""; i.focus(); }
+  });
 }
 function fitCopyText(){
   var R = S.fitRes; if(!R || !R.picks.length) return "";
@@ -661,6 +777,7 @@ function rFit(){
         '<button class="btn2'+(o.id===S.today?" on":"")+'" data-fitpick="'+o.id+'">'+(o.id===S.today?"지금 오늘의 오름이에요":"이 오름으로 할게요")+'</button></div>';
     });
     if(R.picks.length) h += '<div class="fitact"><button class="btn2 cp" data-fitcopy>결과 복사하기</button><div class="two"><button class="btn2" data-fitretry>다시 받기</button><button class="btn2" data-fitedit>입력 바꾸기</button></div><div class="muted small">같은 조건이면 규칙 추천은 같아요. 반짝이 추천만 달라질 수 있어요.</div><details class="rules" id="cpDet"><summary>복사될 글 ›</summary><pre class="cpv">'+esc(fitCopyText())+'</pre></details></div>';
+    if(R.picks.length) h += '<button class="chentry" data-go="chat"><span>✦ <b>길잡이에게 물어보기</b><br><small>왜 이 오름인지, 준비물, 비 올 때</small></span><span aria-hidden="true">›</span></button>';
     if(R.skipped.length){
       var byWhy = {}; R.skipped.forEach(function(s){ (byWhy[s.why] = byWhy[s.why] || []).push(s.name); });
       h += '<div class="muted small">빠진 오름 '+R.skipped.length+'곳 — '+Object.keys(byWhy).map(function(w){
@@ -974,12 +1091,112 @@ function rStory(){
   foot.innerHTML = '<button class="btn" data-tab="map">새 별자리 찾아보기</button><button class="btn3" data-tab="stars">우리 별자리로 돌아가기</button>';
 }
 
+/* ---------- 0 가입·로그인·내 기록 (auth.js) ---------- */
+var AU = {avail:false, user:null, tab:"login", err:"", busy:false, view:"list", recs:null, openId:null, openRec:null, confirm:"", lastKey:""};
+function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var AGE_TX={"4-6":"4~6세","7-9":"7~9세","10+":"10세 이상",adult:"아이 없이"}, TRN_TX={car:"자가용",bus:"버스",taxi:"택시"}, WEA_TX={sun:"맑음",after:"비 그친 뒤",rain:"비"};
+function walkTx(w){ return w===30?"30분":w===60?"1시간":"2시간"; }
+function inTx(i){ return (AGE_TX[i.age]||i.age)+" · "+walkTx(i.walk)+" · "+(TRN_TX[i.transport]||i.transport)+" · "+(i.when==="morning"?"오전":"오후")+" · "+esc(i.area); }
+function dateTx(s){ var m=/^\d+-(\d+)-(\d+)T(\d+:\d+)/.exec(s||""); return m ? (+m[1])+"월 "+(+m[2])+"일 "+m[3] : ""; }
+function acctBar(){
+  if(AU.user) return '<div class="acct"><span>👤 <b>'+esc(AU.user)+'</b> 님</span><button data-auth="records">📒 내 기록</button><button data-auth="logout">로그아웃</button></div>';
+  return '<div class="acct"><span>로그인 없이 쓰는 중 · 기록은 남지 않아요</span>'+(AU.avail?'<button data-auth="welcome">로그인하기</button>':'')+'</div>';
+}
+function rWelcome(){
+  $("welBody").innerHTML = '<div class="say">'+bjIcon()+'<div class="tx">안녕하세요, 반짝이예요!<small>어떻게 쓰실래요?</small></div></div>'+
+    '<button class="wopt" data-auth="guest"><b>로그인 없이 쓰기</b><small>바로 시작해요. 고른 기록은 어디에도 남기지 않아요.</small></button>'+
+    '<button class="wopt" data-auth="login"'+(AU.avail?'':' disabled')+'><b>로그인하고 쓰기</b><small>'+(AU.avail?'아이디와 비밀번호만 있으면 돼요. 고르기 기록을 서버에 저장해서 다시 볼 수 있어요.':'내 컴퓨터 테스트 서버에서만 켜져요. 공개 사이트에서는 쓸 수 없어요.')+'</small></button>';
+}
+function rLogin(){
+  var su = AU.tab==="signup";
+  $("loginBody").innerHTML = '<div class="seg"><button data-authtab="login" class="'+(su?"":"on")+'">로그인</button><button data-authtab="signup" class="'+(su?"on":"")+'">가입하기</button></div>'+
+    '<form data-authform><label class="afld">아이디<input name="u" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="영문 소문자·숫자·밑줄 4~20자"></label>'+
+    '<label class="afld">비밀번호<input name="p" type="password" maxlength="64" autocomplete="'+(su?"new-password":"current-password")+'" placeholder="8자 이상"></label>'+
+    '<div class="aerr" id="aerr" role="alert"></div><button class="btn" type="submit">'+(su?"가입하고 시작하기":"로그인")+'</button></form>'+
+    '<div class="anote">'+(su?'아이디와 비밀번호만 받아요. 비밀번호는 되돌릴 수 없는 해시로만 저장하고, 잊으면 되찾을 수 없어요.':'가입한 아이디로 로그인하면 지난 고르기 기록을 다시 볼 수 있어요.')+'</div>';
+}
+function authExpired(){ AU.user=null; AU.tab="login"; toast("로그인이 끝났어요. 다시 로그인해 주세요."); show("login"); }
+function rRecords(){
+  var b=$("recBody"), f=$("recFoot"), t=$("recTitle");
+  if(!AU.user){ b.innerHTML=""; f.innerHTML=""; return; }
+  if(AU.view==="detail"){
+    t.textContent="기록 자세히";
+    var r=AU.openRec;
+    if(!r){ b.innerHTML='<div class="muted">불러오는 중이에요…</div>'; f.innerHTML=""; return; }
+    var h='<div class="rdet"><h3>고른 때</h3><p>'+dateTx(r.createdAt)+'</p><h3 style="margin-top:8px">입력</h3><p>'+inTx(r.input)+'</p><p>그때 날씨: '+(WEA_TX[r.weather]||esc(r.weather))+(r.relaxed?' · 걸을 시간을 '+walkTx(r.relaxed)+'으로 넓혀 골랐어요':'')+'</p></div>';
+    (r.results||[]).forEach(function(x){
+      h+='<div class="rdet"><h3>'+x.rank+'순위 '+esc(x.name)+' · '+x.score+'점</h3>'+
+         '<p class="pl">올린 점수: '+(x.plus&&x.plus.length?x.plus.map(esc).join(" · "):"없어요")+'</p>'+
+         (x.minus&&x.minus.length?'<p class="mi">깎은 점수: '+x.minus.map(esc).join(" · ")+'</p>':'')+'</div>';
+    });
+    b.innerHTML=h;
+    f.innerHTML = AU.confirm==="rec"
+      ? '<div class="anote" style="text-align:center;margin:0 0 6px">이 기록이 지워져요. 되돌릴 수 없어요.</div><button class="btn2" data-recdelok style="border-color:var(--warn);color:var(--warn)">지우기</button><button class="btn3" data-recconfirm>취소</button>'
+      : '<button class="btn2" data-recdel>이 기록 지우기</button><button class="btn3" data-recback>목록으로</button>';
+    return;
+  }
+  t.textContent="내 기록";
+  if(AU.recs===null){
+    b.innerHTML='<div class="muted">불러오는 중이에요…</div>'; f.innerHTML="";
+    OreumAuth.list().then(function(r){
+      if(r.status===401){ authExpired(); return; }
+      AU.recs = r.ok && r.json ? r.json.records : [];
+      if(!r.ok) toast((r.json&&r.json.error)||"기록을 불러오지 못했어요.");
+      if(S.screen==="records" && AU.view==="list") rRecords();
+    });
+    return;
+  }
+  var h='';
+  if(!AU.recs.length) h='<div class="say">'+bjIcon()+'<div class="tx">아직 기록이 없어요.<small>\'우리 가족에 맞게 고르기\'로 오름을 고르면 여기에 남아요.</small></div></div><button class="btn" data-go="fit" style="margin-top:12px">오름 고르러 가기</button>';
+  else AU.recs.forEach(function(x){ h+='<button class="rrow" data-recopen="'+esc(x.id)+'"><b>'+esc(x.top)+'</b> · '+x.topScore+'점'+(x.count>1?' 외 '+(x.count-1)+'곳':'')+'<small>'+dateTx(x.createdAt)+' · '+inTx(x.input)+'</small></button>'; });
+  b.innerHTML=h;
+  f.innerHTML = AU.confirm==="acct"
+    ? '<div class="anote" style="text-align:center;margin:0 0 6px">계정과 모든 기록이 지워져요. 되돌릴 수 없어요.</div><button class="btn2" data-acctdelok style="border-color:var(--warn);color:var(--warn)">계정 삭제하기</button><button class="btn3" data-recconfirm>취소</button>'
+    : '<button class="btn3" data-auth="logout">로그아웃</button><button class="btn3" data-acctdel style="min-height:36px;font-size:13px">계정 삭제</button>';
+}
+function saveRec(R){
+  if(!AU.user || !R || !R.picks || !R.picks.length || !window.OreumAuth) return;
+  var rec = { input:{age:S.fitQ.age, walk:S.fitQ.walk, transport:S.fitQ.transport, when:S.fitQ.when, area:S.fitQ.area}, weather:S.weather, relaxed:R.relaxed ? R.relaxed.walk : null,
+    results:R.picks.map(function(p){ var pl=[], mi=[]; p.hits.forEach(function(x){ if(x.points>0) pl.push(x.text); else if(x.points<0) mi.push(x.text); }); return {id:p.o.id, name:p.o.name, score:p.score, plus:pl, minus:mi}; }) };
+  var key=JSON.stringify(rec); if(key===AU.lastKey) return; AU.lastKey=key;
+  OreumAuth.save(rec).then(function(r){
+    if(r.ok){ AU.recs=null; toast("내 기록에 저장했어요."); }
+    else if(r.status===401){ AU.lastKey=""; authExpired(); }
+    else { AU.lastKey=""; toast((r.json&&r.json.error)||"기록을 저장하지 못했어요."); }
+  });
+}
+function authClick(v){
+  if(v==="guest"){ OreumAuth.setMode("guest"); AU.user=null; show("home"); return; }
+  if(v==="login"){ AU.tab="login"; show("login"); return; }
+  if(v==="welcome"){ show("welcome"); return; }
+  if(v==="records"){ AU.view="list"; AU.recs=null; AU.confirm=""; show("records"); return; }
+  if(v==="logout"){ OreumAuth.logout(); AU.user=null; AU.recs=null; AU.lastKey=""; S.fitRes=null; toast("로그아웃했어요."); show("welcome"); return; }
+}
+function recClick(b){
+  var d=b.dataset;
+  if(d.authtab){ AU.tab=d.authtab; rLogin(); return true; }
+  if(d.recopen){ AU.view="detail"; AU.openId=d.recopen; AU.openRec=null; AU.confirm=""; rRecords();
+    OreumAuth.open(d.recopen).then(function(r){ if(r.status===401){ authExpired(); return; } if(!r.ok){ toast((r.json&&r.json.error)||"기록을 열지 못했어요."); AU.view="list"; AU.recs=null; } else AU.openRec=r.json; if(S.screen==="records") rRecords(); }); return true; }
+  if(b.hasAttribute("data-recback")){ if(S.screen==="records" && AU.view==="detail"){ AU.view="list"; AU.recs=null; AU.confirm=""; rRecords(); } else show("home"); return true; }
+  if(b.hasAttribute("data-recdel")){ AU.confirm="rec"; rRecords(); return true; }
+  if(b.hasAttribute("data-acctdel")){ AU.confirm="acct"; rRecords(); return true; }
+  if(b.hasAttribute("data-recconfirm")){ AU.confirm=""; rRecords(); return true; }
+  if(b.hasAttribute("data-recdelok")){
+    OreumAuth.remove(AU.openId).then(function(r){ if(r.status===401){ authExpired(); return; } toast(r.ok?"기록을 지웠어요.":((r.json&&r.json.error)||"지우지 못했어요.")); AU.view="list"; AU.recs=null; AU.confirm=""; if(S.screen==="records") rRecords(); }); return true; }
+  if(b.hasAttribute("data-acctdelok")){
+    OreumAuth.deleteAccount().then(function(r){ if(r.ok){ AU.user=null; AU.recs=null; AU.lastKey=""; S.fitRes=null; toast("계정과 기록을 지웠어요."); show("welcome"); } else toast((r.json&&r.json.error)||"지우지 못했어요."); }); return true; }
+  return false;
+}
+
 /* ---------- 누르기 ---------- */
 document.addEventListener("click", function(e){
   var b = e.target.closest("button, .ostar"); if(!b) return;
   var d = b.dataset;
+  if(d.auth){ authClick(d.auth); return; }
+  if(window.OreumAuth && recClick(b)) return;
   if(d.tab){ show(d.tab); return; }
-  if(d.go){ show(d.go); return; }
+  if(d.go){ if(d.go==="chat") S.chatFrom=S.screen; show(d.go); return; }
+  if(b.hasAttribute("data-chatback")){ show(S.chatFrom && S.chatFrom!=="chat" ? S.chatFrom : S.tab); return; }
   if(b.hasAttribute("data-back")){ show(S.tab); return; }
   if(d.plan){
     S.plan = d.plan==="now" ? null : d.plan;
@@ -994,6 +1211,7 @@ document.addEventListener("click", function(e){
   if(b.hasAttribute("data-fitwiden")){ S.fitQ.walk = S.fitQ.walk<60 ? 60 : 120; toast("걸을 시간을 "+(S.fitQ.walk===60?"1시간":"2시간")+"으로 늘렸어요."); fitRun(true); return; }
   if(b.hasAttribute("data-fitmap")){ show("map"); return; }
   if(b.hasAttribute("data-fitcopy")){ fitCopy(); return; }
+  if(d.chatq){ chatAsk(d.chatq); return; }
   if(d.fitpick){ fitPick(d.fitpick); return; }
   if(b.hasAttribute("data-retry")){ toast("아직 연결이 약해요. 잠시 뒤에 다시 해 볼게요."); return; }
   if(d.o){ S.sel=d.o; rMap(); return; }
@@ -1036,14 +1254,41 @@ $("resetBtn").addEventListener("click", function(){ stopWalk(); fresh(); resetSt
 
 var C = window.AI_CONFIG;
 $("aiState").textContent = !window.StoryAI ? "파일 없음" : (C && C.enabled && C.endpoint) ? (C.localTest ? "연결함 (내 컴퓨터 테스트)" : "연결함") : "연결 안 함";
-show("home");
+$("login").addEventListener("submit", function(e){
+  var f=e.target.closest("[data-authform]"); if(!f) return; e.preventDefault();
+  if(AU.busy) return;
+  var u=f.elements.u.value.trim().toLowerCase(), p=f.elements.p.value, er=$("aerr"), btn=f.querySelector("button[type=submit]");
+  if(!u||!p){ er.textContent="아이디와 비밀번호를 모두 써 주세요."; return; }
+  AU.busy=true; btn.disabled=true; er.textContent="";
+  (AU.tab==="signup" ? OreumAuth.signup(u,p) : OreumAuth.login(u,p)).then(function(r){
+    AU.busy=false; btn.disabled=false;
+    if(!r.ok){ er.textContent=(r.json&&r.json.error)||"처리하지 못했어요."; return; }
+    AU.user=r.json.username; AU.recs=null; AU.lastKey=""; S.fitRes=null; S.chat=[];
+    toast(AU.tab==="signup"?"가입했어요. 환영해요!":"로그인했어요."); show("home");
+  });
+});
+$("chat").addEventListener("submit", function(e){ var f=e.target.closest("[data-chatform]"); if(!f) return; e.preventDefault(); var i=f.querySelector(".chatin"); chatAsk(i.value); });
+/* 처음 화면: 이 탭에서 이미 고른 방식이 있으면 건너뛰어요 */
+function startApp(){
+  var deep = /[?&]go=/.test(location.search);
+  function go(){ if(OreumAuth.mode()==="guest" || deep){ show("home"); deepLink(); } else show("welcome"); }
+  OreumAuth.available().then(function(av){
+    AU.avail = av;
+    if(av && OreumAuth.token()){
+      OreumAuth.me().then(function(r){ if(r.ok){ AU.user=r.json.username; show("home"); deepLink(); } else { OreumAuth.clear(); go(); } });
+    } else { if(OreumAuth.mode()==="user") OreumAuth.clear(); go(); }
+  });
+}
+show("welcome");
 /* 바로 들어가기: app/?go=fit → '우리 가족에 맞게 고르기'. &run=1 이면 지금 입력으로 바로 골라 줘요 */
-(function(){
+function deepLink(){
   var q = location.search;
-  if(/[?&]go=fit\b/.test(q)){ show("fit"); if(/[?&]run=1\b/.test(q)){ fitRun(true);
+  if(/[?&]go=chat\b/.test(q)){ show("fit"); fitRun(true); setTimeout(function(){ S.chatFrom="fit"; show("chat"); }, 2600); }
+  else if(/[?&]go=fit\b/.test(q)){ show("fit"); if(/[?&]run=1\b/.test(q)){ fitRun(true);
     /* 결과가 나오면 결과 카드가 보이게 내려 줘요 (화면 캡처용) */
     setTimeout(function(){ var fb=$("fitBody"), h3=fb && fb.querySelector(".h3"); if(h3) fb.scrollTop += h3.getBoundingClientRect().top - fb.getBoundingClientRect().top - 6; }, 2200); } }
-})();
+}
+startApp();
 })();
 </script>
 </body>

@@ -1,4 +1,4 @@
-# Used by the AI sub-agent. Waits for the next request (story or pick) from the test server.
+# Used by the AI sub-agent. Waits for the next request (story, pick or chat) from the test server.
 # Prints one of:
 #   REQUEST <id>          + paths to read/write (see below)
 #   NO_REQUEST            (nothing arrived within TimeoutSec)
@@ -38,7 +38,7 @@ while (((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec) {
     "FEATURE:  $feature"
     "READ:     $txtPath"
     "DRAFT:    " + (Join-Path $Queue "draft-$id.json")
-    "VALIDATE: powershell -NoProfile -ExecutionPolicy Bypass -File `"" + (Join-Path $Here $(if ($feature -eq "today_oreum_pick") { "validate-pick.ps1" } else { "validate.ps1" })) + "`" -Id $id"
+    "VALIDATE: powershell -NoProfile -ExecutionPolicy Bypass -File `"" + (Join-Path $Here $(if ($feature -eq "today_oreum_pick") { "validate-pick.ps1" } elseif ($feature -eq "guide_chat") { "validate-chat.ps1" } else { "validate.ps1" })) + "`" -Id $id"
     exit 0
   }
   Start-Sleep -Milliseconds 500

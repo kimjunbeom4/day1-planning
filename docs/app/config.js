@@ -48,6 +48,19 @@ window.AI_CONFIG = {
     retries: 1,                           // 답이 검사에 걸리면 다시 묻는 횟수
     sourcesPath: "data/pick-sources.json",// 말투·화면 문구·금지어 재료
     formatVersion: 1
+  },
+
+  /* --- 길잡이 대화창 챗봇 (chat.js) ---
+     지금 상태: 연결 안 함 → 대화창은 규칙으로 답해요 (질문 버튼도 그대로 이어져요).
+     연결하면: AI 답이 검사를 통과할 때만 AI 답을 보이고, 늦거나 검사에 걸리면 규칙 답을 대신 보여 줘요.
+     안전 질문(입산 가능 여부·응급·안개)은 연결해도 AI를 거치지 않고 고정 문구만 보여요.
+     고정 지시는 위 promptPath 파일의 'guide_chat' 부분을 서버가 붙여요. */
+  chat: {
+    enabled: false,                       // 연결 스위치. false = 연결 안 함 (지금)
+    endpoint: "",                         // 우리 중계 서버 주소. 예: "https://api.example.com/chat"
+    timeoutMs: 6000,                      // 대화는 빨라야 해서 짧게 기다려요
+    retries: 0,                           // 대화는 다시 묻지 않고 바로 규칙 답으로 바꿔요
+    formatVersion: 1
   }
 };
 
@@ -73,5 +86,11 @@ window.AI_CONFIG = {
     c.pick.timeoutMs = 300000;   // 하위 에이전트가 답을 쓰는 1~3분을 기다려요
     c.pick.retries = 0;          // 에이전트가 validate-pick.ps1로 미리 검사해요
     c.pick.localTest = true;
+    // 길잡이 대화창 챗봇도 테스트 서버로 (질문 한 번에 1~3분)
+    c.chat.enabled = true;
+    c.chat.endpoint = "/api/chat";
+    c.chat.timeoutMs = 300000;   // 하위 에이전트가 답을 쓰는 시간을 기다려요
+    c.chat.retries = 0;          // 에이전트가 validate-chat.ps1로 미리 검사해요
+    c.chat.localTest = true;
   }
 })();
