@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오름 별자리 발표</title>
+<style>
+  :root{--gold:#ffd36b;--ink:#f1f4ff;--mute:#aab5da;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.18)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;word-break:keep-all;background:#05080f;overflow:hidden;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+  /* 무대: 항상 가로 16 : 세로 9. 1920x1080으로 그려 놓고 화면에 맞춰 줄여요 */
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;background:radial-gradient(1200px 700px at 78% 8%,#26325e 0%,#121a38 45%,#0a1024 100%);color:var(--ink);overflow:hidden}
+  .slide{position:absolute;inset:0;padding:110px 150px 110px;display:none;flex-direction:column;justify-content:center}
+  .slide.on{display:flex}
+  .tag{font-size:40px;font-weight:700;color:var(--gold);letter-spacing:.04em;margin-bottom:28px}
+  h1{font-size:120px;line-height:1.18;font-weight:800;letter-spacing:-.02em;margin-bottom:64px}
+  h1 em{font-style:normal;color:var(--gold)}
+  .pts{list-style:none;display:flex;flex-direction:column;gap:30px}
+  .pts li{font-size:62px;line-height:1.3;font-weight:600;padding-left:78px;position:relative}
+  .pts li::before{content:"";position:absolute;left:8px;top:30px;width:30px;height:30px;border-radius:50%;background:var(--gold);box-shadow:0 0 28px 8px rgba(255,211,107,.55)}
+  .note{position:absolute;left:150px;right:150px;bottom:62px;font-size:34px;color:var(--mute)}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+  .step{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:44px 30px 40px;text-align:center}
+  .step b{display:block;font-size:84px;color:var(--gold);margin-bottom:16px}
+  .step span{font-size:54px;font-weight:700;line-height:1.3}
+  .flow{display:flex;align-items:center;gap:26px;margin-bottom:56px}
+  .node{flex:1;background:var(--card);border:2px solid var(--line);border-radius:28px;padding:40px 12px;text-align:center;font-size:50px;font-weight:700;line-height:1.3}
+  .node.hot{border-color:var(--gold);box-shadow:0 0 40px rgba(255,211,107,.35)}
+  .arrow{font-size:60px;color:var(--gold)}
+  .sub{font-size:52px;line-height:1.4;color:var(--ink);font-weight:600}
+  .sub em{font-style:normal;color:var(--gold)}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+  .c{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:48px 38px}
+  .c h2{font-size:58px;color:var(--gold);margin-bottom:22px;line-height:1.2}
+  .c p{font-size:50px;line-height:1.38;font-weight:600}
+  .end{display:grid;grid-template-columns:1fr 520px;gap:80px;align-items:center}
+  .qr{background:#fff;border-radius:28px;padding:20px;text-align:center}
+  .qr img{width:100%;display:block}
+  .qr span{display:block;color:#0a1024;font-size:34px;font-weight:700;padding:6px 0 10px}
+  .big{font-size:56px;font-weight:700;margin-top:34px;color:var(--gold)}
+
+  /* 3장 시연 */
+  .slide.demo{padding:56px 110px 60px;justify-content:flex-start}
+  .demo .tag{margin-bottom:14px;font-size:36px}
+  .dm{display:flex;gap:110px;align-items:center;flex:1;min-height:0}
+  .phone{position:relative;flex:none;width:420px;height:887px;border:10px solid #2b3560;border-radius:56px;background:#0c1330;overflow:hidden;box-shadow:0 0 70px rgba(255,211,107,.18)}
+  .shot{position:absolute;inset:0;display:none}
+  .shot.on{display:block}
+  .shot img{width:100%;height:100%;object-fit:cover;display:block}
+  .shot.miss img{display:none}
+  .ph{display:none;flex-direction:column;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:34px;line-height:1.5;color:var(--mute);border:4px dashed var(--line);border-radius:44px;margin:14px;word-break:break-all}
+  .shot.miss .ph{display:flex}
+  .shot.miss .ph::before{content:"사진 자리";color:var(--gold);font-weight:700;font-size:40px;margin-bottom:12px}
+  .tap{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border:7px solid var(--gold);border-radius:50%;background:rgba(255,211,107,.22);box-shadow:0 0 36px 10px rgba(255,211,107,.55);animation:tp 1.3s ease-in-out infinite;pointer-events:none}
+  @keyframes tp{0%,100%{transform:scale(.85);opacity:.95}50%{transform:scale(1.15);opacity:.6}}
+  .cap{flex:1}
+  .sn{font-size:44px;color:var(--mute);font-weight:700;margin-bottom:10px}
+  .sn b{font-size:110px;color:var(--gold);line-height:1;margin-right:6px}
+  .cap h1{font-size:112px;margin-bottom:24px}
+  .cap p{font-size:58px;line-height:1.4;font-weight:600;margin-bottom:44px;min-height:162px}
+  .pill{display:inline-block;font-size:50px;font-weight:800;color:#0a1024;background:var(--gold);border-radius:999px;padding:18px 44px}
+  .same{margin-top:44px;font-size:42px;color:var(--mute);opacity:0;transition:opacity .4s}
+  .same.on{opacity:1}
+  .dots{position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:center;gap:18px}
+  .dots i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.25)}
+  .dots i.on{background:var(--gold)}
+  @media (prefers-reduced-motion:reduce){.tap{animation:none}}
+
+  /* 장별 움직임: 오른쪽 화살표를 누를 때마다 data-s 번호가 하나씩 나타나요 */
+  [data-s]{opacity:0}
+  [data-s].r{opacity:1;animation:rise .6s ease both}
+  [data-s].fromL.r{animation-name:riseL}
+  [data-s].fromR.r{animation-name:riseR}
+  .dimfirst[data-s]{opacity:.28}
+  .dimfirst[data-s].r{opacity:1;animation:lit .7s ease both}
+  .node.hot.dimfirst:not(.r){box-shadow:none;border-color:var(--line)}
+  @keyframes rise{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+  @keyframes riseL{from{opacity:0;transform:translateX(-70px)}to{opacity:1;transform:none}}
+  @keyframes riseR{from{opacity:0;transform:translateX(70px)}to{opacity:1;transform:none}}
+  @keyframes lit{0%{transform:scale(.9)}55%{transform:scale(1.07)}100%{transform:none}}
+  h1.glow.r em{animation:goldin 1s .55s both}
+  @keyframes goldin{from{color:var(--ink)}to{color:var(--gold)}}
+  h1.flash.r em{animation:flash 1.4s .2s both}
+  @keyframes flash{0%{text-shadow:0 0 0 rgba(255,211,107,0)}40%{text-shadow:0 0 70px rgba(255,211,107,.95)}100%{text-shadow:0 0 0 rgba(255,211,107,0)}}
+  .sub.r em{background:linear-gradient(var(--gold),var(--gold)) no-repeat 0 100%/0 6px;padding-bottom:6px;animation:ul .8s .35s ease both}
+  @keyframes ul{to{background-size:100% 6px}}
+  .cards.on .c{border-color:var(--gold);box-shadow:0 0 44px rgba(255,211,107,.3);transition:box-shadow .6s,border-color .6s}
+  .stag li:nth-child(2){animation-delay:.25s}
+  .stag.r li{animation:rise .6s ease both}
+  .stag.r li:nth-child(2){animation-delay:.25s}
+  .qr.blink.r{animation:rise .6s ease both,qrb 1s .7s 2}
+  @keyframes qrb{0%,100%{box-shadow:0 0 0 0 rgba(255,211,107,0)}50%{box-shadow:0 0 0 18px rgba(255,211,107,.8)}}
+  .big.r{animation:rise .6s ease both,gl 1.4s .4s both}
+  @keyframes gl{from{text-shadow:0 0 0 rgba(255,211,107,0)}50%{text-shadow:0 0 50px rgba(255,211,107,.9)}to{text-shadow:0 0 24px rgba(255,211,107,.4)}}
+  @media (prefers-reduced-motion:reduce){[data-s].r,.dimfirst[data-s].r,.stag.r li,h1.glow.r em,h1.flash.r em,.sub.r em,.qr.blink.r,.big.r{animation:none}.sub.r em{background-size:100% 6px}}
+
+  /* 연습용: T 타이머, N 대본 (발표 때는 꺼져 있어요) */
+  #tm{position:absolute;left:56px;top:30px;font-size:32px;color:var(--mute);background:rgba(5,8,15,.78);padding:10px 22px;border-radius:16px;z-index:6;white-space:nowrap}
+  #tm b{color:var(--ink)} #tm.over .a{color:#ff8a7a} #tm.overall .b{color:#ff8a7a}
+  #sc{position:absolute;left:90px;right:90px;bottom:26px;font-size:46px;line-height:1.35;font-weight:700;text-align:center;color:var(--ink);background:rgba(5,8,15,.9);border:2px solid var(--gold);border-radius:22px;padding:20px 40px;z-index:6}
+  #sc small{display:block;font-size:28px;color:var(--gold);margin-bottom:4px}
+  #count{position:absolute;right:56px;bottom:34px;font-size:30px;color:var(--mute);letter-spacing:.1em}
+  #bar{position:absolute;left:0;bottom:0;height:8px;background:var(--gold);transition:width .25s}
+  #help{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);font-size:15px;color:#7f8ab3;z-index:5;transition:opacity .6s}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1. 문제 (20초) : 1-1 제목 → 1-2 점 3개 → 1-3 출처 -->
+  <section class="slide on">
+    <div class="tag">1 · 문제</div>
+    <h1 class="glow" data-s="0">오름은 많은데,<br><em>가기 망설여져요</em></h1>
+    <ul class="pts">
+      <li class="fromL" data-s="1">유명한 오름은 사람이 몰려요</li>
+      <li class="fromL" data-s="2">가족은 길 잃을까 걱정해요</li>
+      <li class="fromL" data-s="3">오르고 나면 남는 게 없어요</li>
+    </ul>
+    <div class="note" data-s="4">AI 가상 설문 50건 기준 · 가족 63% 안전 걱정</div>
+  </section>
+
+  <!-- 2. 해결 (30초) : 2-1 제목 → 2-2 칸 4개 → 2-3 아래 문장 -->
+  <section class="slide">
+    <div class="tag">2 · 해결</div>
+    <h1 class="flash" data-s="0">오를 때마다<br><em>별이 켜져요</em></h1>
+    <div class="flow">
+      <div class="node dimfirst" data-s="1">오름에<br>오른다</div><div class="arrow dimfirst" data-s="2">→</div>
+      <div class="node dimfirst" data-s="2">별이<br>켜진다</div><div class="arrow dimfirst" data-s="3">→</div>
+      <div class="node hot dimfirst" data-s="3">별자리<br>완성</div><div class="arrow dimfirst" data-s="4">→</div>
+      <div class="node hot dimfirst" data-s="4">신화 이야기<br>열림</div>
+    </div>
+    <div class="sub" data-s="5">조건에 맞는 오름은 <em>‘오늘의 오름 고르기’</em>가 골라 줘요</div>
+  </section>
+
+  <!-- 3. 시연 (50초) : 오른쪽 화살표를 누를 때마다 1→4단계로 바뀌어요 -->
+  <section class="slide demo" data-steps="4">
+    <div class="tag">3 · 시연</div>
+    <div class="dm">
+      <div class="phone">
+        <!-- 사진 자리: 발표/img/ 폴더에 아래 이름으로 넣어요. 누를 곳 표시 위치는 data-x, data-y (사진 안 가로·세로 %) -->
+        <div class="shot on" data-x="50" data-y="36.5" data-tap="로그인 버튼">
+          <img src="img/demo-1-login.png" alt="1단계 로그인 화면" onerror="this.parentNode.classList.add('miss')"><div class="ph">demo-1-login.png</div><i class="tap"></i>
+        </div>
+        <div class="shot" data-x="50" data-y="95.6" data-tap="맞는 오름 고르기 버튼">
+          <img src="img/demo-2-input.png" alt="2단계 조건 고르기 화면" onerror="this.parentNode.classList.add('miss')"><div class="ph">demo-2-input.png</div><i class="tap"></i>
+        </div>
+        <div class="shot" data-x="50" data-y="43" data-tap="1순위 오름과 점수">
+          <img src="img/demo-3-result.png" alt="3단계 추천 결과 화면" onerror="this.parentNode.classList.add('miss')"><div class="ph">demo-3-result.png</div><i class="tap"></i>
+        </div>
+        <div class="shot" data-x="50" data-y="9.5" data-tap="방금 저장된 기록">
+          <img src="img/demo-4-records.png" alt="4단계 내 기록 화면" onerror="this.parentNode.classList.add('miss')"><div class="ph">demo-4-records.png</div><i class="tap"></i>
+        </div>
+      </div>
+      <div class="cap">
+        <div class="sn"><b id="sn">1</b> / 4</div>
+        <h1 id="st">로그인</h1>
+        <p id="sd">아이디와 비밀번호만 있으면 돼요</p>
+        <div class="pill" id="sp">👆 누를 곳 · 로그인 버튼</div>
+        <div class="same" id="ss">웹과 같은 서버와 DB를 써요</div>
+      </div>
+    </div>
+    <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+  </section>
+
+  <!-- 4. 배운 점 (25초) : 4-1 → 4-2 → 4-3 -->
+  <section class="slide">
+    <div class="tag">4 · 배운 점</div>
+    <h1>만들면서 <em>배운 것</em></h1>
+    <div class="cards" data-on="2">
+      <div class="c fromL" data-s="0"><h2>가상 설문</h2><p>실제 여행객에게 다시 확인해야 해요</p></div>
+      <div class="c" data-s="1"><h2>키 보안</h2><p>비밀 키는 화면 코드에 넣지 않고, DB 규칙으로 막았어요</p></div>
+      <div class="c fromR" data-s="2"><h2>앱 배포</h2><p>웹을 앱으로 만들어 QR로 나눴어요</p></div>
+    </div>
+  </section>
+
+  <!-- 5. 마무리 (10초) : 5-1 제목·할 일 → 5-2 QR → 5-3 감사합니다 -->
+  <section class="slide">
+    <div class="tag">5 · 마무리</div>
+    <div class="end">
+      <div>
+        <h1 data-s="0">다음은<br><em>실제 여행객</em>에게</h1>
+        <ul class="pts stag" data-s="0">
+          <li>실제 설문으로 다시 확인</li>
+          <li>오름 정보 감수</li>
+        </ul>
+        <div class="big" data-s="2">감사합니다</div>
+      </div>
+      <div class="qr blink" data-s="1"><img src="../android/qr-apk-download.png" alt="앱 설치 QR코드"><span>폰으로 찍어 앱 받기</span></div>
+    </div>
+  </section>
+
+  <div id="count"></div><div id="bar"></div>
+  <div id="tm" hidden></div>
+  <div id="sc" hidden></div>
+</div>
+<div id="help">← → 로 넘기기 · F 전체 화면 · (연습) T 타이머 · N 대본</div>
+
+<script>
+(function () {
+  var stage = document.getElementById("stage");
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var count = document.getElementById("count"), bar = document.getElementById("bar"), help = document.getElementById("help");
+  var cur = 0, sub = 0;
+  var STEPS = [
+    {t:"로그인", d:"아이디와 비밀번호만 있으면 돼요"},
+    {t:"조건 고르기", d:"다섯 가지만 고르고 눌러요"},
+    {t:"추천 결과", d:"점수 높은 순서로 골라 줘요. 좋은 점, 아쉬운 점도 보여 줘요"},
+    {t:"내 기록", d:"고른 결과가 자동으로 저장돼요"}
+  ];
+  function nSteps(i) {
+    var d = slides[i].getAttribute("data-steps"); if (d) return parseInt(d, 10);
+    var m = 0, els = slides[i].querySelectorAll("[data-s]");
+    for (var q = 0; q < els.length; q++) m = Math.max(m, parseInt(els[q].getAttribute("data-s"), 10));
+    return m + 1;
+  }
+
+  function fit() {                      // 16:9 무대를 창 크기에 맞춰요 (남는 곳은 검은 띠)
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = "translate(-50%,-50%) scale(" + s + ")";
+  }
+  function renderSteps() {
+    var sec = slides[cur];
+    if (!sec.classList.contains("demo")) {            // 1·2·4·5장: data-s 번호가 현재 단계 이하면 나타나요
+      var rs = sec.querySelectorAll("[data-s]"), on = sec.querySelectorAll("[data-on]"), q;
+      for (q = 0; q < rs.length; q++) rs[q].classList.toggle("r", parseInt(rs[q].getAttribute("data-s"), 10) <= sub);
+      for (q = 0; q < on.length; q++) on[q].classList.toggle("on", sub >= parseInt(on[q].getAttribute("data-on"), 10));
+      return;
+    }
+    var shots = sec.querySelectorAll(".shot"), dots = sec.querySelectorAll(".dots i");
+    for (var i = 0; i < shots.length; i++) {
+      shots[i].classList.toggle("on", i === sub);
+      dots[i].classList.toggle("on", i === sub);
+    }
+    var sh = shots[sub], tap = sh.querySelector(".tap");
+    tap.style.left = sh.getAttribute("data-x") + "%"; tap.style.top = sh.getAttribute("data-y") + "%";
+    document.getElementById("sn").textContent = sub + 1;
+    document.getElementById("st").textContent = STEPS[sub].t;
+    document.getElementById("sd").textContent = STEPS[sub].d;
+    document.getElementById("sp").textContent = "👆 " + (sub === 2 ? "볼 곳" : "누를 곳") + " · " + sh.getAttribute("data-tap");
+    document.getElementById("ss").classList.toggle("on", sub === 3);
+  }
+  /* ----- 연습용 도구 ----- */
+  var SCRIPT = {"0": ["제주엔 오름이 많은데, 가기가 망설여져요.", "유명한 오름은 사람이 몰려요.", "가족은 길 잃을까 걱정해요.", "오르고 나면 남는 게 없어요.", "가상 설문에서도 가족 육십삼 퍼센트가 안전을 걱정했어요."], "1": ["그래서 오름 별자리를 만들었어요.", "오름에 오르면,", "별이 켜지고,", "별자리를 완성하면,", "제주 신화 이야기가 열려요.", "어디 갈지 모르겠다면, 오늘의 오름 고르기가 조건에 맞는 오름을 골라 줘요."], "2": ["먼저 로그인해요. 아이디와 비밀번호만 있으면 돼요.", "다섯 가지만 골라요. 아이 나이, 시간, 이동 수단, 출발 때, 있는 곳이에요. 다 고르면 맞는 오름 고르기를 눌러요.", "점수가 높은 순서로 오름을 골라 줘요. 좋은 점과 아쉬운 점도 같이 보여 줘요.", "고른 결과는 자동으로 저장돼요. 웹과 같은 디비를 쓰니까, 웹에서도 같은 기록이 보여요."], "3": ["첫째, 가상 설문은 실제 여행객에게 다시 확인해야 해요.", "둘째, 비밀 키는 화면 코드에 넣지 않고 디비 규칙으로 막았어요.", "셋째, 웹을 앱으로 만들어 큐알로 나눴어요."], "4": ["실제 여행객에게 설문을 다시 받고, 오름 정보는 감수받을게요.", "큐알을 찍어 앱을 받아 주세요.", "감사합니다."]};
+  var LABEL = {"0": ["1-1", "1-2 (1번째 키)", "1-2 (2번째 키)", "1-2 (3번째 키)", "1-3"], "1": ["2-1", "2-2 (1번째 키)", "2-2 (2번째 키)", "2-2 (3번째 키)", "2-2 (4번째 키)", "2-3"], "2": ["3-1", "3-2", "3-3", "3-4"], "3": ["4-1", "4-2", "4-3"], "4": ["5-1", "5-2", "5-3"]};
+  var BUDGET = [20, 30, 50, 25, 12], ALL = 140;
+  var tm = document.getElementById("tm"), scBox = document.getElementById("sc");
+  var tOn = false, sT0 = 0, spent = [0, 0, 0, 0, 0], tick = null;
+  function fmt(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+  function renderTimer() {
+    if (!tOn) return;
+    var now = Date.now(), here = spent[cur] + (now - sT0), all = 0, i;
+    for (i = 0; i < spent.length; i++) all += spent[i]; all += now - sT0;
+    tm.className = (here > BUDGET[cur] * 1000 ? "over " : "") + (all > ALL * 1000 ? "overall" : "");
+    tm.innerHTML = "이 장 <b class=\"a\">" + fmt(here) + "</b> / " + fmt(BUDGET[cur] * 1000) + " · 전체 <b class=\"b\">" + fmt(all) + "</b> / " + fmt(ALL * 1000) + "  (T 끄기 · R 처음부터)";
+  }
+  function resetTimer() { spent = [0, 0, 0, 0, 0]; sT0 = Date.now(); renderTimer(); }
+  function toggleTimer() {
+    tOn = !tOn; tm.hidden = !tOn;
+    if (tOn) { resetTimer(); tick = setInterval(renderTimer, 250); } else { clearInterval(tick); }
+  }
+  function renderScript() {
+    if (scBox.hidden) return;
+    var s = (SCRIPT[cur] || [])[sub] || "";
+    scBox.innerHTML = "<small>대본 " + ((LABEL[cur] || [])[sub] || "") + "</small>" + s;
+  }
+  function toggleScript() { scBox.hidden = !scBox.hidden; renderScript(); }
+  function show(n, k) {
+    var pc = cur;
+    cur = Math.max(0, Math.min(slides.length - 1, n));
+    sub = Math.max(0, Math.min(nSteps(cur) - 1, k || 0));
+    if (tOn && pc !== cur) { var nw = Date.now(); spent[pc] += nw - sT0; sT0 = nw; }
+    slides.forEach(function (el, i) { el.classList.toggle("on", i === cur); });
+    renderSteps(); renderScript(); renderTimer();
+    count.textContent = (cur + 1) + " / " + slides.length;
+    bar.style.width = ((cur + 1) / slides.length * 100) + "%";
+    var h = "#" + (cur + 1) + (nSteps(cur) > 1 ? "-" + (sub + 1) : "");
+    if (location.hash !== h) history.replaceState(null, "", h);
+  }
+  function next() { if (sub < nSteps(cur) - 1) show(cur, sub + 1); else if (cur < slides.length - 1) show(cur + 1, 0); }
+  function prev() { if (sub > 0) show(cur, sub - 1); else if (cur > 0) show(cur - 1, nSteps(cur - 1) - 1); }
+  document.addEventListener("keydown", function (e) {
+    var k = e.key;
+    if (k === "ArrowRight" || k === "PageDown" || k === " ") { e.preventDefault(); next(); }
+    else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); prev(); }
+    else if (k === "t" || k === "T") toggleTimer();
+    else if (k === "r" || k === "R") resetTimer();
+    else if (k === "n" || k === "N") toggleScript();
+    else if (k === "Home") show(0);
+    else if (k === "End") show(slides.length - 1, nSteps(slides.length - 1) - 1);
+    else if (k === "f" || k === "F") {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+    }
+  });
+  window.addEventListener("resize", fit);
+  fit();
+  var m = /^#(\d+)(?:-(\d+))?$/.exec(location.hash) || [];
+  show((parseInt(m[1], 10) || 1) - 1, (parseInt(m[2], 10) || 1) - 1);
+  setTimeout(function () { help.style.opacity = 0; }, 4000);
+})();
+</script>
+</body>
+</html>

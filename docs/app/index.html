@@ -20,7 +20,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .sbar i{width:96px;height:26px;border-radius:14px;background:#000}
 
 /* ---------- 화면 ---------- */
-.view{position:relative;flex:1;overflow:hidden}
+.view{position:relative;flex:1;overflow:hidden;overflow:clip}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateX(16px);transition:opacity .22s,transform .22s,visibility 0s .22s}
 .scr.on{opacity:1;visibility:visible;transform:none;transition:opacity .22s,transform .22s}
 .top{flex:none;min-height:52px;display:flex;align-items:center;gap:6px;padding:0 10px 0 16px}
@@ -542,6 +542,7 @@ function show(id){
   $("tabs").classList.toggle("hide", !TABBED[id]);
   document.querySelectorAll(".tab").forEach(function(t){ t.setAttribute("aria-selected", t.dataset.tab===id ? "true":"false"); });
   render(id);
+  var vw = document.querySelector(".view"); if(vw) vw.scrollLeft = 0;   /* 옆에서 밀려 들어오는 화면 때문에 바깥 상자가 16px 스크롤되는 것을 막아요 */
   var sc = $(id).querySelector(".body"); if(sc) sc.scrollTop = 0;
   if(id==="walk") startWalk();
   if(id==="summit"){ var el=$("summit"); el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }
