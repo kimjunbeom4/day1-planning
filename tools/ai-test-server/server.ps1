@@ -1,6 +1,6 @@
 # Orum Byeoljari - local AI test server (127.0.0.1 only)
 # - Serves docs/ as a static site
-# - POST /api/story : saves the request to queue/req-<id>.json and waits until
+# - POST /api/story, /api/pick : saves the request to queue/req-<id>.json and waits until
 #   queue/res-<id>.json appears (written by the AI sub-agent), then returns it
 # - GET  /api/status : how many requests are waiting
 # No API key is used anywhere. Stop with Ctrl+C (or stop the preview).
@@ -47,12 +47,13 @@ while ($l.IsListening) {
     $next = $l.GetContextAsync()
     $path = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath)
     try {
-      if ($path -eq "/api/story" -and $ctx.Request.HttpMethod -eq "POST") {
+      if (($path -eq "/api/story" -or $path -eq "/api/pick") -and $ctx.Request.HttpMethod -eq "POST") {
         $body = (New-Object IO.StreamReader($ctx.Request.InputStream, $utf8)).ReadToEnd()
         $id = (Get-Date -Format "HHmmss") + "-" + (Get-Random -Maximum 9999).ToString("0000")
         [IO.File]::WriteAllText((Join-Path $Queue "req-$id.json"), $body, $utf8)
-        $pending[$id] = @{ ctx = $ctx; t0 = Get-Date }
-        Write-Host "[$(Get-Date -Format T)] story request $id queued (waiting for AI agent)"
+        $kind = $path.Substring(5)
+        $pending[$id] = @{ ctx = $ctx; t0 = Get-Date; kind = $kind }
+        Write-Host "[$(Get-Date -Format T)] $kind request $id queued (waiting for AI agent)"
       }
       elseif ($path -eq "/api/status") {
         $n = @(Get-ChildItem $Queue -Filter "req-*.json").Count + @(Get-ChildItem $Queue -Filter "work-*.json").Count
@@ -80,12 +81,12 @@ while ($l.IsListening) {
       Send-Json $p.ctx 200 $json
       Get-ChildItem $Queue -Filter "*-$id.json" | Move-Item -Destination $Done -Force
       $pending.Remove($id)
-      Write-Host "[$(Get-Date -Format T)] story $id answered in $([int]((Get-Date) - $p.t0).TotalSeconds)s"
+      Write-Host "[$(Get-Date -Format T)] $($p.kind) $id answered in $([int]((Get-Date) - $p.t0).TotalSeconds)s"
     }
     elseif (((Get-Date) - $p.t0).TotalSeconds -gt $WaitSec) {
       Send-Json $p.ctx 504 "{""error"":""timeout""}"
       $pending.Remove($id)
-      Write-Host "[$(Get-Date -Format T)] story $id timed out"
+      Write-Host "[$(Get-Date -Format T)] $($p.kind) $id timed out"
     }
   }
 }

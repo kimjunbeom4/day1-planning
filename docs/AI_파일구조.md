@@ -198,6 +198,7 @@ AI는 JSON 하나만 돌려줘요 (형식은 `prompts/system-prompt.md`에 적�
 | `tools/ai-test-server/server.ps1` | `docs/`를 보여 주고, `/api/story` 요청을 줄 세워 하위 에이전트의 답을 돌려줘요. 내 컴퓨터(127.0.0.1)에서만 열려요 |
 | `tools/ai-test-server/wait-request.ps1` | 하위 에이전트가 다음 요청을 기다릴 때 써요. 시스템 프롬프트와 사용자 입력을 합쳐 줘요 |
 | `tools/ai-test-server/validate.ps1` | 하위 에이전트가 답을 보내기 전에 검사해요 (`story-ai.js`의 `check()`와 같은 기준) |
+| `tools/ai-test-server/validate-pick.ps1` | 오름 고르기 반짝이 추천 답을 보내기 전에 검사해요 (`pick-ai.js`의 `check()`와 같은 기준). 테스트 서버 주소는 `/api/pick` |
 | `tools/ai-test-server/queue/` | 주고받은 파일. 가족 기록이 들어 있어서 GitHub에 올리지 않아요 (`.gitignore`) |
 
 **시험하는 법**: 테스트 서버를 열고 하위 에이전트를 띄운 뒤, 위 주소에서 체험 설정의 날씨·위치를 바꾸고 **[다 채우고 이야기 열기]**를 눌러요. 답은 1~3분쯤 걸려요. 하위 에이전트는 2분 30초씩 요청을 기다리고, 약 25분 동안 요청이 없으면 스스로 끝나요. 다시 시험하려면 Claude에게 "AI 테스트 서버 다시 켜 줘"라고 말해요.

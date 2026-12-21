@@ -88,6 +88,38 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .aibox .tx2{font-size:15px;line-height:1.55}
 .aibox .ct{font-size:13px;opacity:.9}
 .aibox .src{font-size:12px;opacity:.7}
+.aibox .load{display:flex;align-items:center;gap:10px}
+.aibox .spin{width:22px;height:22px;flex:none;color:var(--star);font-size:20px;line-height:22px;text-align:center;animation:aispin 1.6s linear infinite}
+.aibox .dots i{display:inline-block;width:6px;height:6px;margin-left:3px;border-radius:50%;background:var(--star);animation:aidot 1.2s infinite}
+.aibox .dots i:nth-child(2){animation-delay:.2s}.aibox .dots i:nth-child(3){animation-delay:.4s}
+@keyframes aispin{to{transform:rotate(360deg)}}@keyframes aidot{0%,100%{opacity:.2}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.aibox .spin,.aibox .dots i{animation:none}}
+.fit .pic{position:relative;height:128px;margin:-12px -14px 4px;border-radius:16px 16px 0 0;overflow:hidden;background:linear-gradient(180deg,#0c1530 0%,#1a2654 100%)}
+.fit .pic svg,.fit .pic img{position:absolute;inset:0;width:100%;height:100%}
+.fit .pic img{object-fit:cover}
+.fit .pic .ai{position:absolute;right:8px;bottom:6px;font-size:10.5px;color:#eef1fb;background:rgba(12,21,48,.72);padding:1px 7px;border-radius:8px}
+.fit .pic.noimg img,.fit .pic.noimg .ai{display:none}
+.btn:disabled{opacity:.6}
+.fitload{border-radius:16px;padding:16px 14px 14px;background:linear-gradient(180deg,#101b3d,#16224c);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.fitload svg{width:100%;max-width:260px;height:auto}
+.fitload .ln{stroke:#ffd36b;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300;animation:flline 1.8s ease-in-out infinite}
+.fitload .st{fill:#ffd36b;transform-box:fill-box;transform-origin:center;animation:fltw 1.8s ease-in-out infinite}
+.fitload .st:nth-of-type(2){animation-delay:.25s}.fitload .st:nth-of-type(3){animation-delay:.5s}.fitload .st:nth-of-type(4){animation-delay:.75s}.fitload .st:nth-of-type(5){animation-delay:1s}
+.fitload .lt{font-size:15px;font-weight:700;min-height:22px}
+.fitload .ls{font-size:12.5px;color:var(--ink2)}
+@keyframes flline{0%{stroke-dashoffset:300;opacity:.2}60%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:.2}}
+@keyframes fltw{0%,100%{transform:scale(.7);opacity:.45}50%{transform:scale(1.3);opacity:1}}
+.fitact{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.fitact .two{display:flex;gap:8px}
+.fitact .two .btn2{flex:1}
+.fitact .cp{background:var(--star);color:#0c1530;border:0}
+pre.cpv{white-space:pre-wrap;word-break:keep-all;font:inherit;font-size:13px;line-height:1.55;background:var(--card2);border-radius:12px;padding:10px 12px;margin:8px 0 0;user-select:all}
+.fitempty{border-radius:16px;padding:16px 14px;background:var(--card);display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.fitempty svg{width:120px;height:auto}
+.fitempty h4{margin:0;font-size:17px}
+.fitempty ul{margin:0;padding:0;list-style:none;font-size:13px;color:var(--ink2);text-align:left;width:100%}
+.fitempty ul li{padding:3px 0}
+.fitempty .btns{display:flex;flex-direction:column;gap:8px;width:100%}
 .fit .nm{display:flex;align-items:center;gap:8px}
 .fit .nm .rk{flex:none;width:24px;height:24px;border-radius:50%;background:#3b4a80;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
 .fit.top1 .nm .rk{background:var(--star);color:#0c1530}
@@ -495,25 +527,104 @@ var FITQ = [
   {k:"area",      lb:"지금 있는 곳",          o:[["동쪽","동쪽"],["서쪽","서쪽"],["제주시","제주시"],["서귀포","서귀포"]]}
 ];
 function fitCtx(){ return { lit:S.lit, weather:S.weather, closed: S.road==="closed" && S.closedId ? [S.closedId] : [] }; }
-function fitRun(){
+function fitRun(load){
   if(!window.OreumPick){ S.fitErr="고르기 파일(pick.js)을 못 불러왔어요."; rFit(); return; }
-  OreumPick.load().then(function(){ S.fitErr=""; S.fitRes = OreumPick.recommend(S.fitQ, fitCtx(), 3); fitAsk(); if(S.screen==="fit") rFit(); })
-    .catch(function(e){ S.fitErr = e.message; if(S.screen==="fit") rFit(); });
+  var n = S.fitRunN = (S.fitRunN||0)+1, t0 = Date.now();
+  if(load){
+    S.fitLoading = true; S.fitRes = null; S.fitAI = null; S.fitAIn++; clearInterval(S.fitAItick);
+    rFit(); fitLoadTick(true);
+    var b=$("fitBody"); if(b) setTimeout(function(){ var el=b.querySelector(".fitload"); if(el && el.scrollIntoView) el.scrollIntoView({block:"nearest"}); },0);
+  }
+  OreumPick.load().then(function(){
+    var R = OreumPick.recommend(S.fitQ, fitCtx(), 3);
+    setTimeout(function(){
+      if(n !== S.fitRunN) return;
+      S.fitLoading = false; fitLoadTick(false); S.fitErr = ""; S.fitRes = R; fitAsk(); if(S.screen==="fit") rFit();
+    }, load ? Math.max(0, 1500-(Date.now()-t0)) : 0);
+  }).catch(function(e){ if(n !== S.fitRunN) return; S.fitLoading = false; fitLoadTick(false); S.fitErr = e.message; if(S.screen==="fit") rFit(); });
 }
-/* 반짝이 추천 (AI) — 연결 안 함이거나 실패하면 규칙 추천 1순위를 대신 보여 줘요 */
 function fitAsk(){
   var n = ++S.fitAIn, R = S.fitRes;
   if(!window.PickAI || !R || !R.picks.length){ S.fitAI = null; return; }
-  S.fitAI = { loading:true };
+  S.fitAI = { loading:true, t0:Date.now() };
+  clearInterval(S.fitAItick);
+  S.fitAItick = setInterval(function(){       // 기다린 시간만 바꿔요 (화면 전체를 다시 그리지 않아요)
+    var el = document.getElementById("aiSec"); if(el && S.fitAI && S.fitAI.loading) el.textContent = Math.round((Date.now()-S.fitAI.t0)/1000)+"초";
+  }, 1000);
   PickAI.suggest(S.fitQ, fitCtx(), R).then(function(r){
     if(n !== S.fitAIn) return;               // 그사이 다시 골랐으면 옛 답은 버려요
+    clearInterval(S.fitAItick);
     S.fitAI = r; if(S.screen==="fit") rFit();
   });
+}
+function picHtml(o){
+  var src = esc(o.img || ("images/oreum-"+o.id+".png"));
+  return '<div class="pic" role="img" aria-label="'+esc(o.name)+' 그림">'+
+    '<svg viewBox="0 0 320 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><polygon points="160,26 164,34 173,35 166,41 168,50 160,45 152,50 154,41 147,35 156,34" fill="#ffd36b"/>'+
+    '<path d="M0,128 L0,100 Q70,70 130,88 Q170,66 215,86 Q270,70 320,98 L320,128Z" fill="#16224c"/><path d="M0,128 L0,112 Q90,92 160,108 Q240,92 320,112 L320,128Z" fill="#26325e"/></svg>'+
+    '<img src="'+src+'" alt="" loading="lazy" onerror="this.parentNode.className+=\' noimg\'">'+
+    '<span class="ai">AI로 만든 이미지</span></div>';
+}
+var FIT_MSGS = ["날씨와 이미 켠 별을 살펴보고 있어요","걸을 시간에 맞는 오름을 모으고 있어요","별과 별을 이어 보고 있어요"];
+function loadHtml(){
+  return '<div class="fitload" role="status" aria-live="polite"><svg viewBox="0 0 240 90" aria-hidden="true">'+
+    '<path class="ln" d="M30,66 L78,30 L128,52 L184,22 L212,60"/>'+
+    '<circle class="st" cx="30" cy="66" r="4.5"/><circle class="st" cx="78" cy="30" r="4.5"/><circle class="st" cx="128" cy="52" r="4.5"/><circle class="st" cx="184" cy="22" r="4.5"/><circle class="st" cx="212" cy="60" r="4.5"/></svg>'+
+    '<div class="lt" id="fitLoadMsg">'+FIT_MSGS[0]+'</div><div class="ls">반짝이가 별을 이어 우리 가족에게 맞는 오름을 찾고 있어요</div></div>';
+}
+function fitLoadTick(on){
+  clearInterval(S.fitLoadT);
+  if(!on) return;
+  var i = 0;
+  S.fitLoadT = setInterval(function(){ var el=$("fitLoadMsg"); if(!el){ clearInterval(S.fitLoadT); return; } i=(i+1)%FIT_MSGS.length; el.textContent=FIT_MSGS[i]; }, 480);
+}
+var FIT_SKIP = {lit:"이미 별을 켠 곳", closed:"오늘 탐방로가 닫힌 곳", age:"아이에게 어려운 길", walk:"걸을 시간을 넘는 곳", transport:"정류장에서 먼 곳"};
+function emptyHtml(R){
+  var by = {}; R.skipped.forEach(function(x){ by[x.filter] = (by[x.filter]||0)+1; });
+  var why = Object.keys(by).map(function(k){ return '<li>· '+(FIT_SKIP[k]||k)+' '+by[k]+'곳</li>'; }).join("");
+  var canWiden = S.fitQ.walk < 120;
+  return '<div class="fitempty"><svg viewBox="0 0 120 70" aria-hidden="true"><path d="M10,58 Q40,30 60,44 Q85,24 110,58Z" fill="#26325e"/><path d="M26,24 L52,12 L76,20 L98,10" stroke="#ffd36b" stroke-opacity=".4" stroke-dasharray="3 4" fill="none"/>'+
+    '<g fill="none" stroke="#ffd36b" stroke-width="1.6"><circle cx="26" cy="24" r="4"/><circle cx="52" cy="12" r="4"/><circle cx="76" cy="20" r="4"/><circle cx="98" cy="10" r="4"/></g></svg>'+
+    '<h4>지금 조건에 딱 맞는 오름을 못 찾았어요</h4>'+
+    '<div class="muted small">별이 하나도 켜질 곳이 없어서 억지로 권하지 않았어요.</div>'+
+    (why ? '<ul aria-label="빠진 까닭">'+why+'</ul>' : '')+
+    '<div class="btns">'+
+      (canWiden ? '<button class="btn2" data-fitwiden>걸을 시간을 '+(S.fitQ.walk<60?"1시간":"2시간")+'으로 늘려 다시 보기</button>' : '')+
+      '<button class="btn2" data-fitedit>입력 바꾸기</button>'+
+      '<button class="btn2" data-fitmap>밤하늘 지도에서 직접 고르기</button></div></div>';
+}
+function fitCopyText(){
+  var R = S.fitRes; if(!R || !R.picks.length) return "";
+  var A = S.fitAI, ai = (A && A.ok) ? A.answer : null;
+  var pk = R.picks[0];
+  if(ai){ var m = R.picks.filter(function(x){ return x.id===ai.pick; })[0]; if(m) pk = m; }
+  var o = pk.o, L = [];
+  L.push("🌟 오름 별자리에서 우리 가족 오름을 골랐어요!");
+  L.push("");
+  L.push(o.name+" ("+o.area+" · 왕복 "+o.t+"분 · "+o.lvl+")");
+  L.push((ai && ai.pick===pk.id) ? ai.say : pk.reason);
+  if(ai && ai.pick===pk.id && ai.caution) L.push("⚠ "+ai.caution);
+  var others = R.picks.filter(function(x){ return x.id!==pk.id; }).map(function(x){ return x.name; });
+  if(others.length){ L.push(""); L.push("다른 후보: "+others.join(", ")); }
+  L.push("");
+  L.push("※ 오름 정보는 AI가 만든 초안이라 실제와 다를 수 있어요. 출발 전에 한 번 더 확인해요.");
+  L.push("같이 골라 보기: https://kimjunbeom4.github.io/day1-planning/app/");
+  return L.join("\n");
+}
+function fitCopy(){
+  var t = fitCopyText(); if(!t) return;
+  var ok = function(){ toast("복사했어요. 친구에게 붙여 넣어 보내 보세요."); };
+  var bad = function(){ toast("복사하지 못했어요. 아래 '복사될 글'을 눌러 직접 복사해 주세요."); var d=document.getElementById("cpDet"); if(d) d.open=true; };
+  var legacy = function(){
+    try{ var ta=document.createElement("textarea"); ta.value=t; ta.setAttribute("readonly",""); ta.style.cssText="position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); var r=document.execCommand("copy"); document.body.removeChild(ta); r ? ok() : bad(); }catch(e){ bad(); }
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok, legacy); } else legacy();
 }
 function aiBox(){
   var A = S.fitAI; if(!A) return "";
   var h = '<div class="aibox" aria-live="polite"><div class="hd">✦ 반짝이 추천</div>';
-  if(A.loading) return h + '<div class="tx2 muted">반짝이가 우리 가족에게 맞는 곳을 생각하고 있어요…</div></div>';
+  if(A.loading) return h + '<div class="load" role="status"><span class="spin" aria-hidden="true">✦</span><div class="tx2">반짝이가 우리 가족에게 맞는 곳을 고르고 있어요<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div></div>' +
+    '<div class="src">기다린 시간 <b id="aiSec">'+Math.round((Date.now()-A.t0)/1000)+'초</b>'+(PickAI.config.localTest ? ' · 내 컴퓨터 시험이라 1~3분 걸려요. 아래 규칙 추천은 지금 볼 수 있어요.' : '')+'</div></div>';
   if(A.ok){
     var a = A.answer;
     h += '<div class="tx2">'+esc(a.say)+'</div>' + (a.caution ? '<div class="ct">⚠ '+esc(a.caution)+'</div>' : '') +
@@ -535,19 +646,21 @@ function rFit(){
   });
   if(S.fitErr) h += '<div class="warn"><span aria-hidden="true">⚠</span><div><b>오름 정보를 불러오지 못했어요.</b>'+S.fitErr+' 지도에서 직접 골라 주세요.</div></div>';
   var R = S.fitRes;
+  if(S.fitLoading) h += loadHtml();
   if(R){
-    h += '<div class="h3">이렇게 골랐어요</div>';
+    h += '<div class="h3">'+(R.picks.length ? "이렇게 골랐어요" : "결과")+'</div>';
     if(R.relaxed) h += '<div class="ok">⏱ 고른 시간 안에 '+(R.relaxed.why==="area" ? R.relaxed.area+" 오름이" : "갈 곳이")+' 없어서, 왕복 '+(R.relaxed.walk>=120?"2시간":"1시간")+'까지 넓혀서 골랐어요.</div>';
-    if(!R.picks.length) h += '<div class="ok">오늘은 맞는 오름을 찾지 못했어요. 밤하늘 지도에서 직접 골라 볼까요?</div>';
-    h += aiBox();
+    if(!R.picks.length) h += emptyHtml(R);
+    else h += aiBox();
     R.picks.forEach(function(p, i){
       var o=p.o;
-      h += '<div class="fit'+(i===0?" top1":"")+'"><div class="nm"><span class="rk">'+(i+1)+'</span><b>'+o.name+'</b><span class="pt">'+p.score+'점</span></div>'+
+      h += '<div class="fit'+(i===0?" top1":"")+'">'+picHtml(o)+'<div class="nm"><span class="rk">'+(i+1)+'</span><b>'+o.name+'</b><span class="pt">'+p.score+'점</span></div>'+
         '<div class="why">'+p.reason+'</div>'+
         '<div class="nums"><span>'+o.area+'</span><span>왕복 <b>'+o.t+'분</b></span><span>'+o.lvl+'</span></div>'+
         '<div class="bd">'+p.hits.map(function(x){ return (x.points>0?"+":"−")+Math.abs(x.points)+" "+x.text; }).join(" · ")+'</div>'+
         '<button class="btn2'+(o.id===S.today?" on":"")+'" data-fitpick="'+o.id+'">'+(o.id===S.today?"지금 오늘의 오름이에요":"이 오름으로 할게요")+'</button></div>';
     });
+    if(R.picks.length) h += '<div class="fitact"><button class="btn2 cp" data-fitcopy>결과 복사하기</button><div class="two"><button class="btn2" data-fitretry>다시 받기</button><button class="btn2" data-fitedit>입력 바꾸기</button></div><div class="muted small">같은 조건이면 규칙 추천은 같아요. 반짝이 추천만 달라질 수 있어요.</div><details class="rules" id="cpDet"><summary>복사될 글 ›</summary><pre class="cpv">'+esc(fitCopyText())+'</pre></details></div>';
     if(R.skipped.length){
       var byWhy = {}; R.skipped.forEach(function(s){ (byWhy[s.why] = byWhy[s.why] || []).push(s.name); });
       h += '<div class="muted small">빠진 오름 '+R.skipped.length+'곳 — '+Object.keys(byWhy).map(function(w){
@@ -563,7 +676,7 @@ function rFit(){
       '</table><p>점수가 같으면 지금 있는 곳과 같은 지역 → 왕복 시간이 짧은 순서예요.</p></details>';
   }
   $("fitBody").innerHTML = h;
-  $("fitFoot").innerHTML = R ? '<button class="btn3" data-back>홈으로</button>' : '<button class="btn" data-fitgo>맞는 오름 고르기</button>';
+  $("fitFoot").innerHTML = S.fitLoading ? '<button class="btn" disabled>고르는 중이에요…</button>' : R ? '<button class="btn3" data-back>홈으로</button>' : '<button class="btn" data-fitgo>맞는 오름 고르기</button>';
 }
 function fitPick(id){
   var p = S.fitRes && S.fitRes.picks.filter(function(x){ return x.id===id; })[0]; if(!p) return;
@@ -876,7 +989,11 @@ document.addEventListener("click", function(e){
     return;
   }
   if(d.fk){ S.fitQ[d.fk] = d.fk==="walk" ? +d.fv : d.fv; if(S.fitRes) fitRun(); else rFit(); return; }
-  if(b.hasAttribute("data-fitgo")){ fitRun(); return; }
+  if(b.hasAttribute("data-fitgo") || b.hasAttribute("data-fitretry")){ fitRun(true); return; }
+  if(b.hasAttribute("data-fitedit")){ S.fitRes=null; S.fitAI=null; S.fitAIn++; clearInterval(S.fitAItick); rFit(); var fb=$("fitBody"); if(fb) fb.scrollTop=0; var c0=fb && fb.querySelector(".chip"); if(c0) c0.focus(); return; }
+  if(b.hasAttribute("data-fitwiden")){ S.fitQ.walk = S.fitQ.walk<60 ? 60 : 120; toast("걸을 시간을 "+(S.fitQ.walk===60?"1시간":"2시간")+"으로 늘렸어요."); fitRun(true); return; }
+  if(b.hasAttribute("data-fitmap")){ show("map"); return; }
+  if(b.hasAttribute("data-fitcopy")){ fitCopy(); return; }
   if(d.fitpick){ fitPick(d.fitpick); return; }
   if(b.hasAttribute("data-retry")){ toast("아직 연결이 약해요. 잠시 뒤에 다시 해 볼게요."); return; }
   if(d.o){ S.sel=d.o; rMap(); return; }
@@ -920,6 +1037,13 @@ $("resetBtn").addEventListener("click", function(){ stopWalk(); fresh(); resetSt
 var C = window.AI_CONFIG;
 $("aiState").textContent = !window.StoryAI ? "파일 없음" : (C && C.enabled && C.endpoint) ? (C.localTest ? "연결함 (내 컴퓨터 테스트)" : "연결함") : "연결 안 함";
 show("home");
+/* 바로 들어가기: app/?go=fit → '우리 가족에 맞게 고르기'. &run=1 이면 지금 입력으로 바로 골라 줘요 */
+(function(){
+  var q = location.search;
+  if(/[?&]go=fit\b/.test(q)){ show("fit"); if(/[?&]run=1\b/.test(q)){ fitRun(true);
+    /* 결과가 나오면 결과 카드가 보이게 내려 줘요 (화면 캡처용) */
+    setTimeout(function(){ var fb=$("fitBody"), h3=fb && fb.querySelector(".h3"); if(h3) fb.scrollTop += h3.getBoundingClientRect().top - fb.getBoundingClientRect().top - 6; }, 2200); } }
+})();
 })();
 </script>
 </body>

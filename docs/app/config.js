@@ -67,5 +67,11 @@ window.AI_CONFIG = {
     c.timeoutMs = 300000;        // 5분까지 기다려요
     c.retries = 0;               // 에이전트가 미리 검사하니 다시 묻지 않아요
     c.localTest = true;
+    // 오늘의 오름 고르기 — 반짝이 추천도 테스트 서버로
+    c.pick.enabled = true;
+    c.pick.endpoint = "/api/pick";
+    c.pick.timeoutMs = 300000;   // 하위 에이전트가 답을 쓰는 1~3분을 기다려요
+    c.pick.retries = 0;          // 에이전트가 validate-pick.ps1로 미리 검사해요
+    c.pick.localTest = true;
   }
 })();

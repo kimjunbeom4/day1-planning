@@ -43,3 +43,6 @@ tools/ai-test-server/queue/
 
 # --- Claude 앱 설정 (내 컴퓨터 전용) ---
 .claude/
+
+# humanize-korean 스킬 작업 폴더 (원문·윤문 사본)
+_workspace/
