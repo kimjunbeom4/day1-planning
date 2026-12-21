@@ -658,7 +658,7 @@ function fitAsk(){
     S.fitAI = r; if(S.screen==="fit") rFit();
   });
 }
-var TEMP_PIC = {saebyeol:1,geumoreum:1,nokkome:1,jeoji:1,gogeunsan:1,gunsan:1,mulyeongari:1,songaksan:1};   // 코드로 그린 임시 그림 (AI 이미지 아님)
+var TEMP_PIC = {};   // 코드로 그린 임시 그림이 있으면 오름 id를 넣어요 (지금은 모두 AI 그림)
 function aiTag(id){ return TEMP_PIC[id] ? '<span class="ai">임시 그림</span>' : '<span class="ai">AI로 만든 이미지</span>'; }
 function picHtml(o){
   var src = esc(o.img || ("images/oreum-"+o.id+".png"));
