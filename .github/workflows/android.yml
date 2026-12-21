@@ -34,7 +34,7 @@ jobs:
       - name: 안드로이드 프로젝트 만들기
         run: npx cap add android
       - name: 아이콘·버전 입히기
-        run: ./scripts/apply-android.sh
+        run: bash scripts/apply-android.sh
       - name: 웹 설정 맞추기
         run: npx cap sync android
       - name: 시험용 APK (debug)
