@@ -95,6 +95,11 @@ var RULES = [
     hit:function(o,q){
       if(q.transport==="bus") return (o.bus!=null && o.bus<=5) ? "정류장에서 "+o.bus+"분이에요" : null;
       var m = parkM(o); return (m!=null && m<=50) ? "주차장이 입구 앞 "+m+"m예요" : null; } },
+  { id:"long",          points:+1, label:"걸을 시간을 2시간 골랐을 때 긴 코스 (왕복 60분 이상 +1, 90분 이상 +2)",
+    hit:function(o,q){ if(q.walk!==120) return null;
+      if(o.t>=90) return { text:"2시간을 넉넉히 쓰는 긴 코스예요 (왕복 "+o.t+"분)", points:2 };
+      if(o.t>=60) return { text:"시간이 넉넉해 긴 코스도 좋아요 (왕복 "+o.t+"분)", points:1 };
+      return null; } },
   { id:"rainok",        points:+1, label:"오전 비 오는 날, 비에도 걷기 괜찮은 길",
     hit:function(o,q,ctx){ return (ctx.weather==="rain" && q.when==="morning" && o.match.rain==="ok") ? "비 오는 날에도 걷기 괜찮아요" : null; } },
   { id:"far",           points:-3, label:"지금 있는 곳과 다른 지역 (멀어요)",
