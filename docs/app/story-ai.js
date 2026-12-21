@@ -96,6 +96,11 @@ function check(s, record){
   var bad = ((materials && materials.forbidden) || []).filter(function(w){ return all.indexOf(w)>=0; });
   if(bad.length) return "쓰지 않는 표현이 있어요: "+bad.join(", ");
   if(materials && materials.next && String(s.next||"").indexOf(materials.next.name)<0) return "다음 별자리 예고가 달라요";
+  // 기록에 없는 날씨 변화 막기: '비 그침(after)'이 아닌 날에 날씨가 바뀐 말이 나오면 돌려보내요
+  if(record.lastDay && record.lastDay.weather!=="after"){
+    var turned = ["맑게 갠","날이 개","하늘이 갰","하늘이 개","비가 그치","비가 그쳤","구름이 걷"].filter(function(w){ return all.indexOf(w)>=0; });
+    if(turned.length) return "기록에 없는 날씨 변화가 있어요: "+turned.join(", ");
+  }
   return "";
 }
 
