@@ -808,7 +808,8 @@ function rFit(){
       var o=p.o;
       h += '<div class="fit'+(i===0?" top1":"")+'">'+picHtml(o)+'<div class="nm"><span class="rk">'+(i+1)+'</span><b>'+o.name+'</b><span class="pt">'+p.score+'점</span></div>'+
         '<div class="why">'+p.reason+'</div>'+
-        '<div class="nums"><span>'+o.area+'</span><span>왕복 <b>'+o.t+'분</b></span><span>'+o.lvl+'</span></div>'+
+        '<div class="nums"><span>'+o.area+'</span><span>왕복 <b>'+o.t+'분</b></span><span>'+o.lvl+'</span>'+(p.baby?'<span>⭐ 아기별 코스</span>':'')+'</div>'+
+        (p.notes&&p.notes.length?'<div class="small" style="margin:2px 0 4px">'+p.notes.map(function(x){return '• '+x;}).join('<br>')+'</div>':'')+
         '<div class="bd">'+p.hits.map(function(x){ return (x.points>0?"+":"−")+Math.abs(x.points)+" "+x.text; }).join(" · ")+'</div>'+
         '<button class="btn2'+(o.id===S.today?" on":"")+'" data-fitpick="'+o.id+'">'+(o.id===S.today?"지금 오늘의 오름이에요":"이 오름으로 할게요")+'</button></div>';
     });

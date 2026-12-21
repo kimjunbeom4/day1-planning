@@ -24,6 +24,34 @@ function load(){
 var WALK_STEPS = [30, 60, 120];
 var WHEN_TX = { morning:"오전", afternoon:"오후" };
 
+/* 오늘이 주말인지 (ctx.date가 없으면 지금 날짜. 공휴일은 앱이 몰라서 토·일만 봐요) */
+function isWeekend(ctx){ var d = (ctx && ctx.date) || new Date(); var w = d.getDay(); return w===0 || w===6; }
+function monthOf(ctx){ return ((ctx && ctx.date) || new Date()).getMonth()+1; }
+
+/* P16 아기별 코스: 왕복 30분 안 + 쉬운 길 (가족 코스 = 왕복 60분 안 + 쉬운 길·보통 길) */
+function isBaby(o){ return !!(o.fam && o.t<=30 && o.lvl==="쉬운 길"); }
+/* P18 쉬어 가기: 4~9세가 함께고 왕복 40분이 넘으면 안내 (점수에는 안 넣어요) */
+function restNote(o, q){ return ((q.age==="4-6" || q.age==="7-9") && o.t>40) ? "중간에 한 번 쉬어 가요" : null; }
+
+/* P19 달마다 해 지는 때 (제주 대략, 확인 필요) */
+var SUNSET = {1:"17:45",2:"18:15",3:"18:40",4:"19:05",5:"19:30",6:"19:45",7:"19:45",8:"19:20",9:"18:45",10:"18:10",11:"17:40",12:"17:30"};
+function backBy(ctx){ var t = SUNSET[monthOf(ctx)].split(":"), m = (+t[0])*60 + (+t[1]) - 60; return ("0"+Math.floor(m/60)).slice(-2)+":"+("0"+(m%60)).slice(-2); }
+function isWinter(ctx){ var m = monthOf(ctx); return m===12 || m<=2; }
+function hourOf(ctx){ return ((ctx && ctx.date) || new Date()).getHours(); }
+/* P22 그늘 있는 오름 / 탁 트여 바람 맞는 오름 (확인 필요) */
+var SHADE = ["geomun","jeoji","gogeunsan","mulyeongari","sarabong","byeoldobong","wondangbong"];
+var WINDY = ["yongnuni","darangsi","akkeundarangsi","saebyeol","ttarabi","nopeun","keunsasumi","songaksan","jimibong"];
+function isSummer(ctx){ var m = monthOf(ctx); return m>=6 && m<=8; }
+function isCool(ctx){ var m = monthOf(ctx); return m>=10 || m<=4; }
+
+/* 점수에는 안 넣고 카드에 붙이는 안내 */
+function notesFor(o, q, ctx){
+  var n = [], r = restNote(o, q); if(r) n.push(r);
+  if(q.when==="afternoon") n.push("해 지기 1시간 전("+backBy(ctx)+")까지 내려와요");
+  if(WINDY.indexOf(o.id)>=0 && isCool(ctx)) n.push("탁 트인 능선이라 겉옷을 챙겨요");
+  return n;
+}
+
 function parkM(o){ var m = /·\s*(\d+)\s*m\b/.exec(o.park || ""); return m ? +m[1] : null; }
 
 /* 채우는 중인 별자리: 한 곳 이상 켰고, 아직 다 채우지 않은 별자리 */
@@ -45,6 +73,8 @@ var FILTERS = [
     test:function(o,q){ return o.match.ages.indexOf(q.age) < 0; } },
   { id:"walk",      label:"왕복 시간이 고른 걸을 시간보다 긴 오름",   why:function(o){ return "왕복 "+o.t+"분이라 시간을 넘어요"; },
     test:function(o,q){ return o.match.walk.indexOf(q.walk) < 0; } },
+  { id:"sunset",    label:"겨울 오후 3시 넘어 출발할 때 왕복 60분이 넘는 오름", why:function(o){ return "왕복 "+o.t+"분이라 해가 지기 전에 내려오기 어려워요"; },
+    test:function(o,q,ctx){ return q.when==="afternoon" && isWinter(ctx) && hourOf(ctx)>=15 && o.t>60; } },
   { id:"transport", label:"버스로 갈 때 정류장에서 15분 넘게 걷는 오름", why:function(o){ return "버스 정류장에서 멀어요"; },
     test:function(o,q){ return o.match.transport.indexOf(q.transport) < 0; } }
 ];
@@ -69,8 +99,16 @@ var RULES = [
     hit:function(o,q,ctx){ return (ctx.weather==="rain" && q.when==="morning" && o.match.rain==="ok") ? "비 오는 날에도 걷기 괜찮아요" : null; } },
   { id:"far",           points:-3, label:"지금 있는 곳과 다른 지역 (멀어요)",
     hit:function(o,q){ return o.area!==q.area ? q.area+"에서 멀어요 ("+o.area+")" : null; } },
-  { id:"crowd",         points:-2, label:"고른 출발 때가 붐비는 때",
-    hit:function(o,q){ return o.match.when.indexOf(q.when) < 0 ? WHEN_TX[q.when]+"엔 붐벼요"+(o.crowd ? " ("+o.crowd+")" : "") : null; } },
+  { id:"crowd",         points:-2, label:"고른 출발 때가 붐비는 때 (붐비는 때에 '주말'이 있으면 토·일 −2, 평일 −1 · '가을 주말'은 9~11월 토·일만 −2)",
+    hit:function(o,q,ctx){
+      var c = o.crowd || "", wk = isWeekend(ctx);
+      if(o.match.when.indexOf(q.when) < 0){
+        var text = WHEN_TX[q.when]+"엔 붐벼요"+(c ? " ("+c+")" : "");
+        return (/주말/.test(c) && !wk) ? { text:text+" · 오늘은 평일이라 덜해요", points:-1 } : text;
+      }
+      var m = monthOf(ctx);
+      if(/가을\s*주말/.test(c) && wk && m>=9 && m<=11) return "가을 주말엔 붐벼요 ("+c+")";
+      return null; } },
   { id:"slippery",      points:-2, label:"오전 비 오는 날 미끄러워 피하는 길 (비 그친 뒤면 −1). 조심할 길(careful)은 오전 비 오는 날 −1",
     hit:function(o,q,ctx){
       if(o.match.rain==="careful") return (ctx.weather==="rain" && q.when==="morning") ? { text:"비 오는 동안은 길이 미끄러워요", points:-1 } : null;
@@ -78,6 +116,8 @@ var RULES = [
       if(ctx.weather==="rain" && q.when==="morning") return "비 오는 날엔 미끄러운 길이에요";
       if(ctx.weather==="after" || (ctx.weather==="rain" && q.when==="afternoon")) return { text:"비 그친 뒤라 길이 미끄러워요", points:-1 };
       return null; } },
+  { id:"shade",         points:+1, label:"여름 오후, 그늘이 있는 오름",
+    hit:function(o,q,ctx){ return (isSummer(ctx) && q.when==="afternoon" && SHADE.indexOf(o.id)>=0) ? "숲 그늘이 있어 더위를 피해요" : null; } },
   { id:"reserve",       points:-1, label:"미리 예약해야 하는 오름",
     hit:function(o){ return o.reserve ? "예약하고 가야 해요" : null; } }
 ];
@@ -107,7 +147,7 @@ function run(q, ctx){
     var f = FILTERS.filter(function(x){ return x.test(o, q, ctx); })[0];
     if(f){ skipped.push({ id:o.id, name:o.name, filter:f.id, why:f.why(o) }); return; }
     var s = score(o, q, ctx);
-    picks.push({ id:o.id, name:o.name, o:o, score:s.total, hits:s.hits, reason:reasonLine(s.hits) });
+    picks.push({ id:o.id, name:o.name, o:o, score:s.total, hits:s.hits, reason:reasonLine(s.hits), baby:isBaby(o), notes:notesFor(o, q, ctx) });
   });
   // 높은 점수 → 같은 지역 → 왕복 시간이 짧은 순서
   picks.sort(function(a,b){ return (b.score-a.score) || ((b.o.area===q.area)-(a.o.area===q.area)) || (a.o.t-b.o.t); });
@@ -133,5 +173,5 @@ function recommend(q, ctx, n){
 /* 관리자가 오름 데이터를 고친 뒤 다시 읽어요 */
 function reload(){ DATA = null; return load(); }
 
-window.OreumPick = { load:load, reload:reload, recommend:recommend, FILTERS:FILTERS, RULES:RULES, data:function(){ return DATA; } };
+window.OreumPick = { isBaby:isBaby, restNote:restNote, load:load, reload:reload, recommend:recommend, FILTERS:FILTERS, RULES:RULES, data:function(){ return DATA; } };
 })();
