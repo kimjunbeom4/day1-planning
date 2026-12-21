@@ -71,6 +71,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 /* 홈 카드 */
 .hero svg{display:block;width:100%;height:110px}
+.hero{flex:none}
+.hero .art{position:relative;height:112px;overflow:hidden;border-radius:16px 16px 0 0}
+.hero .art svg{height:112px}
+.hero .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .art.noimg img,.hero .art.noimg .ai{display:none}
+.hero .art .ai{position:absolute;right:8px;bottom:6px;font-size:10.5px;color:#eef1fb;background:rgba(12,21,48,.72);padding:1px 7px;border-radius:8px}
 .hero .in{padding:10px 14px 14px}
 .hero .nm{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .hero .nm b{font-size:20px}
@@ -602,6 +608,11 @@ function rHome(){
   $("homeBody").innerHTML = acctBar() + h;
 }
 function heroArt(){
+  return '<div class="art">'+heroSvg()+
+    '<img src="images/oreum-'+S.today+'.png" alt="" loading="lazy" onerror="this.parentNode.className+=\' noimg\'">'+
+    aiTag(S.today)+'</div>';
+}
+function heroSvg(){
   return '<svg viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true"><rect width="300" height="110" fill="#1d2b5c"/>'+
     '<g fill="#fff" opacity=".55"><circle cx="40" cy="20" r="1.2"/><circle cx="250" cy="16" r="1"/><circle cx="210" cy="30" r="1.2"/><circle cx="90" cy="12" r="1"/></g>'+
     '<path d="M0 110 Q80 36 150 42 Q220 48 300 110Z" fill="#2c3f7a"/><path d="M60 110 Q140 64 240 110Z" fill="#37508f"/>'+
@@ -647,13 +658,15 @@ function fitAsk(){
     S.fitAI = r; if(S.screen==="fit") rFit();
   });
 }
+var TEMP_PIC = {saebyeol:1,geumoreum:1,nokkome:1,jeoji:1,gogeunsan:1,gunsan:1,mulyeongari:1,songaksan:1};   // 코드로 그린 임시 그림 (AI 이미지 아님)
+function aiTag(id){ return TEMP_PIC[id] ? '<span class="ai">임시 그림</span>' : '<span class="ai">AI로 만든 이미지</span>'; }
 function picHtml(o){
   var src = esc(o.img || ("images/oreum-"+o.id+".png"));
   return '<div class="pic" role="img" aria-label="'+esc(o.name)+' 그림">'+
     '<svg viewBox="0 0 320 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><polygon points="160,26 164,34 173,35 166,41 168,50 160,45 152,50 154,41 147,35 156,34" fill="#ffd36b"/>'+
     '<path d="M0,128 L0,100 Q70,70 130,88 Q170,66 215,86 Q270,70 320,98 L320,128Z" fill="#16224c"/><path d="M0,128 L0,112 Q90,92 160,108 Q240,92 320,112 L320,128Z" fill="#26325e"/></svg>'+
     '<img src="'+src+'" alt="" loading="lazy" onerror="this.parentNode.className+=\' noimg\'">'+
-    '<span class="ai">AI로 만든 이미지</span></div>';
+    aiTag(o.id)+'</div>';
 }
 var FIT_MSGS = ["날씨와 이미 켠 별을 살펴보고 있어요","걸을 시간에 맞는 오름을 모으고 있어요","별과 별을 이어 보고 있어요"];
 function loadHtml(){
