@@ -105,6 +105,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .fit .pic img{object-fit:cover}
 .fit .pic .ai{position:absolute;right:8px;bottom:6px;font-size:10.5px;color:#eef1fb;background:rgba(12,21,48,.72);padding:1px 7px;border-radius:8px}
 .fit .pic.noimg img,.fit .pic.noimg .ai{display:none}
+.sheet .pic{position:relative;height:92px;margin:-8px -16px 8px;border-radius:22px 22px 0 0;overflow:hidden;background:linear-gradient(180deg,#0c1530 0%,#1a2654 100%)}
+.sheet .pic svg,.sheet .pic img{position:absolute;inset:0;width:100%;height:100%}
+.sheet .pic img{object-fit:cover}
+.sheet .pic .ai{position:absolute;right:8px;bottom:6px;font-size:10.5px;color:#eef1fb;background:rgba(12,21,48,.72);padding:1px 7px;border-radius:8px}
+.sheet .pic.noimg img,.sheet .pic.noimg .ai{display:none}
+.sheet .pic+.grab{display:none}
 .btn:disabled{opacity:.6}
 .fitload{border-radius:16px;padding:16px 14px 14px;background:linear-gradient(180deg,#101b3d,#16224c);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .fitload svg{width:100%;max-width:260px;height:auto}
@@ -869,7 +875,7 @@ function rMap(){
   $("famChip").classList.toggle("on", S.fam); $("famChip").setAttribute("aria-pressed", S.fam);
   $("famChip").textContent = S.fam ? "✓ 가족 코스만" : "모든 오름";
   var o=O[S.sel], lit=!!S.lit[S.sel];
-  $("mapSheet").innerHTML = '<div class="grab"></div><div class="nm"><b>'+o.name+'</b>'+(o.fam?'<span class="tag">👪 가족 코스</span>':'<span class="tag hard">어려운 길</span>')+'</div>'+
+  $("mapSheet").innerHTML = picHtml({id:S.sel, name:o.name})+'<div class="grab"></div><div class="nm"><b>'+o.name+'</b>'+(o.fam?'<span class="tag">👪 가족 코스</span>':'<span class="tag hard">어려운 길</span>')+'</div>'+
     '<div class="nums" style="margin-bottom:4px"><span>높이 <b>'+o.h+'m</b></span><span>왕복 <b>'+o.t+'분</b></span><span>'+o.lvl+'</span></div>'+
     '<div class="muted small" style="margin-bottom:10px">'+(lit?"✦ "+S.lit[S.sel]+" 별을 켠 오름이에요.":closed(S.sel)?"⛔ 오늘은 탐방로가 닫혀 있어요.":o.desc)+'</div>'+
     (closed(S.sel)&&!lit ? '<button class="btn2" disabled style="opacity:.6">오늘은 갈 수 없어요</button>'
