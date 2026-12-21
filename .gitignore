@@ -49,3 +49,18 @@ _workspace/
 
 # --- 가입자·기록 파일 (아이디, 비밀번호 해시, 고르기 기록이 들어 있어요) ---
 tools/ai-test-server/userdata/
+
+# ---- 안드로이드 서명 키·비밀번호 (절대 올리지 않아요) ----
+android/keystore/
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+local.properties
+# 안드로이드: 도구가 만들어 내는 것
+android/node_modules/
+android/android/
+android/package-lock.json
+*.apk
+*.aab

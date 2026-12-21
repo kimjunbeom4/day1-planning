@@ -1,0 +1,86 @@
+name: Android APK
+
+# 직접 실행: GitHub > Actions > Android APK > Run workflow  → APK만 만들어요 (Artifacts)
+# v로 시작하는 태그(예: v1.0.0)를 푸시하면 → APK를 만들어 Releases에 올려요
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write   # Releases에 올리려면 필요해요 (GitHub이 주는 임시 토큰만 써요)
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    env:
+      # 서명 키 4가지는 GitHub Secrets에만 있어요 (코드에는 없어요). 없으면 시험용(debug) APK만 만들어요.
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: 도구 설치
+        run: npm install --no-audit --no-fund
+      - name: 안드로이드 프로젝트 만들기
+        run: npx cap add android
+      - name: 아이콘·버전 입히기
+        run: ./scripts/apply-android.sh
+      - name: 웹 설정 맞추기
+        run: npx cap sync android
+      - name: 시험용 APK (debug)
+        if: env.HAS_KEY != 'true'
+        working-directory: android/android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: 배포용 APK (release, 서명 전)
+        if: env.HAS_KEY == 'true'
+        working-directory: android/android
+        run: ./gradlew assembleRelease --no-daemon
+      - name: 서명하기
+        if: env.HAS_KEY == 'true'
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          KS="$RUNNER_TEMP/release.jks"
+          echo "$KS_B64" | base64 -d > "$KS"
+          UNSIGNED="$(ls android/app/build/outputs/apk/release/*.apk | head -1)"
+          "$BT/zipalign" -f -p 4 "$UNSIGNED" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KS_PASS --key-pass env:KEY_PASS --out oreum-byeoljari.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --print-certs oreum-byeoljari.apk | head -3
+          rm -f "$KS"
+      - name: 시험용 APK 이름 정하기
+        if: env.HAS_KEY != 'true'
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk oreum-byeoljari.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oreum-byeoljari-apk
+          path: android/oreum-byeoljari.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Releases에 올리기
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        working-directory: android
+        run: |
+          set -euo pipefail
+          if [ "$HAS_KEY" = "true" ]; then KIND="배포용(서명됨)"; else KIND="시험용(debug 서명)"; fi
+          gh release create "$TAG" oreum-byeoljari.apk --repo "$GITHUB_REPOSITORY" \
+            --title "오름 별자리 $TAG" \
+            --notes "안드로이드 앱 APK ($KIND). 배포된 웹 주소를 앱 화면으로 보여 줘요. 폰에서 APK를 열어 설치해요." \
+            || gh release upload "$TAG" oreum-byeoljari.apk --clobber --repo "$GITHUB_REPOSITORY"

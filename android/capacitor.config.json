@@ -1,0 +1,13 @@
+{
+  "appId": "com.kimjunbeom.oreumbyeoljari",
+  "appName": "오름 별자리",
+  "webDir": "www",
+  "server": {
+    "url": "https://kimjunbeom4.github.io/day1-planning/app/",
+    "cleartext": false,
+    "allowNavigation": ["kimjunbeom4.github.io", "*.supabase.co"]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
