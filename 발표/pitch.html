@@ -290,6 +290,7 @@
   /* ----- 음성과 함께 재생 + 자막 ----- */
   var subBox = document.getElementById("sub"), pbtn = document.getElementById("pb");
   var pl = { on: false, tok: 0, aud: null, timer: 0, raf: 0, scHid: true };
+  var DEMO_HOLD = 5000;               // 시연(3장) 문장이 끝난 뒤 화면을 더 보여 주는 시간(밀리초)
   var FLAT = [];
   Object.keys(LABEL).forEach(function (si) {
     LABEL[si].forEach(function (lb, k) {
@@ -351,7 +352,7 @@
     var a = new Audio("audio/" + it.id + ".wav"); pl.aud = a;
     function fin() {
       if (done || tok !== pl.tok) return; done = true; cancelAnimationFrame(pl.raf);
-      pl.timer = setTimeout(function () { runItem(i + 1, tok); }, 450);
+      pl.timer = setTimeout(function () { runItem(i + 1, tok); }, 450 + (it.s === 2 ? DEMO_HOLD : 0));   /* 시연 장면은 폰 화면을 짚는 시간을 더 줘요 */
     }
     function loop() {
       if (done || tok !== pl.tok) return;
