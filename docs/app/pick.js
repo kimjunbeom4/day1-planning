@@ -101,7 +101,7 @@ var RULES = [
     hit:function(o,q,ctx){ return (ctx.weather==="rain" && q.when==="morning" && o.match.rain==="ok") ? "비 오는 날에도 걷기 괜찮아요" : null; } },
   { id:"far",           points:-3, label:"지금 있는 곳과 다른 지역 (멀어요)",
     hit:function(o,q){ return o.area!==q.area ? q.area+"에서 멀어요 ("+o.area+")" : null; } },
-  { id:"crowd",         points:-2, label:"고른 출발 때가 붐비는 때 (붐비는 때에 '주말'이 있으면 토·일 −2, 평일 −1 · '가을 주말'은 9~11월 토·일만 · '해 질 때'는 오후, '해 뜰 때'는 오전, '3월'은 3월만 −2)",
+  { id:"crowd",         points:-2, label:"고른 출발 때가 붐비는 때 (붐비는 때에 '주말'이 있으면 토·일 −2, 평일 −1 · '가을 주말'은 9~11월 토·일만 · '해 질 때'는 오후만 −1, '해 뜰 때'는 오전, '3월'은 3월만 −2)",
     hit:function(o,q,ctx){
       var c = o.crowd || "", wk = isWeekend(ctx);
       if(o.match.when.indexOf(q.when) < 0){
@@ -110,7 +110,7 @@ var RULES = [
       }
       var m = monthOf(ctx);
       if(/가을\s*주말/.test(c) && wk && m>=9 && m<=11) return "가을 주말엔 붐벼요 ("+c+")";
-      if(/해\s*질\s*때/.test(c) && q.when==="afternoon") return "오후엔 해 질 때 붐벼요 ("+c+")";
+      if(/해\s*질\s*때/.test(c) && q.when==="afternoon") return { text:"오후엔 해 질 때 붐벼요 ("+c+")", points:-1 };
       if(/해\s*뜰\s*때/.test(c) && q.when==="morning") return "오전엔 해 뜰 때 붐벼요 ("+c+")";
       if(/3월/.test(c) && m===3) return "3월엔 붐벼요 ("+c+")";
       return null; } },
