@@ -306,7 +306,7 @@
   /* ----- 음성과 함께 재생 + 자막 ----- */
   var subBox = document.getElementById("sub"), pbtn = document.getElementById("pb");
   var pl = { on: false, tok: 0, aud: null, timer: 0, raf: 0, scHid: true };
-  var DEMO_HOLD = 5000;               // 시연(3장) 문장이 끝난 뒤 화면을 더 보여 주는 시간(밀리초)
+  var DEMO_HOLD = 3700;               // 시연(3장) 문장이 끝난 뒤 화면을 더 보여 주는 시간(밀리초)
   var FLAT = [];
   Object.keys(LABEL).forEach(function (si) {
     LABEL[si].forEach(function (lb, k) {
