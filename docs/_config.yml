@@ -1,2 +1,13 @@
 title: 오름 별자리
 description: 제주 오름 여행 앱 '오름 별자리'의 설문 리포트와 기획 자료
+lang: ko
+# md 문서의 링크 미리보기 그림 (html 페이지는 각 파일의 og 태그)
+defaults:
+  - scope:
+      path: ""
+    values:
+      image:
+        path: /img/og.png
+        width: 1200
+        height: 630
+        alt: 밤하늘에서 반짝이와 별들이 오름 위로 이어진 그림
