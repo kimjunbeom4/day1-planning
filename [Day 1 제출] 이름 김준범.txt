@@ -1,4 +1,5 @@
 [Day 1 제출] 이름 김준범
-📁 프로젝트: 제주 농사 AI 코치 챗봇
-📝 기획서: https://claude.ai/artifact/YZSXhGcwK5AA3MZtifTktC
-
+📁 프로젝트: 오름 별자리 (오름에 오를 때마다 밤하늘 지도에 별을 켜는 제주 오름 여행 앱)
+📝 기획서: https://kimjunbeom4.github.io/day1-planning/%EA%B8%B0%ED%9A%8D%EC%84%9C.html
+📱 앱 시제품: https://kimjunbeom4.github.io/day1-planning/app/
+🗂 전체 자료: https://kimjunbeom4.github.io/day1-planning/
