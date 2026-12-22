@@ -168,6 +168,23 @@ function deleteAccount(){
   return api("POST", "/rest/v1/rpc/delete_my_account", { body:{} }).then(function(r){ if(r.ok){ clearSession(); set(K.md, null); } return r; });
 }
 
+/* ---------- 켠 별 (한 사람이 오름 하나에 하나. 켠 때는 서버가 정해요) ---------- */
+function stars(){
+  var uid = get(K.uid);
+  return api("GET", "/rest/v1/stars?select=oreum_id,lit_at,weather,method,postponed&user_id=eq."+encodeURIComponent(uid||"")+"&order=lit_at.asc").then(function(r){
+    if(!r.ok) return r;
+    return { ok:true, status:200, json:{ stars:(r.json||[]).map(function(x){ return { id:x.oreum_id, at:x.lit_at, weather:x.weather, method:x.method, postponed:x.postponed }; }) } };
+  });
+}
+/* 이미 켠 별이면 처음 켠 날을 그대로 둬요 (다시 보내도 괜찮아요) */
+function addStar(s){
+  return api("POST", "/rest/v1/stars?on_conflict=user_id,oreum_id", { body:{ user_id:get(K.uid), oreum_id:s.id, weather:s.weather||null, method:s.method||"gps", postponed:s.postponed||null },
+    prefer:"return=minimal,resolution=ignore-duplicates" });
+}
+function removeStar(id){
+  return api("DELETE", "/rest/v1/stars?oreum_id=eq."+encodeURIComponent(id)+"&user_id=eq."+encodeURIComponent(get(K.uid)||""), { prefer:"return=minimal" });
+}
+
 /* ---------- 서비스 데이터: 오름 · 별자리 ---------- */
 function toApp(o){
   return { id:o.id, img:o.img, name:o.name, area:o.area, lat:Number(o.lat), lng:Number(o.lng), h:o.h, t:o.t, lvl:o.lvl, fam:o.fam, park:o.park, wc:o.wc, bus:o.bus, stairs:o.stairs,
@@ -281,6 +298,7 @@ window.OreumAuth = {
   signup:signup, login:login, logout:logout,
   me:function(){ return profile(); },
   save:save, list:list, open:open, remove:remove, deleteAccount:deleteAccount,
+  stars:stars, addStar:addStar, removeStar:removeStar,
   admin:{ stats:adminOnly(stats), users:adminOnly(users), userRecs:adminOnly(userRecs), oreums:adminOnly(oreums),
           addOreum:adminOnly(addOreum), saveOreum:adminOnly(saveOreum), delOreum:adminOnly(delOreum) }
 };

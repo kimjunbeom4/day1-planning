@@ -9,6 +9,7 @@
 -- 표
 --   profiles       가입자 (아이디·역할). 비밀번호는 Supabase Auth가 bcrypt 해시로 따로 보관해요
 --   records        고르기 기록 (회원 한 명당 200개까지)
+--   stars          켠 별 (회원 한 명이 오름 하나에 하나)
 --   oreums         서비스 데이터: 오름
 --   constellations 서비스 데이터: 별자리
 -- 관리자 만들기 (가입 화면으로는 못 만들어요. 대시보드 SQL Editor에서만):
@@ -87,6 +88,45 @@ end $$;
 drop trigger if exists records_before_insert on public.records;
 create trigger records_before_insert before insert on public.records
   for each row execute function public.records_before_insert();
+
+-- ---------- 2-1. 켠 별 ----------
+-- 한 사람이 오름 하나에 별 하나. 언제·누구 별인지는 서버가 정해요 (보낸 값은 무시).
+-- oreum_id에 외래 키를 걸지 않은 까닭: 관리자가 오름을 지워도 가족이 켠 별은 남아야 해요
+create table if not exists public.stars (
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  oreum_id   text not null check (oreum_id ~ '^[a-z0-9_]{2,30}$'),
+  lit_at     timestamptz not null default now(),
+  weather    text check (weather in ('sun', 'after', 'rain')),
+  method     text not null default 'gps' check (method in ('gps', 'qr')),
+  postponed  text check (postponed in ('afternoon', 'tomorrow')),
+  primary key (user_id, oreum_id)
+);
+alter table public.stars enable row level security;
+
+create or replace function public.stars_before_insert() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  new.user_id := (select auth.uid());
+  new.lit_at := now();
+  if new.user_id is null then raise exception '로그인이 필요해요' using errcode = '42501'; end if;
+  if not exists (select 1 from public.oreums where id = new.oreum_id) then
+    raise exception '없는 오름이에요' using errcode = '23514';
+  end if;
+  return new;
+end $$;
+drop trigger if exists stars_before_insert on public.stars;
+create trigger stars_before_insert before insert on public.stars
+  for each row execute function public.stars_before_insert();
+
+-- 자기 별만 보고, 켜고, 지워요 (관리자도 남의 별은 못 봐요). update 규칙은 없어요 → 켠 날을 못 바꿔요
+revoke all on public.stars from anon, authenticated;
+grant select, insert, delete on public.stars to authenticated;
+drop policy if exists stars_read on public.stars;
+create policy stars_read on public.stars for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists stars_add on public.stars;
+create policy stars_add on public.stars for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists stars_remove on public.stars;
+create policy stars_remove on public.stars for delete to authenticated using (user_id = (select auth.uid()));
 
 -- ---------- 3. 서비스 데이터: 별자리 · 오름 ----------
 create table if not exists public.constellations (

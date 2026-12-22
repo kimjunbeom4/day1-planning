@@ -534,7 +534,7 @@ var CONS = {name:"동쪽 들판 별자리", ids:["sonji","yongnuni","abu","baeky
 var S;
 function fresh(){
   S = {tab:"home", screen:"home", weather:"rain", road:"open", net:"ok", gps:"ok", plan:null, today:"abu", sel:"abu",
-       fam:true, lit:{sonji:"그저께", yongnuni:"어제"}, pick:"tomorrow", walking:null, closedId:null, viaQR:false, lastWeather:null, lastPlan:null, waited:false, storyFor:"parent", storyReady:false, story:null, storyWhy:"", storyJob:0,
+       fam:true, lit:{sonji:"그저께", yongnuni:"어제"}, litAt:{}, demo:false, pick:"tomorrow", walking:null, closedId:null, viaQR:false, lastWeather:null, lastPlan:null, waited:false, storyFor:"parent", storyReady:false, story:null, storyWhy:"", storyJob:0,
        fitQ:{age:"7-9", walk:60, transport:"car", when:"morning", area:"동쪽"}, fitRes:null, fitErr:"", fitWhy:null, fitAI:null, fitAIn:0};
 }
 fresh();
@@ -561,7 +561,112 @@ function show(id){
   $("clock").textContent = (id==="stars"||id==="story") ? "19:40" : (id==="walk"||id==="summit"||id==="prep") ? "14:0"+(id==="prep"?"0":"5") : (S.plan==="afternoon"?"13:50":"8:12");
 }
 function render(id){ ({welcome:rWelcome, login:rLogin, records:rRecords, admin:rAdmin, home:rHome, fit:function(){ rFit(); if(S.fitRes) fitRun(); }, map:rMap, chat:rChat, prep:rPrep, walk:rWalk, summit:rSummit, stars:rStars, story:rStory})[id](); }
-function lightToday(qr){ S.viaQR=!!qr; S.lastWeather=S.weather; S.lastPlan=S.plan||(S.waited?"tomorrow":null); S.waited=false; S.lit[S.today]="오늘"; resetStory(); }
+function lightToday(qr){
+  var again = AU.user && S.lit[S.today];   /* 이미 켠 별이면 처음 켠 날을 그대로 둬요 */
+  S.viaQR=!!qr;
+  if(again) return;
+  S.lastWeather=S.weather; S.lastPlan=S.plan||(S.waited?"tomorrow":null); S.waited=false; S.lit[S.today]="오늘"; S.litAt[S.today]=Date.now(); resetStory(); saveStar(S.today);
+}
+
+/* ---------- 켠 별 저장 (로그인했을 때만) ----------
+   로그인 없이 쓰면 체험용 별(손지·용눈이)로 시작하고 저장하지 않아요.
+   로그인하면 서버의 별(stars 표)로 시작하고, 정상에서 별을 켤 때마다 저장해요.
+   저장에 실패한 별은 AU.pend에 남겨 두고, 인터넷이 돌아오거나 버튼을 누르면 다시 보내요. */
+function starDay(ms){
+  var d=new Date(ms), n=new Date(), a=new Date(d.getFullYear(),d.getMonth(),d.getDate()), b=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  var k=Math.round((b-a)/86400000);
+  return k<=0 ? "오늘" : k===1 ? "어제" : k===2 ? "그저께" : (d.getFullYear()!==n.getFullYear() ? d.getFullYear()+"년 " : "")+(d.getMonth()+1)+"월 "+d.getDate()+"일";
+}
+function starName(id){
+  if(O[id]) return O[id].name;
+  var D=window.OreumPick && OreumPick.data(), o=D && D.oreums.filter(function(x){ return x.id===id; })[0];
+  return o ? o.name : "지금은 목록에 없는 오름";
+}
+function pendIds(){ return AU.pend && AU.pend.user===AU.user ? Object.keys(AU.pend.items) : []; }
+function putStar(id, s){ S.lit[id]=starDay(s.at); S.litAt[id]=s.at; }
+function applyStars(list){
+  S.lit={}; S.litAt={};
+  var all=list.map(function(x){ return {id:x.id, at:new Date(x.at).getTime(), weather:x.weather, method:x.method, postponed:x.postponed}; });
+  pendIds().forEach(function(id){ if(!all.some(function(x){ return x.id===id; })) all.push(AU.pend.items[id]); });
+  all.sort(function(a,b){ return a.at-b.at; });
+  all.forEach(function(x){ putStar(x.id, x); });
+  var mine=all.filter(function(x){ return CONS.ids.indexOf(x.id)>=0; }), last=mine[mine.length-1];
+  if(last){ S.lastWeather=last.weather; S.viaQR=last.method==="qr"; S.lastPlan=last.postponed; }
+  var rem=remain(); if(S.lit[S.today] && rem.length){ S.today=S.sel=rem[0]; S.fitWhy=null; }
+  resetStory();
+}
+function redraw(){ if({home:1,map:1,stars:1,story:1,fit:1}[S.screen]) render(S.screen); }
+/* 화면의 별을 비우고(로그인) 또는 체험용 별로 돌려놓아요(로그아웃). 다른 사람의 별이 남지 않게 해요 */
+function resetStars(){
+  AU.starJob++; stopWalk(); AU.stars=AU.user ? "load" : ""; AU.starDel=""; S.demo=false;
+  S.lit = AU.user ? {} : {sonji:"그저께", yongnuni:"어제"}; S.litAt={}; S.today=S.sel="abu"; S.plan=null; S.waited=false; S.fitRes=null; S.fitWhy=null;
+  S.lastWeather=null; S.lastPlan=null; S.viaQR=false; resetStory();
+}
+function loadStars(){
+  resetStars(); if(!AU.user) return;
+  var job=AU.starJob;
+  Promise.all([OreumAuth.stars(), window.OreumPick ? OreumPick.load().catch(function(){}) : null]).then(function(a){
+    if(job!==AU.starJob) return;
+    var r=a[0];
+    if(r.status===401){ authExpired(); return; }
+    if(!r.ok){ AU.stars="fail"; applyStars([]); redraw(); toast("켠 별을 불러오지 못했어요."); return; }
+    AU.stars="ok"; applyStars(r.json.stars); redraw(); sendStars(true);
+  });
+}
+function saveStar(id){
+  if(!AU.user || S.demo) return;
+  if(!AU.pend || AU.pend.user!==AU.user) AU.pend={user:AU.user, items:{}};
+  AU.pend.items[id]={id:id, at:S.litAt[id], weather:S.lastWeather, method:S.viaQR?"qr":"gps", postponed:S.lastPlan};
+  sendStars();
+}
+function sendStars(quiet){
+  var user=AU.user, ids=pendIds(); if(!user || AU.starSend || !ids.length) return;
+  AU.starSend=true;
+  var pend=AU.pend;
+  Promise.all(ids.map(function(id){ return OreumAuth.addStar(pend.items[id]).then(function(r){ if(r.ok) delete pend.items[id]; return r; }); })).then(function(rs){
+    AU.starSend=false;
+    if(AU.user!==user) return;
+    if(rs.some(function(r){ return r.status===401; })){ authExpired(); return; }
+    var bad=rs.filter(function(r){ return !r.ok; }).length;
+    if(bad) toast("별을 아직 저장하지 못했어요. '우리 별자리'에서 다시 저장할 수 있어요.");
+    else if(!quiet) toast("켠 별을 내 계정에 저장했어요.");
+    if(S.screen==="stars") rStars();
+    if(!bad && pendIds().length) sendStars(quiet);   /* 보내는 사이에 새로 켠 별 */
+  });
+}
+window.addEventListener("online", function(){ sendStars(); });
+function starNote(){
+  if(!AU.user) return "";
+  if(S.demo) return '<div class="muted small">체험 설정으로 켠 별이라 계정에 저장하지 않아요. \'처음부터 다시\'를 누르면 내 별로 돌아와요.</div>';
+  if(AU.stars==="load") return '<div class="muted small">켠 별을 불러오는 중이에요…</div>';
+  var h="", n=pendIds().length;
+  if(AU.stars==="fail") h+='<div class="warn"><span aria-hidden="true">📡</span><div><b>켠 별을 불러오지 못했어요.</b>저장한 별은 서버에 그대로 있어요.<button class="btn2" data-starload style="margin-top:8px">다시 불러오기</button></div></div>';
+  if(n) h+='<div class="warn"><span aria-hidden="true">✦</span><div><b>아직 저장하지 못한 별이 '+n+'개 있어요.</b>앱을 닫기 전에 다시 저장해 주세요.<button class="btn2" data-starsend style="margin-top:8px">다시 저장하기</button></div></div>';
+  return h;
+}
+function litRow(k){
+  var can = AU.user && !S.demo && AU.stars==="ok" && pendIds().indexOf(k)<0;
+  return '<div class="li"><i class="dot lit"></i><span>'+esc(starName(k))+'</span><small>'+S.lit[k]+'</small>'+(can?'<button class="btn3" data-stardel="'+k+'" style="width:auto;padding:0 4px;font-size:13px" aria-label="'+esc(starName(k))+' 별 지우기">지우기</button>':'')+'</div>'+
+    (can && AU.starDel===k ? '<div class="li" style="flex-wrap:wrap;padding:8px 0"><span style="flex:1 0 100%">이 별을 지울까요? 켠 날은 되돌릴 수 없어요.</span><button class="btn2" data-stardelok="'+k+'" style="flex:1;border-color:var(--warn);color:var(--warn)">별 지우기</button><button class="btn2" data-stardelno style="flex:1">취소</button></div>' : '');
+}
+function starClick(b){
+  if(b.hasAttribute("data-starload")){ loadStars(); redraw(); return true; }
+  if(b.hasAttribute("data-starsend")){ sendStars(); return true; }
+  if(b.dataset.stardel){ AU.starDel=b.dataset.stardel; rStars(); return true; }
+  if(b.hasAttribute("data-stardelno")){ AU.starDel=""; rStars(); return true; }
+  if(b.dataset.stardelok){
+    var id=b.dataset.stardelok, job=AU.starJob; b.disabled=true;
+    OreumAuth.removeStar(id).then(function(r){
+      if(job!==AU.starJob) return;
+      if(r.status===401){ authExpired(); return; }
+      if(!r.ok){ toast((r.json&&r.json.error)||"별을 지우지 못했어요."); rStars(); return; }
+      delete S.lit[id]; delete S.litAt[id]; AU.starDel=""; S.fitRes=null; resetStory();
+      toast(starName(id)+" 별을 지웠어요."); redraw();
+    });
+    return true;
+  }
+  return false;
+}
 
 var tT;
 function toast(msg){
@@ -1001,8 +1106,11 @@ function rStars(){
     h += '</div><div class="muted small">다음 여행에 이어서 채워도 돼요.</div>';
   }
   h += '<div class="h3">켠 오름</div><div class="list">';
-  ids.filter(function(k){return S.lit[k];}).reverse().forEach(function(k){ h += '<div class="li"><i class="dot lit"></i><span>'+O[k].name+'</span><small>'+S.lit[k]+'</small></div>'; });
-  h += '</div>';
+  var litIds=litOrder().reverse(), etc=Object.keys(S.lit).filter(function(k){ return ids.indexOf(k)<0; }).sort(function(a,b){ return (S.litAt[b]||0)-(S.litAt[a]||0); });
+  litIds.forEach(function(k){ h += litRow(k); });
+  h += (litIds.length ? '' : '<div class="li"><small>아직 켠 별이 없어요. 오름 정상에 오르면 첫 별이 켜져요.</small></div>')+'</div>';
+  if(etc.length){ h += '<div class="h3">다른 곳에서 켠 별</div><div class="list">'; etc.forEach(function(k){ h += litRow(k); }); h += '</div>'; }
+  h = starNote() + h;
   if(nxt){
     f = '<div class="row2"><button class="btn2'+(S.pick==="today"?" on":"")+'" data-pick="today" aria-pressed="'+(S.pick==="today")+'">'+(S.pick==="today"?"✓ ":"")+'오늘</button>'+
         '<button class="btn2'+(S.pick==="tomorrow"?" on":"")+'" data-pick="tomorrow" aria-pressed="'+(S.pick==="tomorrow")+'">'+(S.pick==="tomorrow"?"✓ ":"")+'내일</button></div>'+
@@ -1064,7 +1172,7 @@ function boldNames(s){
 var WHEN = {"그저께":0, "어제":1, "오늘 오전":2, "오늘":3};
 function litOrder(){
   return CONS.ids.filter(function(k){return S.lit[k];})
-    .sort(function(a,b){ var x=WHEN[S.lit[a]], y=WHEN[S.lit[b]]; return (x==null?1.5:x)-(y==null?1.5:y); });
+    .sort(function(a,b){ if(S.litAt[a] && S.litAt[b]) return S.litAt[a]-S.litAt[b]; var x=WHEN[S.lit[a]], y=WHEN[S.lit[b]]; return (x==null?1.5:x)-(y==null?1.5:y); });
 }
 function lastDay(kid){
   var w = S.lastWeather;
@@ -1131,7 +1239,7 @@ function rStory(){
 }
 
 /* ---------- 0 가입·로그인·내 기록 (auth.js) ---------- */
-var AU = {avail:false, user:null, role:null, tab:"login", err:"", busy:false, view:"list", recs:null, openId:null, openRec:null, confirm:"", lastKey:""};
+var AU = {avail:false, user:null, role:null, tab:"login", err:"", busy:false, view:"list", recs:null, openId:null, openRec:null, confirm:"", lastKey:"", stars:"", starJob:0, starSend:false, starDel:"", pend:null};
 function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 var AGE_TX={"4-6":"4~6세","7-9":"7~9세","10+":"10세 이상",adult:"아이 없이"}, TRN_TX={car:"자가용",bus:"버스",taxi:"택시"}, WEA_TX={sun:"맑음",after:"비 그친 뒤",rain:"비"};
 function walkTx(w){ return w===30?"30분":w===60?"1시간":"2시간"; }
@@ -1145,7 +1253,7 @@ function acctBar(){
 function rWelcome(){
   $("welBody").innerHTML = '<div class="say">'+bjIcon()+'<div class="tx">안녕하세요, 반짝이예요!<small>어떻게 쓰실래요?</small></div></div>'+
     '<button class="wopt" data-auth="guest"><b>로그인 없이 쓰기</b><small>바로 시작해요. 고른 기록은 어디에도 남기지 않아요.</small></button>'+
-    '<button class="wopt" data-auth="login"'+(AU.avail?'':' disabled')+'><b>로그인하고 쓰기</b><small>'+(AU.avail?'아이디와 비밀번호만 있으면 돼요. 고르기 기록을 서버에 저장해서 다시 볼 수 있어요.':'지금은 로그인 서버에 연결할 수 없어요. 인터넷을 확인해 주세요.')+'</small></button>';
+    '<button class="wopt" data-auth="login"'+(AU.avail?'':' disabled')+'><b>로그인하고 쓰기</b><small>'+(AU.avail?'아이디와 비밀번호만 있으면 돼요. 고르기 기록과 켠 별을 서버에 저장해서 다시 볼 수 있어요.':'지금은 로그인 서버에 연결할 수 없어요. 인터넷을 확인해 주세요.')+'</small></button>';
 }
 function rLogin(){
   var su = AU.tab==="signup";
@@ -1153,9 +1261,9 @@ function rLogin(){
     '<form data-authform><label class="afld">아이디<input name="u" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="영문 소문자·숫자·밑줄 4~20자"></label>'+
     '<label class="afld">비밀번호<input name="p" type="password" maxlength="64" autocomplete="'+(su?"new-password":"current-password")+'" placeholder="8자 이상"></label>'+
     '<div class="aerr" id="aerr" role="alert"></div><button class="btn" type="submit">'+(su?"가입하고 시작하기":"로그인")+'</button></form>'+
-    '<div class="anote">'+(su?'아이디와 비밀번호만 받아요. 비밀번호는 되돌릴 수 없는 해시로만 저장하고, 잊으면 되찾을 수 없어요.':'가입한 아이디로 로그인하면 지난 고르기 기록을 다시 볼 수 있어요.')+'</div>';
+    '<div class="anote">'+(su?'아이디와 비밀번호만 받아요. 비밀번호는 되돌릴 수 없는 해시로만 저장하고, 잊으면 되찾을 수 없어요.':'가입한 아이디로 로그인하면 지난 고르기 기록과 켠 별을 다시 볼 수 있어요.')+'</div>';
 }
-function authExpired(){ AU.user=null; AU.role=null; adReset(); AU.tab="login"; toast("로그인이 끝났어요. 다시 로그인해 주세요."); show("login"); }
+function authExpired(){ AU.user=null; AU.role=null; adReset(); resetStars(); AU.tab="login"; toast("로그인이 끝났어요. 다시 로그인해 주세요."); show("login"); }
 function rRecords(){
   var b=$("recBody"), f=$("recFoot"), t=$("recTitle");
   if(!AU.user){ b.innerHTML=""; f.innerHTML=""; return; }
@@ -1191,7 +1299,7 @@ function rRecords(){
   else AU.recs.forEach(function(x){ h+='<button class="rrow" data-recopen="'+esc(x.id)+'"><b>'+esc(x.top)+'</b> · '+x.topScore+'점'+(x.count>1?' 외 '+(x.count-1)+'곳':'')+'<small>'+dateTx(x.createdAt)+' · '+inTx(x.input)+'</small></button>'; });
   b.innerHTML=h;
   f.innerHTML = AU.confirm==="acct"
-    ? '<div class="anote" style="text-align:center;margin:0 0 6px">계정과 모든 기록이 지워져요. 되돌릴 수 없어요.</div><button class="btn2" data-acctdelok style="border-color:var(--warn);color:var(--warn)">계정 삭제하기</button><button class="btn3" data-recconfirm>취소</button>'
+    ? '<div class="anote" style="text-align:center;margin:0 0 6px">계정과 모든 기록, 켠 별이 지워져요. 되돌릴 수 없어요.</div><button class="btn2" data-acctdelok style="border-color:var(--warn);color:var(--warn)">계정 삭제하기</button><button class="btn3" data-recconfirm>취소</button>'
     : '<button class="btn3" data-auth="logout">로그아웃</button><button class="btn3" data-acctdel style="min-height:36px;font-size:13px">계정 삭제</button>';
 }
 function saveRec(R){
@@ -1206,12 +1314,12 @@ function saveRec(R){
   });
 }
 function authClick(v){
-  if(v==="guest"){ OreumAuth.setMode("guest"); AU.user=null; show("home"); return; }
+  if(v==="guest"){ OreumAuth.setMode("guest"); AU.user=null; resetStars(); show("home"); return; }
   if(v==="login"){ AU.tab="login"; show("login"); return; }
   if(v==="welcome"){ show("welcome"); return; }
   if(v==="records"){ AU.view="list"; AU.recs=null; AU.confirm=""; show("records"); return; }
   if(v==="admin"){ if(AU.role!=="admin") return; adReset(); show("admin"); return; }
-  if(v==="logout"){ OreumAuth.logout(); AU.user=null; AU.role=null; adReset(); AU.recs=null; AU.lastKey=""; S.fitRes=null; toast("로그아웃했어요."); show("welcome"); return; }
+  if(v==="logout"){ OreumAuth.logout(); AU.user=null; AU.role=null; adReset(); AU.recs=null; AU.lastKey=""; AU.pend=null; resetStars(); toast("로그아웃했어요."); show("welcome"); return; }
 }
 /* ---------- 0-3 관리자 (role "admin"만) ----------
    메뉴를 숨기는 건 화면 편의일 뿐이에요. 진짜 막는 일은 서버가 /api/admin 요청마다 다시 해요 (일반 사용자는 403). */
@@ -1391,7 +1499,7 @@ function recClick(b){
   if(b.hasAttribute("data-recdelok")){
     OreumAuth.remove(AU.openId).then(function(r){ if(r.status===401){ authExpired(); return; } toast(r.ok?"기록을 지웠어요.":((r.json&&r.json.error)||"지우지 못했어요.")); AU.view="list"; AU.recs=null; AU.confirm=""; if(S.screen==="records") rRecords(); }); return true; }
   if(b.hasAttribute("data-acctdelok")){
-    OreumAuth.deleteAccount().then(function(r){ if(r.ok){ AU.user=null; AU.role=null; adReset(); AU.recs=null; AU.lastKey=""; S.fitRes=null; toast("계정과 기록을 지웠어요."); show("welcome"); } else toast((r.json&&r.json.error)||"지우지 못했어요."); }); return true; }
+    OreumAuth.deleteAccount().then(function(r){ if(r.ok){ AU.user=null; AU.role=null; adReset(); AU.recs=null; AU.lastKey=""; S.fitRes=null; AU.pend=null; resetStars(); toast("계정과 기록, 켠 별을 지웠어요."); show("welcome"); } else toast((r.json&&r.json.error)||"지우지 못했어요."); }); return true; }
   return false;
 }
 
@@ -1400,7 +1508,7 @@ document.addEventListener("click", function(e){
   var b = e.target.closest("button, .ostar"); if(!b) return;
   var d = b.dataset;
   if(d.auth){ authClick(d.auth); return; }
-  if(window.OreumAuth && (recClick(b) || adClick(b))) return;
+  if(window.OreumAuth && (recClick(b) || adClick(b) || starClick(b))) return;
   if(d.tab){ show(d.tab); return; }
   if(d.go){ if(d.go==="chat") S.chatFrom=S.screen; show(d.go); return; }
   if(b.hasAttribute("data-chatback")){ show(S.chatFrom && S.chatFrom!=="chat" ? S.chatFrom : S.tab); return; }
@@ -1459,12 +1567,12 @@ function seg(id, attr, key){
 }
 seg("segWeather","w","weather"); seg("segRoad","r","road"); seg("segNet","n","net"); seg("segGps","g","gps");
 $("almostBtn").addEventListener("click", function(){ stopWalk();
-  S.lit = {sonji:"그저께", yongnuni:"어제", baekyak:"오늘 오전"}; S.today="abu"; S.sel="abu"; S.plan=null; resetStory();
+  S.demo=!!AU.user; AU.starJob++; S.litAt={}; S.lit = {sonji:"그저께", yongnuni:"어제", baekyak:"오늘 오전"}; S.today="abu"; S.sel="abu"; S.plan=null; resetStory();
   toast("아부오름만 남았어요. 출발해서 마지막 별을 켜 보세요."); show("home"); });
 $("fullBtn").addEventListener("click", function(){ stopWalk();
-  S.lit = {sonji:"그저께", yongnuni:"어제", baekyak:"오늘 오전", abu:"오늘"}; S.today="abu"; S.sel="abu"; S.plan=null;
+  S.demo=!!AU.user; AU.starJob++; S.litAt={}; S.lit = {sonji:"그저께", yongnuni:"어제", baekyak:"오늘 오전", abu:"오늘"}; S.today="abu"; S.sel="abu"; S.plan=null;
   S.lastWeather=S.weather; S.lastPlan=S.plan||(S.waited?"tomorrow":null); S.waited=false; S.viaQR=false; resetStory(); S.tab="stars"; show("story"); });
-$("resetBtn").addEventListener("click", function(){ stopWalk(); fresh(); resetStory();
+$("resetBtn").addEventListener("click", function(){ stopWalk(); fresh(); loadStars();
   document.querySelectorAll(".seg").forEach(function(sg){ sg.querySelectorAll("button").forEach(function(x,i){ x.setAttribute("aria-pressed", i===0); }); });
   show("home"); });
 
@@ -1479,7 +1587,7 @@ $("login").addEventListener("submit", function(e){
   (AU.tab==="signup" ? OreumAuth.signup(u,p) : OreumAuth.login(u,p)).then(function(r){
     AU.busy=false; btn.disabled=false;
     if(!r.ok){ er.textContent=(r.json&&r.json.error)||"처리하지 못했어요."; return; }
-    AU.user=r.json.username; AU.role=r.json.role||"user"; adReset(); AU.recs=null; AU.lastKey=""; S.fitRes=null; S.chat=[];
+    AU.user=r.json.username; AU.role=r.json.role||"user"; adReset(); AU.recs=null; AU.lastKey=""; S.chat=[]; loadStars();
     toast(AU.tab==="signup"?"가입했어요. 환영해요!":"로그인했어요."); show("home");
   });
 });
@@ -1500,7 +1608,7 @@ function startApp(){
   OreumAuth.available().then(function(av){
     AU.avail = av;
     if(av && OreumAuth.token()){
-      OreumAuth.me().then(function(r){ if(r.ok){ AU.user=r.json.username; AU.role=r.json.role||"user"; show("home"); deepLink(); } else { OreumAuth.clear(); go(); } });
+      OreumAuth.me().then(function(r){ if(r.ok){ AU.user=r.json.username; AU.role=r.json.role||"user"; loadStars(); show("home"); deepLink(); } else { OreumAuth.clear(); go(); } });
     } else { if(OreumAuth.mode()==="user") OreumAuth.clear(); go(); }
   });
 }
