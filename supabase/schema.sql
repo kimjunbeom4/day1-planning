@@ -90,7 +90,7 @@ create trigger records_before_insert before insert on public.records
   for each row execute function public.records_before_insert();
 
 -- ---------- 2-1. 켠 별 ----------
--- 한 사람이 오름 하나에 별 하나. 언제·누구 별인지는 서버가 정해요 (보낸 값은 무시).
+-- 한 사람이 오름 하나에 별 하나. 누구 별인지는 서버가 정하고, 켠 때는 30일 전~지금만 받아요.
 -- oreum_id에 외래 키를 걸지 않은 까닭: 관리자가 오름을 지워도 가족이 켠 별은 남아야 해요
 create table if not exists public.stars (
   user_id    uuid not null references public.profiles(id) on delete cascade,
@@ -107,7 +107,8 @@ create or replace function public.stars_before_insert() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   new.user_id := (select auth.uid());
-  new.lit_at := now();
+  -- 인터넷이 약해 늦게 보낸 별도 켠 날이 맞게: 보낸 때를 쓰되 30일 전~지금 사이로 맞춰요
+  new.lit_at := least(greatest(coalesce(new.lit_at, now()), now() - interval '30 days'), now());
   if new.user_id is null then raise exception '로그인이 필요해요' using errcode = '42501'; end if;
   if not exists (select 1 from public.oreums where id = new.oreum_id) then
     raise exception '없는 오름이에요' using errcode = '23514';

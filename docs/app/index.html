@@ -581,7 +581,19 @@ function lightToday(qr){
 /* ---------- 켠 별 저장 (로그인했을 때만) ----------
    로그인 없이 쓰면 체험용 별(손지·용눈이)로 시작하고 저장하지 않아요.
    로그인하면 서버의 별(stars 표)로 시작하고, 정상에서 별을 켤 때마다 저장해요.
-   저장에 실패한 별은 AU.pend에 남겨 두고, 인터넷이 돌아오거나 버튼을 누르면 다시 보내요. */
+   아직 못 보낸 별은 AU.pend와 이 휴대폰(localStorage)에 두고, 보내고 나면 지워요. 앱을 닫거나 로그아웃해도 남아요.
+   다시 보내는 때: 로그인할 때, 인터넷이 돌아올 때, 앱으로 돌아올 때, 실패하고 30초 뒤, 버튼을 누를 때 */
+var WAIT_KEY="oreum.stars.wait";   /* {회원 번호: {오름 id: 별}} — 다른 사람의 별과 섞이지 않게 회원 번호로 나눠요 */
+function waitAll(){ try{ var j=JSON.parse(window.localStorage.getItem(WAIT_KEY)||"{}"); return j && typeof j==="object" && !Array.isArray(j) ? j : {}; }catch(e){ return {}; } }
+function waitWrite(j){ try{ if(Object.keys(j).length) window.localStorage.setItem(WAIT_KEY, JSON.stringify(j)); else window.localStorage.removeItem(WAIT_KEY); return true; }catch(e){ return false; } }
+function waitPut(uid, s){ if(!uid) return false; var j=waitAll(); (j[uid]=j[uid]||{})[s.id]=s; return waitWrite(j); }
+function waitDel(uid, id){ var j=waitAll(); if(!j[uid]) return; if(id) delete j[uid][id]; if(!id || !Object.keys(j[uid]).length) delete j[uid]; waitWrite(j); }
+function waitOf(uid){
+  var out={}, m=waitAll()[uid]||{};
+  Object.keys(m).forEach(function(id){ var s=m[id]; if(/^[a-z0-9_]{2,30}$/.test(id) && s && s.at>0 && s.at<8e12) out[id]={id:id, at:Number(s.at), weather:s.weather, method:s.method, postponed:s.postponed}; });
+  return out;
+}
+function waitCount(){ return Object.keys(waitAll()).reduce(function(n, uid){ return n+Object.keys(waitOf(uid)).length; }, 0); }
 function starDay(ms){
   var d=new Date(ms), n=new Date(), a=new Date(d.getFullYear(),d.getMonth(),d.getDate()), b=new Date(n.getFullYear(),n.getMonth(),n.getDate());
   var k=Math.round((b-a)/86400000);
@@ -614,6 +626,10 @@ function resetStars(){
 }
 function loadStars(){
   resetStars(); if(!AU.user) return;
+  AU.uid=OreumAuth.uid();
+  var kept=waitOf(AU.uid), was=AU.pend && AU.pend.user===AU.user ? AU.pend.items : {};
+  Object.keys(was).forEach(function(id){ kept[id]=was[id]; });
+  AU.pend={user:AU.user, uid:AU.uid, items:kept};
   var job=AU.starJob;
   Promise.all([OreumAuth.stars(), window.OreumPick ? OreumPick.load().catch(function(){}) : null]).then(function(a){
     if(job!==AU.starJob) return;
@@ -625,33 +641,42 @@ function loadStars(){
 }
 function saveStar(id){
   if(!AU.user || S.demo) return;
-  if(!AU.pend || AU.pend.user!==AU.user) AU.pend={user:AU.user, items:{}};
+  if(!AU.pend || AU.pend.user!==AU.user) AU.pend={user:AU.user, uid:AU.uid, items:{}};
   AU.pend.items[id]={id:id, at:S.litAt[id], weather:S.lastWeather, method:S.viaQR?"qr":"gps", postponed:S.lastPlan};
+  AU.kept=waitPut(AU.pend.uid, AU.pend.items[id]);   /* 보내기 전에 먼저 적어 둬요 (보내는 중에 앱이 닫혀도 남게) */
   sendStars();
 }
 function sendStars(quiet){
   var user=AU.user, ids=pendIds(); if(!user || AU.starSend || !ids.length) return;
   AU.starSend=true;
   var pend=AU.pend;
-  Promise.all(ids.map(function(id){ return OreumAuth.addStar(pend.items[id]).then(function(r){ if(r.ok) delete pend.items[id]; return r; }); })).then(function(rs){
+  Promise.all(ids.map(function(id){ return OreumAuth.addStar(pend.items[id]).then(function(r){
+    r.gone = !r.ok && !!r.json && r.json.code==="23514";   /* 목록에서 없어진 오름: 다시 보내도 안 되니 그만 기다려요 */
+    if(r.ok || r.gone){ delete pend.items[id]; waitDel(pend.uid, id); }
+    if(r.gone && AU.user===user){ delete S.lit[id]; delete S.litAt[id]; }
+    return r; }); })).then(function(rs){
     AU.starSend=false;
-    if(AU.user!==user) return;
+    if(AU.user!==user){ if(AU.user) sendStars(true); return; }
     if(rs.some(function(r){ return r.status===401; })){ authExpired(); return; }
-    var bad=rs.filter(function(r){ return !r.ok; }).length;
-    if(bad) toast("별을 아직 저장하지 못했어요. '우리 별자리'에서 다시 저장할 수 있어요.");
-    else if(!quiet) toast("켠 별을 내 계정에 저장했어요.");
+    var bad=rs.filter(function(r){ return !r.ok && !r.gone; }).length, good=rs.filter(function(r){ return r.ok; }).length;
+    clearTimeout(AU.starT);
+    if(bad) AU.starT=setTimeout(function(){ sendStars(true); }, 30000);
+    if(bad && !quiet) toast(AU.kept ? "아직 저장하지 못했어요. 별은 이 휴대폰에 두고, 인터넷이 되면 저장할게요." : "별을 아직 저장하지 못했어요. '우리 별자리'에서 다시 저장할 수 있어요.");
+    else if(rs.some(function(r){ return r.gone; })) toast("지금은 목록에 없는 오름이라 별을 저장하지 못했어요.");
+    else if(good) toast(quiet ? "기다리던 별 "+good+"개를 내 계정에 저장했어요." : "켠 별을 내 계정에 저장했어요.");
     if(S.screen==="stars") rStars();
     if(!bad && pendIds().length) sendStars(quiet);   /* 보내는 사이에 새로 켠 별 */
   });
 }
-window.addEventListener("online", function(){ sendStars(); });
+window.addEventListener("online", function(){ sendStars(true); });
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) sendStars(true); });
 function starNote(){
   if(!AU.user) return "";
   if(S.demo) return '<div class="muted small">체험 설정으로 켠 별이라 계정에 저장하지 않아요. \'처음부터 다시\'를 누르면 내 별로 돌아와요.</div>';
   if(AU.stars==="load") return '<div class="muted small">켠 별을 불러오는 중이에요…</div>';
   var h="", n=pendIds().length;
   if(AU.stars==="fail") h+='<div class="warn"><span aria-hidden="true">📡</span><div><b>켠 별을 불러오지 못했어요.</b>저장한 별은 서버에 그대로 있어요.<button class="btn2" data-starload style="margin-top:8px">다시 불러오기</button></div></div>';
-  if(n) h+='<div class="warn"><span aria-hidden="true">✦</span><div><b>아직 저장하지 못한 별이 '+n+'개 있어요.</b>앱을 닫기 전에 다시 저장해 주세요.<button class="btn2" data-starsend style="margin-top:8px">다시 저장하기</button></div></div>';
+  if(n) h+='<div class="warn"><span aria-hidden="true">✦</span><div><b>아직 저장하지 못한 별이 '+n+'개 있어요.</b>'+(Object.keys(waitOf(AU.uid)).length>=n ? '이 휴대폰에 두었으니 앱을 닫아도 괜찮아요. 인터넷이 되면 저장할게요.' : '앱을 닫기 전에 다시 저장해 주세요.')+'<button class="btn2" data-starsend style="margin-top:8px">다시 저장하기</button></div></div>';
   return h;
 }
 function litRow(k){
@@ -1250,7 +1275,7 @@ function rStory(){
 }
 
 /* ---------- 0 가입·로그인·내 기록 (auth.js) ---------- */
-var AU = {avail:false, user:null, role:null, tab:"login", err:"", busy:false, view:"list", recs:null, openId:null, openRec:null, confirm:"", lastKey:"", stars:"", starJob:0, starSend:false, starDel:"", pend:null};
+var AU = {avail:false, user:null, role:null, tab:"login", err:"", busy:false, view:"list", recs:null, openId:null, openRec:null, confirm:"", lastKey:"", stars:"", starJob:0, starSend:false, starDel:"", pend:null, uid:null, kept:false, starT:0};
 function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 var AGE_TX={"4-6":"4~6세","7-9":"7~9세","10+":"10세 이상",adult:"아이 없이"}, TRN_TX={car:"자가용",bus:"버스",taxi:"택시"}, WEA_TX={sun:"맑음",after:"비 그친 뒤",rain:"비"};
 function walkTx(w){ return w===30?"30분":w===60?"1시간":"2시간"; }
@@ -1262,7 +1287,9 @@ function acctBar(){
   return '<div class="acct"><span>로그인 없이 쓰는 중 · 기록은 남지 않아요</span>'+(AU.avail?'<button data-auth="welcome">로그인하기</button>':'')+'</div>';
 }
 function rWelcome(){
+  var wait=waitCount();
   $("welBody").innerHTML = '<div class="say">'+bjIcon()+'<div class="tx">안녕하세요, 반짝이예요!<small>어떻게 쓰실래요?</small></div></div>'+
+    (wait ? '<div class="ok" style="margin-top:10px">✦ 저장을 기다리는 별이 '+wait+'개 있어요. 별을 켠 아이디로 로그인하면 저장돼요.</div>' : '')+
     '<button class="wopt" data-auth="guest"><b>로그인 없이 쓰기</b><small>바로 시작해요. 고른 기록은 어디에도 남기지 않아요.</small></button>'+
     '<button class="wopt" data-auth="login"'+(AU.avail?'':' disabled')+'><b>로그인하고 쓰기</b><small>'+(AU.avail?'아이디와 비밀번호만 있으면 돼요. 고르기 기록과 켠 별을 서버에 저장해서 다시 볼 수 있어요.':'지금은 로그인 서버에 연결할 수 없어요. 인터넷을 확인해 주세요.')+'</small></button>'+
     '<button class="btn3" data-priv>개인정보 안내 보기</button>';
@@ -1277,7 +1304,7 @@ function rPrivacy(){
     box("받지 않아요", ["이름, 이메일, 전화번호","아이 이름과 사진","휴대폰의 실제 위치","길잡이와 나눈 대화 (저장하지 않고, AI에도 보내지 않아요)"], "아이디에는 이름이나 전화번호를 넣지 말아 주세요.")+
     box("어디에 있고 누가 보나요", ["로그인 정보와 기록은 <b>Supabase</b>라는 외부 서비스의 서울 서버에 있어요. 로그인하면 이 서비스에 접속한 때, IP 주소, 브라우저 종류도 남아요.","앱 화면은 <b>GitHub Pages</b>에서 불러와요. GitHub도 보안을 위해 접속한 IP 주소를 남겨요.","다른 회원은 내 기록을 볼 수 없어요. 관리자는 관리자 메뉴에서 아이디, 가입한 때, 고르기 기록을 볼 수 있어요. 켠 별은 메뉴에 없지만, 데이터베이스를 관리하는 운영자는 볼 수 있어요.","광고에 쓰거나 다른 곳에 팔지 않아요."])+
     box("언제까지 있고 어떻게 지우나요", ["지울 때까지 보관해요. 저절로 지워지지는 않아요.","<b>기록 하나</b>: 내 기록에서 기록을 열고 '이 기록 지우기'","<b>켠 별 하나</b>: 우리 별자리에서 지우기","<b>전부</b>: 내 기록 맨 아래 '계정 삭제'. 계정, 기록, 켠 별이 바로 지워지고 되돌릴 수 없어요.","Supabase와 GitHub의 접속 기록은 그 회사 기준에 따라 얼마 동안 더 남을 수 있어요."])+
-    box("이 휴대폰에는", null, "로그인 상태와 쓰는 방식만 잠깐 둬요. 로그아웃하면 로그인 상태가 지워지고, 이 탭이나 앱을 닫아도 지워져요. 광고 쿠키는 쓰지 않아요.")+
+    box("이 휴대폰에는", null, "로그인 상태와 쓰는 방식만 잠깐 둬요. 로그아웃하면 로그인 상태가 지워지고, 이 탭이나 앱을 닫아도 지워져요. 인터넷이 약해서 아직 보내지 못한 별은 보낼 때까지 이 휴대폰에 둬요. 로그아웃해도 남아 있다가, 저장되거나 이 휴대폰에서 계정을 삭제하면 지워져요. 광고 쿠키는 쓰지 않아요.")+
     box("아이가 쓸 때", null, "만 14세가 안 된 아이는 가입하지 말고, 보호자가 가입해 주세요.")+
     box("물어볼 곳", null, '<a href="https://github.com/kimjunbeom4/day1-planning/issues" target="_blank" rel="noopener">GitHub 질문 게시판</a>에 남겨 주세요. 누구나 볼 수 있는 곳이니 아이디, 비밀번호, 연락처는 쓰지 마세요.')+
     '<div class="anote">'+PRIV_DATE+'부터 이 내용이에요. 저장하는 것이 바뀌면 여기부터 고칠게요.</div>';
@@ -1529,7 +1556,7 @@ function recClick(b){
   if(b.hasAttribute("data-recdelok")){
     OreumAuth.remove(AU.openId).then(function(r){ if(r.status===401){ authExpired(); return; } toast(r.ok?"기록을 지웠어요.":((r.json&&r.json.error)||"지우지 못했어요.")); AU.view="list"; AU.recs=null; AU.confirm=""; if(S.screen==="records") rRecords(); }); return true; }
   if(b.hasAttribute("data-acctdelok")){
-    OreumAuth.deleteAccount().then(function(r){ if(r.ok){ AU.user=null; AU.role=null; adReset(); AU.recs=null; AU.lastKey=""; S.fitRes=null; AU.pend=null; resetStars(); toast("계정과 기록, 켠 별을 지웠어요."); show("welcome"); } else toast((r.json&&r.json.error)||"지우지 못했어요."); }); return true; }
+    OreumAuth.deleteAccount().then(function(r){ if(r.ok){ AU.user=null; AU.role=null; adReset(); AU.recs=null; AU.lastKey=""; S.fitRes=null; AU.pend=null; waitDel(AU.uid); resetStars(); toast("계정과 기록, 켠 별을 지웠어요."); show("welcome"); } else toast((r.json&&r.json.error)||"지우지 못했어요."); }); return true; }
   return false;
 }
 

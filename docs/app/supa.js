@@ -4,7 +4,8 @@
    Supabase의 로그인(Auth)과 데이터(REST)를 fetch로 직접 불러요. 따로 내려받는 라이브러리는 없어요.
    - 쓰는 키: config.js의 공개용 키(publishable)뿐이에요. 관리자용 키(service_role)는 어디에도 없어요.
    - 누가 무엇을 볼 수 있는지는 이 파일이 아니라 DB의 접근 규칙(RLS)이 정해요.
-   - 로그인표(토큰)는 이 탭의 sessionStorage에만 둬요. 기록은 브라우저에 저장하지 않아요.
+   - 로그인표(토큰)는 이 탭의 sessionStorage에만 둬요. 고르기 기록은 브라우저에 저장하지 않아요.
+     (아직 못 보낸 별만 index.html이 localStorage에 잠깐 둬요)
    모든 호출은 {ok, status, json}으로 끝나요 (예외를 밖으로 던지지 않아요).
    ========================================================== */
 (function(){
@@ -168,7 +169,7 @@ function deleteAccount(){
   return api("POST", "/rest/v1/rpc/delete_my_account", { body:{} }).then(function(r){ if(r.ok){ clearSession(); set(K.md, null); } return r; });
 }
 
-/* ---------- 켠 별 (한 사람이 오름 하나에 하나. 켠 때는 서버가 정해요) ---------- */
+/* ---------- 켠 별 (한 사람이 오름 하나에 하나. 켠 때는 앱이 보내고, 서버가 30일 전~지금 사이로 맞춰요) ---------- */
 function stars(){
   var uid = get(K.uid);
   return api("GET", "/rest/v1/stars?select=oreum_id,lit_at,weather,method,postponed&user_id=eq."+encodeURIComponent(uid||"")+"&order=lit_at.asc").then(function(r){
@@ -178,7 +179,7 @@ function stars(){
 }
 /* 이미 켠 별이면 처음 켠 날을 그대로 둬요 (다시 보내도 괜찮아요) */
 function addStar(s){
-  return api("POST", "/rest/v1/stars?on_conflict=user_id,oreum_id", { body:{ user_id:get(K.uid), oreum_id:s.id, weather:s.weather||null, method:s.method||"gps", postponed:s.postponed||null },
+  return api("POST", "/rest/v1/stars?on_conflict=user_id,oreum_id", { body:{ user_id:get(K.uid), oreum_id:s.id, lit_at:new Date(s.at||Date.now()).toISOString(), weather:s.weather||null, method:s.method||"gps", postponed:s.postponed||null },
     prefer:"return=minimal,resolution=ignore-duplicates" });
 }
 function removeStar(id){
@@ -292,6 +293,7 @@ window.OreumDB = { configured:configured, loadOreums:loadOreums };
 window.OreumAuth = {
   available:available,
   token:function(){ return get(K.at); },
+  uid:function(){ return get(K.uid); },
   mode:function(){ return get(K.md); },
   setMode:function(m){ set(K.md, m); },
   clear:function(){ clearSession(); set(K.md, null); },
