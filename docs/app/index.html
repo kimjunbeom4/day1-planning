@@ -694,7 +694,7 @@ function rHome(){
     h += '<div class="say" id="homeSay">'+bjIcon()+'<div class="tx">오후 2시쯤 출발해요.<small>지금은 비가 와요. 비가 그치면 다시 알려 드릴게요.</small></div></div>';
     f = '<button class="btn2" data-go="prep">갈 길 미리 보기</button><button class="btn3" data-tab="map">다른 오름 볼래요</button>';
   } else if(S.weather==="rain"){
-    h += '<div class="say" id="homeSay">'+bjIcon()+'<div class="tx">🌧 오늘 오전엔 비가 와요.<small>오후 2시쯤 그치니 오후로 미뤄 볼까요?</small>'+
+    h += '<div class="say" id="homeSay">'+bjIcon()+'<div class="tx">🌧 오늘 오전엔 비가 와요.<small>언제 그칠지 아직 몰라요. 오후나 내일로 미뤄 볼까요?</small>'+
          '<div class="row2" style="margin-top:10px"><button class="btn2" data-plan="afternoon">오후에 갈게요</button><button class="btn2" data-plan="tomorrow">내일 갈게요</button></div></div></div>';
     f = '<button class="btn" data-go="prep">출발 준비하기</button><button class="btn3" data-tab="map">다른 오름 볼래요</button>';
   } else if(S.weather==="after"){
@@ -908,6 +908,7 @@ function rFit(){
   if(R){
     h += '<div class="h3">'+(R.picks.length ? "이렇게 골랐어요" : "결과")+'</div>';
     if(R.relaxed) h += '<div class="ok">⏱ 고른 시간 안에 '+(R.relaxed.why==="area" ? R.relaxed.area+" 오름이" : "갈 곳이")+' 없어서, 왕복 '+(R.relaxed.walk>=120?"2시간":"1시간")+'까지 넓혀서 골랐어요.</div>';
+    if(R.far) h += '<div class="warn"><span aria-hidden="true">🧭</span><div><b>'+R.far.title+'</b>'+R.far.text+(R.far.taxi ? '<button class="btn2" data-fk="transport" data-fv="taxi" style="margin-top:8px">택시로 바꿔 다시 보기</button>' : '')+'</div></div>';
     if(R.rainNote) h += '<div class="ok">🌧 '+R.rainNote+'</div>';
     if(!R.picks.length) h += emptyHtml(R);
     else h += aiBox();
@@ -1007,7 +1008,7 @@ function rPrep(){
     h += '<div class="ok"><span aria-hidden="true">🗓</span><div>내일 갈 오름이에요. 내일 아침에 날씨와 길 상태를 다시 알려 드릴게요.</div></div>';
     f = '<button class="btn2" data-back>알겠어요</button>';
   } else if(S.weather==="rain" && S.plan==="afternoon"){
-    h += '<div class="warn"><span aria-hidden="true">🌧</span><div><b>지금은 비가 와요.</b>오후 2시쯤 그치면 출발 버튼이 켜져요.</div></div>';
+    h += '<div class="warn"><span aria-hidden="true">🌧</span><div><b>지금은 비가 와요.</b>비가 그치면 출발 버튼이 켜져요.</div></div>';
     f = '<button class="btn2" data-back>오후에 다시 볼게요</button>';
   } else if(S.weather==="rain"){
     h += '<div class="warn"><span aria-hidden="true">🌧</span><div><b>지금은 비가 와요.</b>길이 미끄러우니 비가 그친 뒤에 출발해요.</div></div>';

@@ -160,6 +160,19 @@ function run(q, ctx){
   return { picks:picks, skipped:skipped };
 }
 
+/* 1순위가 다른 지역일 때 먼저 알려 주는 말. 멀리 있는 오름을 말없이 권하지 않아요.
+   버스라서 이 지역에 갈 곳이 없는 거면, 택시로 바꿔 보는 버튼(taxi)도 함께 보여 줘요. */
+function farNote(q, ctx, picks){
+  if(!picks.length || picks[0].o.area===q.area) return null;
+  var near = picks.filter(function(p){ return p.o.area===q.area; });
+  if(near.length) return { title:"1순위 "+picks[0].name+"은 다른 지역이라 멀어요.", text:q.area+"에서 가까운 곳은 "+near.map(function(p){ return p.name; }).join(", ")+"이에요.", taxi:false };
+  var byTaxi = q.transport==="bus" && WALK_STEPS.some(function(w){
+    return w>=q.walk && run(Object.assign({}, q, { transport:"taxi", walk:w }), ctx).picks.some(function(p){ return p.o.area===q.area; }); });
+  return byTaxi
+    ? { title:q.area+"에는 버스로 갈 만한 곳이 없어요.", text:"아래는 다른 지역이라 멀어요. 택시로 바꾸면 "+q.area+" 오름을 볼 수 있어요.", taxi:true }
+    : { title:q.area+"에는 지금 조건에 맞는 곳이 없어요.", text:"아래는 다른 지역이라 멀어요.", taxi:false };
+}
+
 /* 맞는 오름이 없거나, 지금 있는 지역에 맞는 오름이 없으면 걸을 시간을 한 단계씩 늘려 다시 골라요.
    (30분 코스를 찾으려고 섬 반대편까지 가지 않게) 늘려도 그 지역 오름이 안 나오면 처음 결과를 그대로 써요. */
 function recommend(q, ctx, n){
@@ -173,8 +186,8 @@ function recommend(q, ctx, n){
   }
   if(relaxed && !near(r) && r0.picks.length){ r = r0; relaxed = null; }
   /* P21 비 그치는 때는 앱이 몰라요. 지어내지 않고 모른다고 말해요 */
-  var rainNote = ctx.weather==="rain" ? "비가 언제 그칠지 아직 몰라요. 오늘은 숲길이나 다음 날로 미뤄 볼까요?" : null;
-  return { rainNote:rainNote, picks:r.picks.slice(0, n), more:r.picks.length, skipped:r.skipped, relaxed:relaxed,
+  var rainNote = ctx.weather==="rain" ? (q.when==="afternoon" ? "비가 언제 그칠지 아직 몰라요. 오후에도 비가 오면 내일로 미뤄 볼까요?" : "비가 언제 그칠지 아직 몰라요. 오후나 내일로 미뤄 볼까요?") : null;
+  return { rainNote:rainNote, far:farNote(q, ctx, r.picks.slice(0, n)), picks:r.picks.slice(0, n), more:r.picks.length, skipped:r.skipped, relaxed:relaxed,
            unchecked: DATA.oreums.some(function(o){ return o.status!=="확인함"; }) };
 }
 
