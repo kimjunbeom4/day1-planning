@@ -631,7 +631,8 @@ var FITQ = [
   {k:"walk",      lb:"걸을 수 있는 시간 (왕복)", o:[[30,"30분"],[60,"1시간"],[120,"2시간"]]},
   {k:"transport", lb:"이동 수단",            o:[["car","자가용"],["bus","버스"],["taxi","택시"]]},
   {k:"when",      lb:"출발 때",              o:[["morning","지금 (오전)"],["afternoon","오후"]]},
-  {k:"area",      lb:"지금 있는 곳",          o:[["동쪽","동쪽"],["서쪽","서쪽"],["제주시","제주시"],["서귀포","서귀포"]]}
+  {k:"area",      lb:"지금 있는 곳",          o:[["동쪽","동쪽"],["서쪽","서쪽"],["제주시","제주시"],["서귀포","서귀포"]],
+                  hint:"동쪽: 구좌·성산·표선 · 서쪽: 애월·한림·한경 · 제주시: 시내에서 차로 20분 안 · 서귀포: 서귀포 시내·안덕·남원"}
 ];
 function fitCtx(){ return { lit:S.lit, weather:S.weather, closed: S.road==="closed" && S.closedId ? [S.closedId] : [] }; }
 function fitRun(load){
@@ -794,7 +795,7 @@ function rFit(){
     h += '<div class="fq" role="group" aria-label="'+g.lb+'"><span class="lb">'+g.lb+'</span><div class="opts">'+
       g.o.map(function(x){ var on = String(q[g.k])===String(x[0]);
         return '<button class="chip'+(on?" on":"")+'" data-fk="'+g.k+'" data-fv="'+x[0]+'" aria-pressed="'+on+'">'+(on?"✓ ":"")+x[1]+'</button>'; }).join("")+
-      '</div></div>';
+      '</div>'+(g.hint?'<div class="muted small" style="margin-top:6px">'+g.hint+'</div>':'')+'</div>';
   });
   if(S.fitErr) h += '<div class="warn"><span aria-hidden="true">⚠</span><div><b>오름 정보를 불러오지 못했어요.</b>'+S.fitErr+' 지도에서 직접 골라 주세요.</div></div>';
   var R = S.fitRes;

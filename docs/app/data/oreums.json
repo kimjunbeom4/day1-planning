@@ -75,7 +75,7 @@
       "status": "확인 필요"
     },
     {
-      "id": "geomun", "img": "images/oreum-geomun.png", "name": "거문오름", "area": "제주시", "lat": 33.45, "lng": 126.71,
+      "id": "geomun", "img": "images/oreum-geomun.png", "name": "거문오름", "area": "동쪽", "lat": 33.45, "lng": 126.71,
       "h": 112, "t": 60, "lvl": "보통 길", "fam": true, "park": "탐방안내소", "wc": "안내소 안", "bus": null,
       "stairs": "숲길에 오르막 계단 구간이 있어요.", "reserve": true, "crowd": null, "notice": "미리 예약하고, 정해진 시간에 해설사와 함께 들어가요.", "constellation": null,
       "desc": "숲이 깊은 오름이에요. 예약하고 가요.",
